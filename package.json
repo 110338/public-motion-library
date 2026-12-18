@@ -1,0 +1,11 @@
+{
+  "name": "public-motion-library",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "公共动作库：只描述怎么动。动作包、确定性校验器与审核入口。",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "validate": "node scripts/validate-pack.mjs"
+  }
+}
