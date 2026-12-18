@@ -6,7 +6,7 @@
 
 - 投稿原型（网页界面 + 打包 + 预览 + GitHub 提交客户端）的源码在同仓库的 [`prototype/submission-v1`](https://github.com/110338/public-motion-library/tree/prototype/submission-v1) 分支中独立试作，不随动作包合入。
 - 校验器只做普通程序检查：**0 次大模型调用**，不检查剧情、对话或世界观。
-- 第一个示例投稿：`walk-natural-cmu-07-01@0.1.0`（CMU 07_01 · 317 帧自然步行，见本仓库的 Pull Requests）。
+- 第一个示例投稿：`walk-natural-cmu-07-01@0.1.0`（CMU 07_01 · 317 帧自然步行）— [Pull Request #1](https://github.com/110338/public-motion-library/pull/1)，等待审核。
 
 ## 动作包
 
@@ -29,11 +29,13 @@ packs/<pack-id>/<version>/
 
 ## 自动校验（普通程序）
 
-GitHub Actions 会对 PR 中新增 / 修改的每个 `packs/*/*/pack.json` 运行：
+校验器已包含在本仓库：`scripts/validate-pack.mjs` 与 `src/core/`。对 PR 中新增 / 修改的每个 `packs/*/*/pack.json`，可在本地或 CI 中运行：
 
 ```bash
 node scripts/validate-pack.mjs packs/<pack-id>/<version>
 ```
+
+> 当前仓库尚未启用 GitHub Actions：推送 `.github/workflows` 文件需要 GitHub token 具备额外的 `workflow` scope。工作流草案保存在原型分支中，补齐权限或在 GitHub 网页添加后即可在 PR 上自动运行；目前投稿原型会在提交前于本地和投稿服务端各跑一遍同一校验器，并把结果写进 PR 正文。
 
 共 8 项，全部由本仓库 `src/core/` 的确定性代码完成：
 
