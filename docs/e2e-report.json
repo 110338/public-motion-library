@@ -1,0 +1,277 @@
+{
+  "mode": "local-e2e-with-mock-github",
+  "note": "GitHub API 为本地内存模拟器（scripts/mock-github.mjs），此报告不表示已在真实 GitHub 上创建 PR。",
+  "generatedAt": "2026-12-18T04:26:06.631Z",
+  "app": {
+    "repo": "public-motion-library",
+    "branch": "prototype/submission-v1"
+  },
+  "target": {
+    "repo": "motion-lab/public-motion-library",
+    "baseBranch": "main",
+    "mock": true
+  },
+  "realGitHubSubmitted": false,
+  "disconnectedSubmitBlocked": true,
+  "checks": [
+    {
+      "label": "首屏无横向溢出",
+      "ok": true,
+      "detail": "overflow=0"
+    },
+    {
+      "label": "顶层状态显示已连接目标仓库",
+      "ok": true,
+      "detail": "GitHub · motion-lab/public-motion-library"
+    },
+    {
+      "label": "/api/status 确认公开仓库",
+      "ok": true,
+      "detail": "motion-lab/public-motion-library · connected"
+    },
+    {
+      "label": "视频入口只展示后续路线，不冒充已开放",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "自动生成 6 个规范文件",
+      "ok": true,
+      "detail": "pack.json, motion.json, compatibility.json, source.bvh, preview.png, CHECKSUMS.sha256"
+    },
+    {
+      "label": "未确认来源与授权前只停在 metadata",
+      "ok": true,
+      "detail": "{\"passed\":7,\"failed\":1,\"total\":8}"
+    },
+    {
+      "label": "校验为普通程序、作用域仅动作",
+      "ok": true,
+      "detail": "modelCalls=0"
+    },
+    {
+      "label": "标准动作 317 帧 / 23 个标准槽位",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "自动生成真实 PNG 预览图",
+      "ok": true,
+      "detail": "1156 KB"
+    },
+    {
+      "label": "预览图输出 1200×900 双角色四帧标本",
+      "ok": true,
+      "detail": "{\"w\":1200,\"h\":900}"
+    },
+    {
+      "label": "预览在真实播放并推进时间轴",
+      "ok": true,
+      "detail": "7 → 49"
+    },
+    {
+      "label": "Canvas 渲染出真实像素而非空白",
+      "ok": true,
+      "detail": "bright=19"
+    },
+    {
+      "label": "切到兼容角色「岫」后同一动作画面改变",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "并排模式同时显示衡与岫",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "预览角色标签同步更新",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "确认授权后 8/8 全部通过",
+      "ok": true,
+      "detail": "{\"passed\":8,\"failed\":0,\"total\":8}"
+    },
+    {
+      "label": "通过时仍为 0 次大模型调用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "衡与岫均可播放同一动作",
+      "ok": true,
+      "detail": "衡 1.72 m / 岫 1.708 m"
+    },
+    {
+      "label": "复用证明共用同一个 motion 指纹",
+      "ok": true,
+      "detail": "22633a7741e1c980…"
+    },
+    {
+      "label": "界面显示 8/8",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "校验通过且仓库已连接时提交按钮可用",
+      "ok": true,
+      "detail": "提交到 GitHub 等待审核"
+    },
+    {
+      "label": "包内 motion.json 可在界面只读查看",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "包内 preview.png 可在界面查看",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "ZIP 导出含 6 个文件",
+      "ok": true,
+      "detail": "pack.json, motion.json, compatibility.json, source.bvh, preview.png, CHECKSUMS.sha256"
+    },
+    {
+      "label": "导出的 ZIP 读回后再次 8/8 通过",
+      "ok": true,
+      "detail": "{\"passed\":8,\"failed\":0,\"total\":8}"
+    },
+    {
+      "label": "创建恰好 1 个 Pull Request",
+      "ok": true,
+      "detail": "https://github.com/motion-lab/public-motion-library/pull/1"
+    },
+    {
+      "label": "PR 从独立投稿分支指向 main",
+      "ok": true,
+      "detail": "submission/walk-natural-cmu-07-01-0.1.0-ec29bfe067d14167851c → main"
+    },
+    {
+      "label": "默认分支 main 的提交未被修改",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "PR 分支只包含 0.1.0 动作包的 6 个文件",
+      "ok": true,
+      "detail": "CHECKSUMS.sha256, compatibility.json, motion.json, pack.json, preview.png, source.bvh"
+    },
+    {
+      "label": "PR 正文带来源、许可、实验状态与复核原则",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "提交成功后表单锁定、界面显示已提交",
+      "ok": true,
+      "detail": "已提交，等待审核"
+    },
+    {
+      "label": "成功面板显示 PR 编号与链接",
+      "ok": true,
+      "detail": "https://github.com/motion-lab/public-motion-library/pull/1"
+    },
+    {
+      "label": "流程条四步全部点亮",
+      "ok": true,
+      "detail": "is-done | is-done | is-done | is-done"
+    },
+    {
+      "label": "文件选择器上传 BVH 自动打包为同一流程",
+      "ok": true,
+      "detail": "pack=motion-07-01"
+    },
+    {
+      "label": "普通上传不会伪造许可；等待投稿人补来源与授权",
+      "ok": true,
+      "detail": "等待确认素材来源与授权（其余元数据待核对）"
+    },
+    {
+      "label": "仓库预检弹窗展示为公开仓库与 PR 规则",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "390px 宽度首屏无横向溢出",
+      "ok": true,
+      "detail": "overflow=0"
+    },
+    {
+      "label": "未连接状态的顶层标签明确显示未连接",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "未连接仓库时校验可做，但提交按钮禁用",
+      "ok": true,
+      "detail": "目标仓库未连接"
+    },
+    {
+      "label": "未连接仓库时点击不产生任何 PR",
+      "ok": true,
+      "detail": "pulls=1"
+    },
+    {
+      "label": "未连接弹窗给出真实仓库连接步骤与不伪造声明",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "浏览器无未捕获异常或 console.error",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "actionPack": {
+    "id": "walk-natural-cmu-07-01",
+    "version": "0.1.0",
+    "files": {
+      "pack.json": 2424,
+      "motion.json": 329121,
+      "compatibility.json": 4448,
+      "source.bvh": 241149,
+      "preview.png": 1183311,
+      "CHECKSUMS.sha256": 394
+    },
+    "zipBytes": 1761475,
+    "validation": {
+      "passed": true,
+      "summary": {
+        "passed": 8,
+        "failed": 0,
+        "total": 8
+      },
+      "modelCalls": 0
+    },
+    "playback": {
+      "heng": {
+        "heightSeen": 1.72,
+        "totalMotion": 110.983,
+        "sampledFrames": 33
+      },
+      "xiu": {
+        "heightSeen": 1.708,
+        "totalMotion": 109.153,
+        "sampledFrames": 33
+      }
+    },
+    "fingerprint": {
+      "manifestSha256": "80b583235be6521dddef8876c3ab4ffdf25b7bb9d7bb3f4c0802dc83f6795b7e",
+      "motionSha256": "22633a7741e1c980f4f59dbe839e27454c65986fe425e4bd03944fa41e141d0f",
+      "compatibilitySha256": "d09a10ad5d11b18c92b24ad5f94dc3735d55a3415f4d9ca46331b2ecbc5a68e2",
+      "sourceSha256": "cdfa9eb68a9e5a684a401fd8776be6a477272f9174cb80dd14e5dad6b736d82b",
+      "previewSha256": "ca01c5148a1017ea33d6f0af85f05b192c7a1d6fc2b51c18ee0b216b985b6ace"
+    }
+  },
+  "mockGitHub": {
+    "prNumber": 1,
+    "prUrl": "https://github.com/motion-lab/public-motion-library/pull/1",
+    "branch": "submission/walk-natural-cmu-07-01-0.1.0-ec29bfe067d14167851c",
+    "commitSha": "3ef985880b188bf32fffb6e8f8fb929e312d71a7",
+    "mainUnchanged": true,
+    "pullBodyLength": 1650
+  }
+}

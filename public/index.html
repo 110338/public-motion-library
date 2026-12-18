@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>公共动作库 · 投稿原型</title>
+  <meta name="description" content="公共动作库投稿原型：上传现成动捕，自动打包、预览与校验，把只描述“怎么动”的动作包提交到 GitHub 等待审核。">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141414'/%3E%3Ccircle cx='32' cy='16' r='6' fill='%23d7f36c'/%3E%3Cpath d='M32 22v16m0 0-10 14m10-14 10 14M20 30l12-4 12 4' fill='none' stroke='%23f1ede4' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="page-grain" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="公共动作库投稿原型首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none"><path d="M20 7v11m0 0-6 10m6-10 6 10M11 17l9-4 9 4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="6.5" r="3.3" fill="#d7f36c" stroke="none"/></svg>
+      </span>
+      <span class="brand-text">
+        <strong>公共动作库</strong>
+        <span>PUBLIC MOTION LIBRARY</span>
+      </span>
+    </a>
+    <div class="header-actions">
+      <span class="proto-tag">v0.1 · 投稿原型</span>
+      <button class="repo-chip" id="repoChip" data-state="checking" type="button" aria-haspopup="dialog">
+        <span class="repo-dot" aria-hidden="true"></span>
+        <span id="repoChipText">检查仓库连接…</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-rule"></span>OPEN MOTION SPECIMENS <i>/</i> 投稿入口 001</p>
+        <h1 id="heroTitle">把一个动作，<br><span class="headline-mark">交给所有人用。</span></h1>
+        <p class="lede">不写剧情，不设场景。上传现成动捕，同一条流水线把它变成<strong>标准动作文件、预览和兼容信息</strong>，再提交到 GitHub 等审核。</p>
+        <div class="hero-facts" aria-label="原型关键数字">
+          <div class="fact"><b>0</b><span>行投稿规则要写</span></div>
+          <div class="fact"><b>0</b><span>次大模型校验调用</span></div>
+          <div class="fact"><b>1</b><span>份动作包，兼容角色共用</span></div>
+        </div>
+      </div>
+
+      <aside class="scope-card" aria-label="本原型的验证范围">
+        <div class="scope-head"><span>VALIDATION RECEIPT</span><span>NO. 001</span></div>
+        <div class="scope-block">
+          <p class="scope-kicker"><span class="mini-dot pass"></span>只验动作</p>
+          <ul class="scope-list">
+            <li>动作包能不能导入</li>
+            <li>能不能在标准角色上播放</li>
+            <li>来源、骨架、预览等必要信息齐全</li>
+          </ul>
+        </div>
+        <div class="scope-rule"></div>
+        <div class="scope-block">
+          <p class="scope-kicker"><span class="mini-dot skip"></span>不验剧情</p>
+          <ul class="scope-list scope-list-muted">
+            <li>对话、任务、世界规则</li>
+            <li>NPC 什么时候选这个动作</li>
+            <li>是在开门、推窗，还是别的结果</li>
+          </ul>
+        </div>
+        <div class="scope-foot">
+          <span class="scope-stamp">PASS ≠ 好玩</span>
+          <span>通过先标「实验」，再交给社区试用。</span>
+        </div>
+      </aside>
+    </section>
+
+    <section class="intake" id="intake" aria-labelledby="intakeTitle">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">01 <i>/</i> 选择入口</p>
+          <h2 id="intakeTitle">你手里现在有什么？</h2>
+        </div>
+        <p class="section-note">两个入口，最后汇入同一个打包器。<br>第一版先开放「现成动捕」，视频转动作后续直接接进来。</p>
+      </div>
+
+      <div class="entry-grid">
+        <article class="entry-card entry-upload" id="uploadCard">
+          <header class="entry-head">
+            <span class="entry-no">01</span>
+            <span class="entry-state"><span class="status-light"></span>开放 · 第一版</span>
+          </header>
+          <div class="entry-body">
+            <div class="entry-copy">
+              <h3>有现成动捕文件</h3>
+              <p>直接上传一份 <code>.bvh</code>。自动识别 <code>humanoid.v1</code> 槽位、生成标准动作与四帧预览，并算出它能在哪些兼容角色上播放。</p>
+            </div>
+            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-describedby="dropHint">
+              <input id="fileInput" type="file" accept=".bvh,text/plain" hidden>
+              <span class="dropzone-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none"><path d="M24 33V11m0 0-8 8m8-8 8 8M9 31v6a4 4 0 0 0 4 4h22a4 4 0 0 0 4-4v-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="dropzone-copy">
+                <strong>把 BVH 拖到这里</strong>
+                <span id="dropHint">或点击选择文件 · 单文件 ≤ 8 MB · 只在浏览器本地解析</span>
+              </span>
+              <span class="dropzone-side" id="dropzoneSide">DROP / BVH</span>
+            </div>
+            <div class="entry-actions">
+              <button class="btn btn-primary" id="pickFileBtn" type="button">选择 BVH 文件 <span class="btn-arrow" aria-hidden="true">↗</span></button>
+              <button class="btn btn-ghost" id="sampleBtn" type="button">用示例动捕 <code>07_01</code> 试跑 <span class="btn-arrow" aria-hidden="true">→</span></button>
+            </div>
+            <p class="upload-error" id="uploadError" role="alert" hidden></p>
+            <p class="entry-hint"><span>示例素材</span> CMU Mocap Database #07_01 · 317 帧 · 原始文件与来源说明随原型附带</p>
+          </div>
+        </article>
+
+        <article class="entry-card entry-video is-muted" id="videoCard" aria-labelledby="videoTitle">
+          <header class="entry-head">
+            <span class="entry-no">02</span>
+            <span class="entry-state"><span class="status-light"></span>NEXT · 暂未开放</span>
+          </header>
+          <div class="entry-body">
+            <div class="entry-copy">
+              <h3 id="videoTitle">只有一段视频</h3>
+              <p>平台的 AI 先把视频提炼成同样的骨架与关节数据；后面的打包、预览、校验、投稿<strong>全部复用同一个入口</strong>，不另造一条流程。</p>
+            </div>
+            <ol class="video-pipeline" aria-label="视频转动作后续流程">
+              <li><span>1</span>上传视频</li>
+              <li class="pipe-arrow" aria-hidden="true">→</li>
+              <li><span>2</span>AI 转动作数据</li>
+              <li class="pipe-arrow" aria-hidden="true">→</li>
+              <li class="is-shared"><span>3</span>同一个打包器</li>
+            </ol>
+            <div class="video-note">
+              <span class="video-note-tag">路线图</span>
+              <p>等 AI 转动作链路跑通后再开放。第一版不假装它能用，也不让视频入口绕开打包与校验。</p>
+            </div>
+            <button class="btn btn-disabled" id="videoExplainBtn" type="button" aria-expanded="false" aria-controls="videoExplain">第一版暂未开放 <span>看后续怎么接</span></button>
+            <div class="video-explain" id="videoExplain" hidden>
+              <div><b>未来只替换前处理</b><span>视频 → AI 提取骨骼旋转 / 根位移 → 生成标准 motion.json</span></div>
+              <div><b>打包之后完全不变</b><span>预览、兼容信息、8 项自动校验、GitHub PR 全部走同一条路。</span></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="workbench" id="workbench" hidden aria-labelledby="workbenchHeading">
+      <div class="workbench-head">
+        <div>
+          <p class="eyebrow">02 <i>/</i> 动作标本</p>
+          <div class="wb-title-row">
+            <h2 id="workbenchHeading">动作包正在成形。</h2>
+            <button class="reset-entry" id="resetEntryBtn" type="button">← 换一个文件</button>
+          </div>
+        </div>
+        <ol class="flow-rail" id="flowRail" aria-label="投稿流程">
+          <li data-step="pack"><span>01</span><b>打包与预览</b></li>
+          <li data-step="auth"><span>02</span><b>来源与授权</b></li>
+          <li data-step="validate"><span>03</span><b>自动校验</b></li>
+          <li data-step="submit"><span>04</span><b>提交 GitHub</b></li>
+        </ol>
+      </div>
+
+      <div class="wb-grid">
+        <div class="wb-left">
+          <article class="preview-card">
+            <header class="preview-head">
+              <div>
+                <div class="badge-row">
+                  <span class="specimen-no" id="specimenNo">SPECIMEN / 001</span>
+                  <span class="badge badge-exp">实验</span>
+                  <span class="badge badge-soft" id="bodyBadge">humanoid.v1</span>
+                </div>
+                <h3 id="previewTitle">自然步行 · CMU 07_01</h3>
+              </div>
+              <div class="preview-rootmeta">
+                <span>ROOT</span>
+                <code>motion.json</code>
+              </div>
+            </header>
+
+            <div class="stage" id="stageWrap">
+              <canvas id="stageCanvas" aria-label="动作三维预览。动画会自动循环；也可以拖拽旋转镜头。"></canvas>
+              <div class="stage-top">
+                <span class="stage-pill" id="stageProfile">衡 · 标准角色</span>
+                <span class="stage-pill stage-pill-quiet">拖拽旋转 · 双击复位</span>
+              </div>
+              <div class="stage-bottom">
+                <div class="char-switch" role="tablist" aria-label="选择预览角色">
+                  <button class="char-tab is-active" type="button" role="tab" aria-selected="true" data-char="heng"><span class="char-letter">A</span><span><b>衡</b><small>标准角色</small></span></button>
+                  <button class="char-tab" type="button" role="tab" aria-selected="false" data-char="xiu"><span class="char-letter">B</span><span><b>岫</b><small>兼容角色</small></span></button>
+                  <button class="char-tab char-tab-duo" type="button" role="tab" aria-selected="false" data-char="duo"><span class="char-letter duo">A+B</span><span><b>并排</b><small>看复用</small></span></button>
+                </div>
+                <span class="play-state" id="playState">PLAYING</span>
+              </div>
+            </div>
+
+            <div class="transport">
+              <button class="play-btn" id="playBtn" type="button" aria-label="暂停预览" title="播放 / 暂停（空格）">Ⅱ</button>
+              <div class="time-readout" aria-live="off"><span id="timeNow">00:00.0</span><span class="time-divider">/</span><span id="timeTotal">00:02.6</span></div>
+              <input class="timeline" id="timeline" type="range" min="0" max="316" step="1" value="0" aria-label="动作时间轴">
+              <div class="speed-switch" role="group" aria-label="播放速度">
+                <button type="button" data-speed="0.25" title="0.25 倍速">.25</button>
+                <button type="button" data-speed="0.5" title="0.5 倍速">.5</button>
+                <button type="button" data-speed="1" class="is-active" title="原速">1×</button>
+              </div>
+            </div>
+
+            <div class="metric-strip" aria-label="动作指标">
+              <div><span>时长</span><b id="metricDuration">—</b></div>
+              <div><span>帧率</span><b id="metricFps">—</b></div>
+              <div><span>帧数</span><b id="metricFrames">—</b></div>
+              <div><span>标准槽位</span><b id="metricJoints">—</b></div>
+              <div><span>根位移</span><b id="metricTravel">—</b></div>
+            </div>
+
+            <div class="reuse-block">
+              <div class="reuse-head">
+                <div>
+                  <span class="mono-label">REUSE CHECK</span>
+                  <h4>一份 <code>motion.json</code>，两副身体。</h4>
+                </div>
+                <span class="reuse-count" id="reuseCount">2 / 2 可播放</span>
+              </div>
+              <div class="reuse-rows">
+                <button class="reuse-row" type="button" data-char="heng">
+                  <span class="reuse-avatar heng">衡</span>
+                  <span class="reuse-info"><b>衡 <small>标准角色</small></b><em>1.72 m 基准体 · 作为播放基准</em></span>
+                  <span class="reuse-result" id="reuseHeng">等待检查</span>
+                </button>
+                <button class="reuse-row" type="button" data-char="xiu">
+                  <span class="reuse-avatar xiu">岫</span>
+                  <span class="reuse-info"><b>岫 <small>兼容角色</small></b><em>臂 +10% · 腿 −5% · 躯干 +3% · 只换比例与外观</em></span>
+                  <span class="reuse-result" id="reuseXiu">等待检查</span>
+                </button>
+              </div>
+              <div class="reuse-proof-line"><span class="proof-dot"></span><span id="reuseFingerprint">校验通过后显示两份播放共用的动作指纹。</span></div>
+            </div>
+          </article>
+
+          <article class="download-card">
+            <div class="download-copy">
+              <p class="eyebrow">动作包 <i>/</i> 自动生成</p>
+              <h3>6 个规范文件，一个 ZIP。</h3>
+              <p>没有手写规则，也没有测试脚本。下载后可以离线审阅，或直接交给维护者。</p>
+            </div>
+            <div class="download-action">
+              <button class="btn btn-dark" id="downloadBtn" type="button">下载动作包 <span class="btn-arrow" aria-hidden="true">↓</span></button>
+              <span class="download-meta" id="downloadMeta">—</span>
+            </div>
+          </article>
+
+          <article class="lifecycle-card" aria-label="动作通过校验之后的流程">
+            <div class="lifecycle-head">
+              <span class="mono-label">AFTER PASS</span>
+              <h3>通过，只是开始。</h3>
+            </div>
+            <ol class="lifecycle-steps">
+              <li><span>01</span><div><b>普通程序校验</b><p>能导入、能播放、信息齐全。</p></div></li>
+              <li><span>02</span><div><b>先标「实验」</b><p>不等于精品，也不等于官方认证。</p></div></li>
+              <li><span>03</span><div><b>交给社区试用</b><p>反馈、失败案例与评分进入队列。</p></div></li>
+              <li><span>04</span><div><b>低分只触发复核</b><p>维护者再看一次，不自动删除。</p></div></li>
+            </ol>
+          </article>
+        </div>
+
+        <div class="wb-right">
+          <article class="panel package-panel">
+            <header class="panel-head">
+              <span class="panel-index">01</span>
+              <div><h3>包内有什么</h3><p>从上传的 BVH 自动生成，逐项可查看</p></div>
+              <span class="panel-tick is-done">已生成</span>
+            </header>
+            <div class="file-list" id="fileList"></div>
+          </article>
+
+          <article class="panel boundary-panel">
+            <div class="boundary-top"><span class="mono-label">SCOPE GUARD</span><span class="stamp-mini">只验动作</span></div>
+            <h3>动作包只说「怎么动」。</h3>
+            <p>它不回答「为什么动、对谁动、动了会怎样」。门还是窗，NPC 什么时候选用，都由各自的世界决定。</p>
+            <div class="boundary-cols">
+              <div>
+                <span class="boundary-label in">包里会有</span>
+                <ul><li>关节旋转 / 根位移</li><li>标准槽位 / 兼容角色</li><li>来源 / 许可 / 预览</li></ul>
+              </div>
+              <div>
+                <span class="boundary-label out">包里不会有</span>
+                <ul><li>对象 / 场景 / 道具</li><li>NPC 动机 / 剧情</li><li>「开门成功」类结果</li></ul>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel auth-panel" id="authPanel">
+            <header class="panel-head">
+              <span class="panel-index">02</span>
+              <div><h3>来源与授权</h3><p>确认一下，不用写规则，也不用写测试</p></div>
+              <span class="panel-tick" id="authTick">待确认</span>
+            </header>
+            <form id="sourceForm" class="source-form" autocomplete="off" novalidate>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="authorName">投稿人 <span class="req">必填</span></label>
+                  <input id="authorName" name="authorName" type="text" maxlength="60" placeholder="你的名字或工作室" spellcheck="false">
+                </div>
+                <div class="field">
+                  <label for="authorGithub">GitHub 用户名 <span class="opt">可选</span></label>
+                  <div class="input-prefix"><span>@</span><input id="authorGithub" name="authorGithub" type="text" maxlength="39" placeholder="octocat" spellcheck="false"></div>
+                </div>
+                <div class="field field-wide">
+                  <label for="titleInput">动作名称 <span class="req">必填</span></label>
+                  <input id="titleInput" name="title" type="text" maxlength="60" placeholder="例如：自然步行" spellcheck="false">
+                </div>
+                <div class="field">
+                  <label for="sourceTitleInput">素材来源名称 <span class="req">必填</span></label>
+                  <input id="sourceTitleInput" name="sourceTitle" type="text" maxlength="100" placeholder="数据集的哪一段动作" spellcheck="false">
+                </div>
+                <div class="field">
+                  <label for="sourceLicense">素材许可 <span class="req">必填</span></label>
+                  <select id="sourceLicense" name="sourceLicense"></select>
+                </div>
+                <div class="field field-wide">
+                  <label for="sourceUrlInput">来源链接 <span class="opt">非原创授权类必填</span></label>
+                  <input id="sourceUrlInput" name="sourceUrl" type="url" maxlength="300" placeholder="https://…" spellcheck="false">
+                </div>
+                <details class="more-fields field-wide">
+                  <summary>补充来源备注与标签 <span>可选</span></summary>
+                  <div class="more-fields-grid">
+                    <div class="field">
+                      <label for="tagsInput">标签 <span class="opt">用逗号分隔</span></label>
+                      <input id="tagsInput" name="tags" type="text" maxlength="120" placeholder="移动, 步行, 自然步速" spellcheck="false">
+                    </div>
+                    <div class="field">
+                      <label for="sourceNote">来源备注 <span class="opt">授权说明或出处补充</span></label>
+                      <textarea id="sourceNote" name="sourceNote" rows="2" maxlength="500" placeholder="原始链接、许可说明，或权利人授权情况"></textarea>
+                    </div>
+                  </div>
+                </details>
+              </div>
+
+              <label class="confirm-row" for="authConfirm">
+                <input id="authConfirm" type="checkbox">
+                <span class="fake-check" aria-hidden="true"></span>
+                <span class="confirm-copy">我确认以上来源与许可信息真实，拥有发布此动作的权限，并同意将动作包以 <button type="button" class="link-btn" id="licenseBtn">CC BY 4.0</button> 发布，供公共动作库审核。</span>
+              </label>
+            </form>
+          </article>
+
+          <article class="panel validation-panel">
+            <header class="panel-head">
+              <span class="panel-index">03</span>
+              <div><h3>自动校验</h3><p>普通程序 · 固定规则 · 0 次大模型调用</p></div>
+              <span class="panel-score" id="validationScore" data-state="pending">0/8</span>
+            </header>
+            <div class="validation-list" id="validationList" aria-live="polite"></div>
+            <div class="validation-foot">
+              <span class="validation-foot-mark">≠</span>
+              <p>校验只回答「动作本身能不能用」。通过先标<strong>「实验」</strong>，再由社区试用反馈；低分只触发复核，<strong>不自动删除</strong>。</p>
+            </div>
+          </article>
+
+          <article class="submit-panel" id="submitPanel">
+            <div class="submit-top">
+              <span class="panel-index panel-index-light">04</span>
+              <div>
+                <span class="eyebrow eyebrow-light">SUBMIT TO GITHUB</span>
+                <h3 id="submitHeading">确认来源后就能提交。</h3>
+              </div>
+            </div>
+            <p class="submit-hint" id="submitHint">通过自动校验后，只向公共动作库的独立投稿分支开 PR，等待维护者审核。不改游戏主项目，不改仓库默认分支。</p>
+            <button class="btn btn-submit" id="submitBtn" type="button" disabled>请先确认来源与授权</button>
+            <p class="submit-meta" id="submitMeta">PR 只包含动作包 · 不修改游戏主项目与仓库默认分支</p>
+            <div class="submit-result" id="submitResult" hidden></div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand"><span class="brand-mark small" aria-hidden="true">↗</span><span><b>公共动作库</b><small>只描述怎么动。</small></span></div>
+    <p class="footer-principles"><span>只验动作，不验剧情</span><span>通过先标「实验」</span><span>低分只触发复核，不自动删除</span></p>
+    <p class="footer-fine">本页是离线优先的投稿原型 · 动作数据只在本地解析 · 未经仓库连接确认不会向外提交</p>
+  </footer>
+
+  <dialog class="modal" id="repoDialog" aria-labelledby="repoDialogTitle">
+    <div class="modal-inner">
+      <header class="modal-head">
+        <div>
+          <p class="eyebrow">PREFLIGHT <i>/</i> 仓库预检</p>
+          <h3 id="repoDialogTitle">先确认连接的是公共动作库仓库。</h3>
+        </div>
+        <button class="icon-btn" id="repoDialogClose" type="button" aria-label="关闭">✕</button>
+      </header>
+      <div class="modal-body" id="repoDialogBody"></div>
+    </div>
+  </dialog>
+
+  <dialog class="modal modal-wide" id="fileDialog" aria-labelledby="fileDialogTitle">
+    <div class="modal-inner">
+      <header class="modal-head">
+        <div>
+          <p class="eyebrow">PACK INSPECTOR <i>/</i> 只读查看</p>
+          <h3 id="fileDialogTitle">文件</h3>
+        </div>
+        <button class="icon-btn" id="fileDialogClose" type="button" aria-label="关闭">✕</button>
+      </header>
+      <div class="modal-body" id="fileDialogBody"></div>
+    </div>
+  </dialog>
+
+  <div class="sr-only" id="liveStatus" aria-live="polite"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

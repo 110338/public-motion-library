@@ -1,0 +1,20 @@
+{
+  "id": "07_01",
+  "filename": "07_01.bvh",
+  "title": "自然步行 · CMU 07_01",
+  "description": "Walk",
+  "frames": 317,
+  "sourceTitle": "CMU Motion Capture Database #07_01",
+  "sourceAuthor": "Carnegie Mellon University Graphics Lab",
+  "sourceUrl": "http://mocap.cs.cmu.edu/",
+  "obtainedFrom": "https://github.com/Shriinivas/cmubvh/tree/main/Sequence-001-009/07",
+  "rawZipUrl": "https://raw.githubusercontent.com/Shriinivas/cmubvh/main/Sequence-001-009/07/Data/07_01.zip",
+  "licenseId": "CMU-MOCAP",
+  "licenseName": "CMU Mocap Database（镜像页注明无使用限制）",
+  "licenseUrl": "http://mocap.cs.cmu.edu/",
+  "licenseNote": "CMU BVH 镜像 README 引用 cgspeed 说明：CMU places no restrictions on the use of the original dataset, and I (Bruce) place no additional restrictions on the use of this particular BVH conversion.",
+  "suggestedPackId": "walk-natural-cmu-07-01",
+  "suggestedTitle": "自然步行 · CMU 07_01",
+  "actionId": "walk-natural",
+  "tags": ["移动", "步行", "自然步速"]
+}

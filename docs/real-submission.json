@@ -1,0 +1,74 @@
+{
+  "verifiedAt": "2026-12-18T04:20:23.334047Z",
+  "repo": {
+    "fullName": "110338/public-motion-library",
+    "url": "https://github.com/110338/public-motion-library",
+    "visibility": "public",
+    "defaultBranch": "main",
+    "createdAt": "2026-12-18"
+  },
+  "auth": {
+    "method": "gh auth login + GH_BIN=.tools/gh → `gh auth token`",
+    "tokenStoredOnDisk": false,
+    "scope": [
+      "read:org",
+      "repo"
+    ],
+    "workflowScope": false,
+    "browserKeychainOrCookiesRead": false
+  },
+  "submission": {
+    "prNumber": 1,
+    "prUrl": "https://github.com/110338/public-motion-library/pull/1",
+    "branch": "submission/walk-natural-cmu-07-01-0.1.0-a8f1efef39c642c7a063",
+    "commitSha": "b5a2d80121c9f2e7e97d619cc7a7f812dfe7bf88",
+    "packPath": "packs/walk-natural-cmu-07-01/0.1.0",
+    "baseBranch": "main",
+    "submittedAt": "2026-12-18T04:18:26.856Z",
+    "title": "自然步行 · CMU 07_01",
+    "packId": "walk-natural-cmu-07-01",
+    "version": "0.1.0",
+    "author": {
+      "name": "110338",
+      "github": "110338"
+    },
+    "lifecycle": "experimental"
+  },
+  "verification": {
+    "prState": "OPEN",
+    "prChangedFiles": 6,
+    "prMergeable": "MERGEABLE",
+    "prFiles": [
+      "packs/walk-natural-cmu-07-01/0.1.0/CHECKSUMS.sha256",
+      "packs/walk-natural-cmu-07-01/0.1.0/compatibility.json",
+      "packs/walk-natural-cmu-07-01/0.1.0/motion.json",
+      "packs/walk-natural-cmu-07-01/0.1.0/pack.json",
+      "packs/walk-natural-cmu-07-01/0.1.0/preview.png",
+      "packs/walk-natural-cmu-07-01/0.1.0/source.bvh"
+    ],
+    "mainPacksBeforeMerge": [],
+    "mainUnchangedBySubmission": true
+  },
+  "validation": {
+    "passed": true,
+    "summary": {
+      "passed": 8,
+      "failed": 0,
+      "total": 8
+    },
+    "modelCalls": 0,
+    "motionSha256": "22633a7741e1c980f4f59dbe839e27454c65986fe425e4bd03944fa41e141d0f"
+  },
+  "screenshots": [
+    "docs/screenshots/09-real-workbench-ready.png",
+    "docs/screenshots/09-real-submission.png",
+    "docs/screenshots/09-real-submitted-panel.png",
+    "docs/screenshots/01-landing-real.png",
+    "docs/screenshots/06-repo-preflight-real.png"
+  ],
+  "notes": [
+    "真实 PR 通过投稿原型 UI 在本机服务上提交；服务端再次校验后用 GitHub REST API 创建独立分支与 PR。",
+    "GitHub Actions 未启用：gh token 缺少 workflow scope，添加 scope 的授权流程需要邮箱验证码；base main 未包含 .github/workflows。",
+    "main 的 README 在提交后另有文档提交（不是 PR 分支写入），packs/ 目录在 main 上仍为空，等待 PR 审核合并。"
+  ]
+}
