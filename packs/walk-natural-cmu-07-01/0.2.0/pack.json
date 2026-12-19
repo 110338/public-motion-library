@@ -1,0 +1,86 @@
+{
+  "format": "motion-pack/1",
+  "id": "walk-natural-cmu-07-01",
+  "title": "自然步行 · CMU 07_01 · 双步循环",
+  "version": "0.2.0",
+  "summary": "保留原始动捕，输出左右各一步的原地循环。需要前进时按 motion.cycle.translationMeters 累计位移。",
+  "action": {
+    "id": "walk-natural",
+    "title": "自然步行 · CMU 07_01 · 双步循环",
+    "tags": [
+      "移动",
+      "步行",
+      "自然步速",
+      "原地循环"
+    ]
+  },
+  "bodyType": "humanoid",
+  "rig": "humanoid.v1",
+  "entry": "mocap-upload",
+  "lifecycle": "experimental",
+  "files": {
+    "manifest": "pack.json",
+    "motion": "motion.json",
+    "compatibility": "compatibility.json",
+    "source": "source.bvh",
+    "preview": "preview.png",
+    "checksums": "CHECKSUMS.sha256"
+  },
+  "motion": {
+    "fps": 120.0005,
+    "frameCount": 128,
+    "durationSec": 1.0667,
+    "jointCount": 23,
+    "rootMotion": "in-place",
+    "hipTravelMeters": 0.003565,
+    "loop": true
+  },
+  "source": {
+    "type": "mocap-file",
+    "originalFilename": "07_01.bvh",
+    "title": "CMU Motion Capture Database #07_01",
+    "url": "http://mocap.cs.cmu.edu/",
+    "author": "Carnegie Mellon University Graphics Lab",
+    "licenseId": "CMU-MOCAP",
+    "licenseName": "CMU Mocap Database（镜像页注明无使用限制）",
+    "licenseUrl": "http://mocap.cs.cmu.edu/",
+    "note": "CMU BVH 镜像 README 引用 cgspeed 说明：CMU places no restrictions on the use of the original dataset, and I (Bruce) place no additional restrictions on the use of this particular BVH conversion. 加工说明见 derivation，来源与原投稿授权记录沿用同一份 CMU 素材。"
+  },
+  "license": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0 International",
+    "short": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "author": {
+    "name": "110338",
+    "github": "110338"
+  },
+  "authorization": {
+    "packLicense": "CC-BY-4.0",
+    "termsVersion": "2026-12-18",
+    "confirmed": true,
+    "confirmedBy": "110338",
+    "confirmedAt": "2026-12-18T04:18:04.517Z"
+  },
+  "review": {
+    "state": "pending-review",
+    "label": "实验",
+    "note": "自动校验通过后以「实验」状态进入投稿审核；社区低分只触发复核，不自动删除。"
+  },
+  "tools": {
+    "packer": "public-motion-library/prototype@0.1.0",
+    "validator": "deterministic-program-v1",
+    "modelCalls": 0
+  },
+  "createdAt": "2026-12-19T11:40:23.397Z",
+  "derivation": {
+    "from": "https://github.com/110338/public-motion-library/pull/1",
+    "parentVersion": "0.1.0",
+    "startFrame": 126,
+    "frameCount": 128,
+    "overlapEachSide": 20,
+    "zeroBased": true,
+    "method": "去除根平移趋势，跨周期按最短角混合，按承重脚趾修正水平位移，平滑脚底高度。原始 BVH 保持不变。"
+  }
+}
