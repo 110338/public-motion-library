@@ -3,9 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "公共动作库：只描述怎么动。动作包、确定性校验器与审核入口。",
+  "description": "公共动作库 · 分层人物骨架、动作组合、离线预览与投稿检查",
   "engines": { "node": ">=22" },
   "scripts": {
-    "validate": "node scripts/validate-pack.mjs"
+    "validate": "node scripts/validate-pack.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "studio": "node scripts/studio.mjs",
+    "catalog": "node scripts/library.mjs catalog",
+    "models": "node scripts/library.mjs models"
   }
 }

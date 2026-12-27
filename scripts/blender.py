@@ -1,0 +1,123 @@
+"""Build a 30 fps Blender 4.5 audition timeline from an exported all-clips GLB.
+
+Run with blender -b --factory-startup --python-exit-code 1 -P scripts/blender.py
+-- <models directory> <new output directory>. Uses only the 4 generated GLBs.
+"""
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+ORDER = ['wave', 'nod', 'shake', 'glance', 'startle', 'smile', 'point', 'stop', 'offer',
+         'grip', 'fist', 'count', 'squat', 'bow', 'nod-smile', 'look-stop', 'idle', 'walk', 'walk-wave']
+
+
+def camera_rig(scene):
+    def aim(obj, xyz, point=(0, 0, 1)):
+        obj.location = xyz
+        obj.rotation_euler = (Vector(point) - obj.location).to_track_quat('-Z', 'Y').to_euler()
+
+    def light(name, xyz, power, color):
+        source = bpy.data.lights.new(name, 'AREA')
+        source.energy = power
+        source.color = color
+        source.shape = 'DISK'
+        source.size = 3
+        lamp = bpy.data.objects.new(name, source)
+        scene.collection.objects.link(lamp)
+        aim(lamp, xyz)
+
+    light('Key', (-2.5, -3.8, 4.5), 420, (1, .88, .73))
+    light('Fill', (2.6, -2.5, 2.7), 270, (.74, .86, 1))
+    light('Rim', (1, 1.8, 3.2), 450, (1, .82, .6))
+    scene.world = bpy.data.worlds.new('Studio')
+    scene.world.color = (.26, .3, .29)
+    bpy.ops.mesh.primitive_plane_add(size=100)
+    floor = bpy.context.object
+    floor.name = 'Studio floor'
+    floor.location.z = -.003
+    material = bpy.data.materials.new('Clay')
+    material.diffuse_color = (.51, .57, .52, 1)
+    floor.data.materials.append(material)
+    camera = bpy.data.cameras.new('Portrait')
+    camera.type = 'ORTHO'
+    camera.ortho_scale = 2.08
+    scene.camera = bpy.data.objects.new('Camera', camera)
+    scene.collection.objects.link(scene.camera)
+    aim(scene.camera, (-1.4, -5.8, 1.55), (0, 0, .865))
+    scene.render.engine = 'CYCLES'
+    scene.cycles.samples = 16
+    scene.cycles.use_denoising = True
+    scene.render.resolution_x = 1080
+    scene.render.resolution_y = 1350
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = 'PNG'
+    scene.render.filepath = '//frames/'
+    for area in bpy.context.screen.areas:
+        if area.type == 'VIEW_3D':
+            area.spaces.active.region_3d.view_perspective = 'CAMERA'
+            area.spaces.active.overlay.show_overlays = False
+            area.spaces.active.shading.color_type = 'VERTEX'
+            area.spaces.active.shading.light = 'STUDIO'
+
+
+def prepare(source, destination, full):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    scene.render.fps = 30
+    bpy.ops.import_scene.gltf(filepath=str(source))
+    arm = next(o for o in scene.objects if o.type == 'ARMATURE')
+    obj = next(o for o in scene.objects if o.type == 'MESH' and o.find_armature() == arm)
+    keys = obj.data.shape_keys
+    assert len(arm.data.bones) == (53 if full else 23)
+    assert len(keys.key_blocks) == 17 if full else keys is None
+    assert all(abs(sum(g.weight for g in v.groups) - 1) < 1e-5 for v in obj.data.vertices)
+    assert set(bpy.data.actions.keys()) == set(ORDER)
+    layers = [arm.animation_data] + ([keys.animation_data] if keys else [])
+    # The importer keeps the first action active and the rest muted. Move both
+    # the armature and matching shape-key strip to the same timeline interval.
+    for layer in layers:
+        layer.action = None
+        assert set(layer.nla_tracks.keys()) == set(ORDER)
+    frame = 1
+    for name in ORDER:
+        scene.timeline_markers.new(name, frame=frame)
+        for layer in layers:
+            track = layer.nla_tracks[name]
+            strip = track.strips[0]
+            assert strip.action.name == name and strip.action_slot is not None
+            strip.frame_start = frame
+            strip.frame_end = frame + (strip.action_frame_end - strip.action_frame_start)
+            strip.extrapolation = 'NOTHING'
+            strip.blend_type = 'REPLACE'
+            track.mute = False
+        frame = round(strip.frame_end + .501)
+    scene.frame_start, scene.frame_end = 1, frame - 1
+    scene.frame_set(1)
+    start = arm.pose.bones['rightHand'].head.copy()
+    scene.frame_set(40)
+    assert (arm.pose.bones['rightHand'].head - start).length > .42
+    if full:
+        assert keys.key_blocks['smile'].value > .65
+        assert keys.key_blocks['rightBiceps'].value > .65
+        assert abs(arm.pose.bones['rightIndex2'].rotation_quaternion.angle) > .005
+    for name in ORDER:
+        at = scene.timeline_markers[name].frame
+        scene.frame_set(at + 2)
+        assert arm.pose.bones['head'].head.z > .75
+    print('Verified', source.name, len(arm.data.bones), 'bones,', len(ORDER), 'actions')
+    if full:
+        camera_rig(scene)
+        scene.frame_set(1)
+        bpy.ops.wm.save_as_mainfile(filepath=str(destination), compress=True)
+
+
+if __name__ == '__main__':
+    if not bpy.app.background:
+        raise RuntimeError('Background mode only')
+    model_dir, output_dir = [Path(p).resolve() for p in sys.argv[sys.argv.index('--')+1:]]
+    output_dir.mkdir(parents=True, exist_ok=False)
+    for person in ('heng', 'xiu'):
+        for quality in ('basic', 'full'):
+            prepare(model_dir / f'{person}-{quality}.glb', output_dir / f'{person}.blend', quality == 'full')

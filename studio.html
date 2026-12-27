@@ -1,0 +1,2945 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>公共动作库 · 人物工作台</title>
+<style>
+:root{color-scheme:light;--ink:#163834;--soft:#617570;--paper:#f9f9f5;--line:#d8e0d9;--teal:#116a60;--pop:#d66734}
+*{box-sizing:border-box}
+body{margin:0;background:#efefea;color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1560px;margin:auto;padding:0 3vw 22px}
+header,.row,nav,.bar,footer,.tabs{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{padding:24px 0 20px}
+h1,h2,p{margin:0}
+h1{font-size:22px;letter-spacing:.06em;display:flex;align-items:center;gap:12px}
+h2{font-size:16px;letter-spacing:.03em}
+button,select,input{cursor:pointer;color:inherit;font:inherit;accent-color:var(--teal);border-radius:7px;touch-action:manipulation}
+select,button{border:1px solid var(--line);background:#fff;padding:8px 12px}
+button:hover{background:#e2ece6}
+button.active{background:var(--ink);border-color:var(--ink);color:white}
+small,.muted,footer{font-size:12px;color:var(--soft)}
+.badge,.mono{font:11px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.08em}
+.badge{color:var(--teal);border:1px solid #bdd4cb;border-radius:5px;padding:4px 8px}
+.logo{background:var(--ink);color:#97e8bf;border-radius:11px;padding:5px;width:39px;height:39px}
+.layout{display:grid;grid-template-columns:222px minmax(0,1fr) 288px;min-height:665px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--paper)}
+aside{padding:22px}
+aside.left{border-right:1px solid var(--line)}
+aside.right{border-left:1px solid var(--line)}
+#list h3{font-size:12px;letter-spacing:.12em;color:var(--soft);margin:19px 0 6px;font-weight:500}
+#list section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#list button{font-size:13px;border:0;background:transparent;padding:8px 0;white-space:nowrap}
+#list button:hover{background:#e7ede9}
+#list button.active{background:#dcebe3;color:#006559;font-weight:650}
+#list .combo{grid-template-columns:1fr}
+#list .combo button{text-align:left;padding-left:10px}
+#list .combo button:after{content:'＋';float:right;padding-right:8px;color:var(--teal)}
+.center{display:flex;flex-direction:column;min-width:0}
+#viewport{position:relative;flex:1;min-height:450px;overflow:hidden;background:radial-gradient(ellipse at 44% 38%,#fffdf5,#e4e7dd 82%)}
+canvas{position:absolute;top:0;left:0;width:100%;height:100%;touch-action:none}
+#bones{cursor:grab}
+#bones:active{cursor:grabbing}
+.heading,.stageFoot,.floatTools{position:absolute;z-index:1}
+.heading{top:21px;left:24px;pointer-events:none}
+.heading h2{font-size:24px;letter-spacing:.05em;margin-top:5px}
+.heading small{display:block;letter-spacing:.04em;margin-top:3px}
+.floatTools{top:20px;right:18px;display:flex;flex-direction:column;gap:6px}
+.floatTools button{background:#ffffffe0;font-size:12px}
+.floatTools .active{background:#165e51}
+.stageFoot{bottom:15px;left:0;right:0;display:flex;justify-content:center}
+.tabs{gap:3px;background:#e8ede8;border-radius:9px;padding:4px}
+.tabs button{flex:1;padding:5px 12px;white-space:nowrap;background:none;border:0;font-size:13px}
+.tabs button.active{color:var(--teal);background:white;box-shadow:0 1px 3px #20303118;font-weight:600}
+.stageFoot .tabs{background:#f6f8f3c2}
+.stageFoot .active{background:var(--ink)!important;color:#fff!important}
+.bar{gap:14px;padding:17px 20px;border-top:1px solid var(--line)}
+.bar input{min-width:50px;flex:1}
+.bar button{border-radius:50%;background:var(--teal);color:white;height:37px;min-width:37px;padding:0;font-size:13px}
+.bar select{padding:6px;font-size:12px;background:none}
+.right .tabs{margin-top:16px}
+.option{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.option div{flex:1}
+.option small{display:block;margin-top:2px}
+label.option{cursor:pointer}
+.option input{appearance:none;width:32px;height:19px;position:relative;background:#cdd5cc;border-radius:15px;margin:0;transition:.2s}
+.option input:checked{background:var(--teal)}
+.option input:after{content:"";position:absolute;background:white;border-radius:50%;top:3px;left:3px;width:13px;height:13px;transition:.2s}
+.option input:checked:after{left:16px}
+#combo{padding:16px 0 12px}
+#combo select{font-size:12px;padding:5px;width:125px}
+#combo label+label{margin-top:8px}
+#stats{padding:12px 14px;background:#eaeFE8;border-radius:9px;font-size:12px;line-height:1.96}
+#stats .row span{font-variant-numeric:tabular-nums}
+#stats .row span:last-child{font-weight:600}
+.actions{margin-top:15px;display:grid;gap:7px}
+.primary{background:var(--teal);color:white;padding:11px;font-weight:600;border:0}
+.primary:hover{background:#094f47}
+footer{padding:14px 2px;flex-wrap:wrap}
+#note{min-height:21px;margin-top:7px;font-size:12px;color:var(--teal)}
+@media(max-width:1150px){main{padding:0 1.5vw 16px}.layout{grid-template-columns:190px minmax(0,1fr) 251px}aside{padding:14px}.heading h2{font-size:20px}.heading{left:14px;top:14px}.floatTools{right:10px;top:12px}.bar{gap:7px;padding:12px}.stageFoot button{padding:6px 8px}}
+@media(max-width:890px){.layout{grid-template-columns:minmax(0,1fr) 242px}.left{grid-column:1/-1;grid-row:2;border-top:1px solid var(--line)}#list{display:flex;gap:12px;flex-wrap:wrap}#list section{min-width:148px}.heading h2{font-size:17px}}
+@media(max-width:675px){main{padding:0 9px}.layout{display:flex;flex-direction:column}.center{order:-1}#viewport{height:58svh;min-height:380px;flex:auto}header{padding:13px 4px}header small,.heading small{display:none}h1{font-size:18px}#list{display:block}#list section,#list .combo{display:flex;flex-wrap:wrap}#list button,#list .combo button{padding:7px 9px;background:#edf0eb}#list h3{margin-top:10px}.heading .mono{font-size:10px}.floatTools button{padding:6px 9px}.stageFoot{bottom:6px}}
+dialog{border:1px solid var(--line);border-radius:17px;padding:24px;color:var(--ink);background:var(--paper);width:min(530px,95vw)}
+dialog::backdrop{background:#15282075;backdrop-filter:blur(5px)}
+dialog .row{flex-wrap:wrap}dialog p{margin:12px 0}#file{max-width:100%;padding:12px;background:#e8ede8}#status{white-space:pre-line;overflow-wrap:anywhere}#dialogClose{padding:5px 11px}
+#checkFile{font-size:13px;background:none;border-color:#98b4aa}
+@media(max-width:675px){header{flex-wrap:wrap}header h1{font-size:16px}.logo{width:30px;height:30px}#people button,#checkFile{padding:5px 7px;font-size:12px}header .row{gap:3px}header h1{gap:6px}}
+</style></head>
+<body><main>
+<header><div class="row"><h1><svg class="logo" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M5 22l9-9 11 6M14 13l4 12m-4-12L8 8m6 5 11-8"/><circle cx="15" cy="5" r="2" fill="currentColor"/></svg>公共动作库</h1><small>　人物工作台</small></div>
+<div class="row"><button id="checkFile">整理投稿</button><nav id="people" class="tabs"><button data-id="heng">衡 · 标准体</button><button data-id="xiu">岫 · 长臂体</button></nav></div></header>
+<div class="layout">
+<aside class="left"><div class="row"><h2>选择动作</h2><span class="badge" id="total"></span></div><div id="list"></div></aside>
+<div class="center">
+<div id="viewport">
+  <canvas id="bg"></canvas><canvas id="gl"></canvas><canvas id="bones" aria-label="拖动旋转人物，滚轮缩放"></canvas>
+  <div class="heading"><span class="mono" id="slug"></span><h2 id="title"></h2><small id="subtitle"></small></div>
+  <div class="floatTools"><button id="skeleton">骨骼</button><button id="reset">复位</button></div>
+  <div class="stageFoot"><nav id="camera" class="tabs"><button data-id="full">全身</button><button data-id="chest">半身</button><button data-id="face">面部</button><button data-id="right">右手</button><button data-id="left">左手</button></nav></div>
+</div>
+<div class="bar"><button id="toggle" aria-label="播放或暂停">Ⅱ</button><input type="range" min="0" max="1000" step="1" value="0" id="seek" aria-label="时间轴"><span class="mono" id="time"></span><select id="speed" aria-label="播放速度"><option value=".25">0.25 ×</option><option value=".5">0.5 ×</option><option value="1" selected>1 ×</option><option value="1.5">1.5 ×</option></select></div>
+</div>
+<aside class="right">
+<div class="row"><h2>角色分层</h2><span class="badge" id="count"></span></div>
+<nav class="tabs" id="levels"><button data-id="basic">只用基础</button><button data-id="full">全部开启</button></nav>
+<div class="option"><div><b>基础骨骼与动态</b><small>身体、手腕、重心与落脚</small></div><small>常开</small></div>
+<label class="option"><div><b>肌肉修形</b><small>呼吸、上臂与大腿形变</small></div><input id="muscles" type="checkbox" checked></label>
+<label class="option"><div><b>面部神态</b><small>视线、眉眼、嘴型与眨眼</small></div><input id="face" type="checkbox" checked></label>
+<label class="option"><div><b>双手与手指</b><small>十指独立弯曲与张开</small></div><input id="hands" type="checkbox" checked></label>
+<div id="combo"><label class="row">面部动作<select id="faceSource"></select></label><label class="row">右手指法<select id="handSource"></select></label></div>
+<div id="stats"><div class="row"><span>脚底接触</span><span id="contact"></span></div><div class="row"><span>右肘弯曲</span><span id="bend"></span></div><div class="row"><span>关节范围</span><span id="limits"></span></div></div>
+<div class="actions"><button id="save" class="primary">下载当前动作 · GLB</button><button id="all">下载全部动作 · GLB</button><button id="json">导出分层数据 · JSON</button></div>
+<p id="note" role="status"></p>
+</aside></div>
+<footer><span>拖动旋转 · 滚轮缩放 · 空格暂停 · 预览自动重播</span><span>离线运行　/　实验版　·　关节范围仅按本骨架检查</span></footer>
+</main>
+<dialog id="intake"><div class="row"><h2>整理投稿</h2><button id="dialogClose">关闭</button></div>
+<p>选择 BVH、基础 motion.json 或分层 JSON，查看文件与当前库是否重复，也可以单独取出需要的部分。</p>
+<input type="file" accept=".json,.bvh" id="file" aria-label="选择动作文件">
+<p role="status" id="status">文件只在本机处理。</p>
+<div id="parts" class="row"></div>
+<p><small>查重范围为本版目录中的相同采样，不含待审核投稿。相似动作仍需人工确认。BVH 只提取标准身体关节，请保留原件和来源许可。补层会保留原有动作，外部人物可能需要调整手腕朝向。</small></p>
+</dialog>
+<script>"use strict";
+const libraryIndex=[{"id":"heng/idle","title":"呼吸待机","keys":{"body":"c90a6f3d0388ac2781047cc1144f848483ab8352385aae2a5dee81cc5b432533","hands":"1c18e5359ea03c9d4ae2e33adbe0772728a42c9c68b07b4288a96361a8eb2bd2","face":"48f9b928f3d655e17cc4f89ad0fec88a55ea3c84cb2faa695726b932ec73d161","muscles":"aaad37d4bd5b520f74f7bc329bf4aa36a0a4869f0b53e143d5a44bffa2568850"}},{"id":"heng/walk","title":"自然行走","keys":{"body":"050ee9eea2cb221d8027fde61ccb900afeec22895b6d854157f30ed46e08ba24","hands":"729ce695d146e0337fb59d2b3c13d6ed4823657367169a6979b48192c6da7bc9","face":"2437137e83be93609666666642fb6f24e9c980acd478781ae9fc2816f671c25d","muscles":"20dc48530dc67f799404dc36f763bce00abcbc1849a262d4cabd69d63babb76a"}},{"id":"heng/squat","title":"屈膝下蹲","keys":{"body":"dae760fa0a0372247c7ce6c1b719a1cbda5982797ce15dfeb110c42b2f243b42","hands":"738d2c93558f100881b6711f4e860ff3381cda7c6bf78560eb3cf7a31b3219de","face":"83f628ab74e28c50ba7839f9b54bf0965d3e36cc538c212fbbb69339d9fb4a38","muscles":"f6fe397c41e4e38c2cc84879f105d1ef30e984dcf5d313a46e7a9e4e2ad36bed"}},{"id":"heng/bow","title":"俯身致意","keys":{"body":"7932071fac2a2e08fca998327dc2ba831d9e4fb4a7d413b5e3c2ec421af23ae9","hands":"bc2d69f15906ad674580e81846c9181274269eb7e0b75ed636676bac48531dec","face":"87a67d9707861e3531c4c14b88ab75068cb7df1f540ca614cb8f9fb8c2108ae5","muscles":"0cf552230e2d2b4506bb3d9a1ce8d38fbb3a61c352dd37ff8bc18d2be0971c29"}},{"id":"heng/nod","title":"点头回应","keys":{"body":"d3ee008eaf55bb741a4682d7efe9b1f2b063c005581a1a3eb7a6bdc97c10a521","hands":"858497cbbb4dec5fc8aacef75b0ce7b74899f6d660b2c7bb39996c3903b5d4b7","face":"e4db92b97149ec4211e4a3ae2e546cbc3dd09418590799e66bbed0e5ba38f6c9","muscles":"154f800cfc672f2417cf87178d37d10f12929e6fe83bf5705e77346e18732f63"}},{"id":"heng/shake","title":"摇头婉拒","keys":{"body":"dc90469cb2a5070857a508822a71f5f4e71841ededc952fe13bb1a3cef2e6ed4","hands":"bae8ea7c1998cafebcfe122869d34c1a47954a2274127501899ec629b7eda9ee","face":"57a641600d3096163d513b5bdb9be751d0caeff35c14d8a9a4f480c7255efdfe","muscles":"bdd740993581e11b5bffc8a871b00d18ef146b1ff773af9cc8cd6249f83c06e9"}},{"id":"heng/glance","title":"侧目回看","keys":{"body":"cccc6c0e8762a13f7f301ef10b744bc1aa609f63ad43f3b7f70c15ff865cb5aa","hands":"2bf1d554df96807b9f9c5dd4584a0b54c3f6b7e56d3e8411624a065e4f2c8399","face":"0c2219d69bdd61bc7d1b0e1579caf70cccdc5008b72afdd59fc08aa38655dff3","muscles":"0cc18e83387d7caac59d4b5df4d822b6ecaf1a1a302ebde41b354d7126f6bb3a"}},{"id":"heng/startle","title":"惊讶后仰","keys":{"body":"98efb1905bdd4ccb7a046f5617f526e8da9bccf33af89c19ff81830f033d0054","hands":"e9e841da109ad9c80ab0560b4cfdc9504b0aaea5e6d02b7b3df9247f4fe9cb73","face":"ac82da03c8554139f44e68c14d9afd4e5823e8efc4dd98d5a8530635af934973","muscles":"9aa3a4707fd0b8df7d78994f32fedfccf10aef7c34a8bb9c1e302d5e29ac3760"}},{"id":"heng/smile","title":"抬眼微笑","keys":{"body":"5b48ccbf8b387c131b5bfda67f5b7e30d73d18c529ed230eacdee905b775bd4b","hands":"6e0d9dcfad1026ecfa8e09c285563cb02c68e5930f1bc8b2c9d10bd587050e7a","face":"53a2cd3add6c09587cfd9da9d8d9093c890d67182783b25345c70352e9c826a4","muscles":"e25815bf0882adbd111784ffd1eb5ee8734c4fdc7d4902cb831d0574a6dc67d8"}},{"id":"heng/wave","title":"抬手招呼","keys":{"body":"49df77e1522c41dda7dd33fb8a21ad218c4b5677aa4f944bcf36e5e4fec9c849","hands":"9e24b6c63a9c0035097b9ac7d5226a5a11131f44667d609d50eb40676384d9db","face":"942e663d2a210e1f583dc53de8b5895ace4d105e3fbfb58a40bee08801397449","muscles":"fcb15e88e39ebca89f517d3e54a2ce7f45d01cc541ea87f94f4f57a1142f34af"}},{"id":"heng/point","title":"伸手指向","keys":{"body":"8f97c0ffea5e006f4cb71d130db303ebb9c6d19d757f10f1ab8a606eac0537db","hands":"ced58b5d706f2d13acdcfafccd9245f11e958d5510e589ff8d6ecbf12d23da44","face":"5a4cf7ac46fcd5115a5d3a1bdcf3aa66093cb272fd8c52b9b1f93340a8bf098b","muscles":"10ddc5aac2e3aadb27e20cb53a9d90b04b85108fc07fd2b4d6a9ebc10e235c4d"}},{"id":"heng/stop","title":"举掌示停","keys":{"body":"959e0082d27654793e0a9c0d1708e3a4ad841eab5233faa447504c7aedd154c1","hands":"000ad2a5c9ce3797e4a265ebab471628ccffdaa4857b78f4ceeb2d8bc111f95a","face":"4284c121a8dce9cf747cd924eddcab7e627b2b9793acf75fb87cc67089ac717a","muscles":"72977972ad7c003cfddd509efe0533446019356940c9fc2ce312abd2356f8a3b"}},{"id":"heng/offer","title":"双手递出","keys":{"body":"0fb5f67068bbc4dc8ca568e5382cc7d9e5316f6f5e3d612a16f82aa5e215d884","hands":"6fa94987267863967c57091decf0c32262d3f66509e2bf8c3b11b46ae9c85c26","face":"919dc43ef08b053b2b4558521f2533eaf84d0379126f907a20baa784e29a0934","muscles":"41e3d1086f5d8bcd2038cd157a822696d0b85349162284ad2b5d1ece4a5dc1aa"}},{"id":"heng/grip","title":"伸手抓握","keys":{"body":"cbc51eb0a81034d2a42aec0ce2c29b2e54a62b747f7cd1084a28fa2700f7e17b","hands":"886c2feb0ddcb1852989da884949a2c3d3952483035bdb7556c48076e04c554a","face":"3f6b333cd257edaf46fb6441240188d621b505dde2f54a58eefff91a9d902d5b","muscles":"8bdfca483b931ecbf547881c18231ece8b858856e293b278206e852471d240cb"}},{"id":"heng/fist","title":"握拳松开","keys":{"body":"b446427dbdd047ec443e67d7a3c8ceee24358cbe8aabefbfdc4938c6b0918247","hands":"4f70d903ca1e4eda7206e53441495db4061045a3c460b6e6ed9aa4c5c3b0f294","face":"103c02334aab7607026bf5f49c3475cb1dcdb01929669a0d27a4fccbc14aa5bf","muscles":"2fb65da3e6493a20b7e739368e71607ba5504cd8e9dea7a39c55c0eb759aa8e1"}},{"id":"heng/count","title":"依次展指","keys":{"body":"634a5f40a6ca15f1d0a3a8cc473ace355b477411f16356503b51dcfa61ed01a9","hands":"1006a14958ff295f866b458a4e902035cc979d8121b98ee4691b3a44d01bbeb2","face":"46b7a455e883b9b593b7b1647545eebc2a18c24a9922da810061f140b779d06a","muscles":"30c7161f3c74749739647c3e50b02c9ffc78524a7b49fb40ffe580e1b3123160"}},{"id":"heng/walk-wave","title":"边走边招手","keys":{"body":"4a568f868d284c169f47d5b555f2cd7613f8797e4337f430363acd7af763a547","hands":"feace6ec122620727122b7fb9175c9a2aace6c96b37dbde8e5a5dcdfa8fbb81f","face":"2ed9091ddd3355a0d64018fcaf02196e8424d4b031add29b3064c4197a12cc28","muscles":"22fda99ffea1e65816a5c1cb54610a0d2a8b06e1e66b118b2d26359f2a52d9e0"}},{"id":"heng/nod-smile","title":"微笑点头","keys":{"body":"e5d8da739917c2c06ae02216883ae658ed57237fb24556416c8370c2d1f144b1","hands":"2db1e19f8a11847c84cf290e0a63052d60eb40eb0d5ab52e0bdcda19d41578f5","face":"4c75abe639b05df5e4875bd91cfc003a2e6f9038f1db76d0be87e1ff5ed26c46","muscles":"8c48c7917dff6622735c7d28f51588314e9a242aaa34f8e5a2891b224cf93ff6"}},{"id":"heng/look-stop","title":"转头举掌","keys":{"body":"8a9658229b1ec932e5678a6c5177d4dc57fad85c2e68523e0471b431f1d71147","hands":"3d31ee63fcfad19fb2c858baa6e2f9ab628c93c0f97867c381cbbde23bf18410","face":"e68f730402e47aaa2f9a69ed9393d3ec994a1d31ec861085e668fada95bfb065","muscles":"bd504f39110fa9d6128a82d5d9e3e30f22fac4abcb39bcfa3420847fba8e7da7"}},{"id":"xiu/idle","title":"呼吸待机","keys":{"body":"58331d6cdf8c2409af929c0ddd41a68d6006105657a32537c3b5d772f405df62","hands":"1c18e5359ea03c9d4ae2e33adbe0772728a42c9c68b07b4288a96361a8eb2bd2","face":"48f9b928f3d655e17cc4f89ad0fec88a55ea3c84cb2faa695726b932ec73d161","muscles":"7446cec97cbb8688be0dbe64fc47270a3ad2d1bd56a75d382201a99c5e16704e"}},{"id":"xiu/walk","title":"自然行走","keys":{"body":"48cc77db8c4bd0212916804342a92bec28d5ade484fee171bd9d1ea8792d724f","hands":"729ce695d146e0337fb59d2b3c13d6ed4823657367169a6979b48192c6da7bc9","face":"2437137e83be93609666666642fb6f24e9c980acd478781ae9fc2816f671c25d","muscles":"0de76ec76680a0585490d999c49763c2cb380eb0c53c1d75a96d7c53b70f0415"}},{"id":"xiu/squat","title":"屈膝下蹲","keys":{"body":"00fd6953be2caeb73cb5326523cc55b507ac440f5d6bb7296b8f9776a1fcd232","hands":"738d2c93558f100881b6711f4e860ff3381cda7c6bf78560eb3cf7a31b3219de","face":"83f628ab74e28c50ba7839f9b54bf0965d3e36cc538c212fbbb69339d9fb4a38","muscles":"5b6006ee2a1dbb0b4effa9642564b0775eac2d38c11f961f9c77b47412826443"}},{"id":"xiu/bow","title":"俯身致意","keys":{"body":"9c2ebaf210e4d0f1e1aeda247ddf9e0fecd93071380b7e2c746dde6e03d00e55","hands":"bc2d69f15906ad674580e81846c9181274269eb7e0b75ed636676bac48531dec","face":"87a67d9707861e3531c4c14b88ab75068cb7df1f540ca614cb8f9fb8c2108ae5","muscles":"e1ce6e1bbaf35ee56d8cd1430153484ce1372dd8fe48758b2d47476cb043d775"}},{"id":"xiu/nod","title":"点头回应","keys":{"body":"232659a3b6b7012ecbcdb7765b97d78fb95d551bab4398aaa0d6895f4d8f21aa","hands":"858497cbbb4dec5fc8aacef75b0ce7b74899f6d660b2c7bb39996c3903b5d4b7","face":"e4db92b97149ec4211e4a3ae2e546cbc3dd09418590799e66bbed0e5ba38f6c9","muscles":"2618983f45988cc715e5a293bacdfa4e9adbe582122fe7e1ce1f5e8340949ab8"}},{"id":"xiu/shake","title":"摇头婉拒","keys":{"body":"0ed349c4b495549d37c52296ccad170701a932a4516c44046ef03db16e27228c","hands":"bae8ea7c1998cafebcfe122869d34c1a47954a2274127501899ec629b7eda9ee","face":"57a641600d3096163d513b5bdb9be751d0caeff35c14d8a9a4f480c7255efdfe","muscles":"8e7d9b283c6873e84d27c75bed4343cb368d4304ffd70e4c84cfaef3852c996c"}},{"id":"xiu/glance","title":"侧目回看","keys":{"body":"c67f6f9c3903370a667fdc0920e692bae7c3c5b88ec858bc35bdc00f26ec82d1","hands":"2bf1d554df96807b9f9c5dd4584a0b54c3f6b7e56d3e8411624a065e4f2c8399","face":"0c2219d69bdd61bc7d1b0e1579caf70cccdc5008b72afdd59fc08aa38655dff3","muscles":"8b85a94839fd37844a140b88781b88e13226101e27d818e6c48130e6c0a311c0"}},{"id":"xiu/startle","title":"惊讶后仰","keys":{"body":"c38fb5ad34e037afb95085d024367a3aa6ea89675e59c8c7457de7a70ccf95a7","hands":"e9e841da109ad9c80ab0560b4cfdc9504b0aaea5e6d02b7b3df9247f4fe9cb73","face":"ac82da03c8554139f44e68c14d9afd4e5823e8efc4dd98d5a8530635af934973","muscles":"d51146a7b4c6a0eaa7b7bbb21debed09013ab726e8f1fc0f9947e4904720c088"}},{"id":"xiu/smile","title":"抬眼微笑","keys":{"body":"2a064cc6338e9bfc1db2812371a7e93cf8e9ee9b35f0cd72f30db8e724cd3942","hands":"6e0d9dcfad1026ecfa8e09c285563cb02c68e5930f1bc8b2c9d10bd587050e7a","face":"53a2cd3add6c09587cfd9da9d8d9093c890d67182783b25345c70352e9c826a4","muscles":"fc8a75b1abcee8dca988c5200d9683410267465c36f58436b925f3c46fe4a282"}},{"id":"xiu/wave","title":"抬手招呼","keys":{"body":"825331c05ad384759d29f059c8e04152eb7744c0ce46f5e184c914e242ec5a81","hands":"9e24b6c63a9c0035097b9ac7d5226a5a11131f44667d609d50eb40676384d9db","face":"942e663d2a210e1f583dc53de8b5895ace4d105e3fbfb58a40bee08801397449","muscles":"1e9bf1ae7638f6338bab8ad4abd4fc99dd320319a7e207018e10cd8b7d0f871f"}},{"id":"xiu/point","title":"伸手指向","keys":{"body":"95b64b517fb9bd21651b5b72384c78a55ac5f44f79a27724ca90c8a33d5700d3","hands":"ced58b5d706f2d13acdcfafccd9245f11e958d5510e589ff8d6ecbf12d23da44","face":"5a4cf7ac46fcd5115a5d3a1bdcf3aa66093cb272fd8c52b9b1f93340a8bf098b","muscles":"f3c839a0ecb4b0a251e3203af1a0c0528724a3347cc0914be1f2e0c218ca1561"}},{"id":"xiu/stop","title":"举掌示停","keys":{"body":"f61bcbeb5604b9b6f8927d9556035e35af76ab56f822f8004e4dac99601f2b27","hands":"000ad2a5c9ce3797e4a265ebab471628ccffdaa4857b78f4ceeb2d8bc111f95a","face":"4284c121a8dce9cf747cd924eddcab7e627b2b9793acf75fb87cc67089ac717a","muscles":"65c23657b5abdda55a0565bad16a94b06437a551c7bb398fb300ecfdc92256ff"}},{"id":"xiu/offer","title":"双手递出","keys":{"body":"6e4fde7d49d9347a662898494a898d34e62e64cc1387a98cc827416c2ceb1161","hands":"6fa94987267863967c57091decf0c32262d3f66509e2bf8c3b11b46ae9c85c26","face":"919dc43ef08b053b2b4558521f2533eaf84d0379126f907a20baa784e29a0934","muscles":"c42ea58c1e9b1def93782a8f9b0fcf1396305aef7f4b4606dee25d4d9557902e"}},{"id":"xiu/grip","title":"伸手抓握","keys":{"body":"c7f94cc9d574396a1f6c312437a54a4858b40856bbd9b45ca370e15137c2dd6c","hands":"886c2feb0ddcb1852989da884949a2c3d3952483035bdb7556c48076e04c554a","face":"3f6b333cd257edaf46fb6441240188d621b505dde2f54a58eefff91a9d902d5b","muscles":"7ab642a4b7b64ff39e9d7eacc135943cf043ffbaa4c40c8c424033e25fa862b6"}},{"id":"xiu/fist","title":"握拳松开","keys":{"body":"587c4297f3b0b1533f7ba03f73d18a634bf86cac35647311ce65f718249fe507","hands":"4f70d903ca1e4eda7206e53441495db4061045a3c460b6e6ed9aa4c5c3b0f294","face":"103c02334aab7607026bf5f49c3475cb1dcdb01929669a0d27a4fccbc14aa5bf","muscles":"d8fcc4fe0e06f9c69fa4c999a33e7f4a1f1e78d8d54eb2cfd6856aa0e16792c3"}},{"id":"xiu/count","title":"依次展指","keys":{"body":"0075ad1d593575d189cd9ea420854be480dbdc17cd2303cd34d9abc6e6de427b","hands":"1006a14958ff295f866b458a4e902035cc979d8121b98ee4691b3a44d01bbeb2","face":"46b7a455e883b9b593b7b1647545eebc2a18c24a9922da810061f140b779d06a","muscles":"7e18ec88a883cde0eade1c7a87446220b20046743463c4f7787e44dea4745c32"}},{"id":"xiu/walk-wave","title":"边走边招手","keys":{"body":"f58bb08bdd60c95e57c6296e448d73301df169da4eae28dfb472069d150bb451","hands":"feace6ec122620727122b7fb9175c9a2aace6c96b37dbde8e5a5dcdfa8fbb81f","face":"2ed9091ddd3355a0d64018fcaf02196e8424d4b031add29b3064c4197a12cc28","muscles":"ef137574b53b837d53d16ceb5fd8552c2b076904fc742eb235260f62543cd9b3"}},{"id":"xiu/nod-smile","title":"微笑点头","keys":{"body":"189b0eecc78095af642efa4e74b9cfa6dc0caba9699345bc5c8763707d638ae4","hands":"2db1e19f8a11847c84cf290e0a63052d60eb40eb0d5ab52e0bdcda19d41578f5","face":"4c75abe639b05df5e4875bd91cfc003a2e6f9038f1db76d0be87e1ff5ed26c46","muscles":"58fc3a3ed5df4742e8e0157f1e2a1ec24b8b0f2812c7e89d7a6813dc7914bc64"}},{"id":"xiu/look-stop","title":"转头举掌","keys":{"body":"28a3b7b3eb78e8ba6f965f903664bb873dacdc0b3cbb0c22487cfe13f2c70cd1","hands":"3d31ee63fcfad19fb2c858baa6e2f9ab628c93c0f97867c381cbbde23bf18410","face":"e68f730402e47aaa2f9a69ed9393d3ec994a1d31ec861085e668fada95bfb065","muscles":"e7b3fbff9e8e9901ab61a5ec21d8d8a40644466d1fa77fbcda935464c21f9484"}}];
+const unit0=(()=>{
+// All four flags describe output capabilities. Body motion is always present.
+// Hands means finger articulation, not loss of the two v1 wrist slots.
+const OPTIONAL=['muscles','face','hands'];
+const BASIC=Object.freeze({muscles:false,face:false,hands:false});
+const FULL=Object.freeze({muscles:true,face:true,hands:true});
+function selectLayers(input=BASIC) {
+  if (input==='basic') return BASIC;
+  if (input==='full') return FULL;
+  if (!input||typeof input!=='object'||Array.isArray(input)) throw new TypeError('Expected basic, full or layer flags');
+  for (const [key,on] of Object.entries(input)) {
+    if (!OPTIONAL.includes(key)||typeof on!=='boolean') throw new RangeError('Invalid layer '+key);
+  }
+  return {...BASIC,...input};
+}
+const fingerSlot=name=>/^(left|right)(Thumb|Index|Middle|Ring|Little)[123]$/.test(name);
+const muscleSlot=name=>/^(inhale|(left|right)(Biceps|Quad))$/.test(name);
+
+return {OPTIONAL,BASIC,FULL,selectLayers,fingerSlot,muscleSlot};})();
+const unit1=(()=>{
+/**
+ * humanoid.v1 标准骨架槽位与来源骨架映射。
+ * 动作库只认“身体槽位”；某个世界拿它开门还是推窗，不属于这里。
+ */
+
+const HUMANOID_RIG = 'humanoid.v1';
+
+const HUMANOID_SLOTS = [
+  { name: 'hips', parent: null, required: true, label: '骨盆 / 根', aliases: ['hips', 'hip', 'pelvis', 'bip01pelvis', 'root'] },
+  { name: 'spine', parent: 'hips', required: true, label: '下脊椎', aliases: ['lowerback', 'spine', 'spine0', 'spine01', 'lower_spine'] },
+  { name: 'chest', parent: 'spine', required: true, label: '胸椎', aliases: ['chest', 'spine1', 'spine02', 'abdomen', 'upperback'] },
+  { name: 'upperChest', parent: 'chest', required: false, label: '上胸椎', aliases: ['upperchest', 'spine2', 'spine3', 'spine03'] },
+  { name: 'neck', parent: 'upperChest', required: true, label: '颈部', aliases: ['neck', 'neck01', 'neck_01'] },
+  { name: 'upperNeck', parent: 'neck', required: false, label: '上颈', aliases: ['neck1', 'neck2', 'neck_02', 'upperneck', 'neck02'] },
+  { name: 'head', parent: 'upperNeck', required: true, label: '头部', aliases: ['head', 'head_end'] },
+  { name: 'leftClavicle', parent: 'upperChest', required: false, label: '左锁骨', aliases: ['leftshoulder', 'leftclavicle', 'lclavicle', 'clavicle_l', 'shoulder_l', 'left_shoulder'] },
+  { name: 'leftUpperArm', parent: 'leftClavicle', required: true, label: '左上臂', aliases: ['leftarm', 'leftupperarm', 'lupperarm', 'upperarm_l', 'upper_arm_l', 'arm_l'] },
+  { name: 'leftLowerArm', parent: 'leftUpperArm', required: true, label: '左前臂', aliases: ['leftforearm', 'leftlowerarm', 'lforearm', 'forearm_l', 'left_forearm', 'lowerarm_l'] },
+  { name: 'leftHand', parent: 'leftLowerArm', required: true, label: '左手', aliases: ['lefthand', 'lhand', 'hand_l', 'left_hand', 'wrist_l'] },
+  { name: 'rightClavicle', parent: 'upperChest', required: false, label: '右锁骨', aliases: ['rightshoulder', 'rightclavicle', 'rclavicle', 'clavicle_r', 'shoulder_r', 'right_shoulder'] },
+  { name: 'rightUpperArm', parent: 'rightClavicle', required: true, label: '右上臂', aliases: ['rightarm', 'rightupperarm', 'rupperarm', 'upperarm_r', 'upper_arm_r', 'arm_r'] },
+  { name: 'rightLowerArm', parent: 'rightUpperArm', required: true, label: '右前臂', aliases: ['rightforearm', 'rightlowerarm', 'rforearm', 'forearm_r', 'right_forearm', 'lowerarm_r'] },
+  { name: 'rightHand', parent: 'rightLowerArm', required: true, label: '右手', aliases: ['righthand', 'rhand', 'hand_r', 'right_hand', 'wrist_r'] },
+  { name: 'leftUpperLeg', parent: 'hips', required: true, label: '左大腿', aliases: ['leftupleg', 'leftupperleg', 'lupleg', 'upperleg_l', 'upper_leg_l', 'left_thigh', 'thigh_l'] },
+  { name: 'leftLowerLeg', parent: 'leftUpperLeg', required: true, label: '左小腿', aliases: ['leftleg', 'leftlowerleg', 'lleg', 'lowerleg_l', 'lower_leg_l', 'left_calf', 'calf_l'] },
+  { name: 'leftFoot', parent: 'leftLowerLeg', required: true, label: '左脚', aliases: ['leftfoot', 'lfoot', 'foot_l', 'left_ankle'] },
+  { name: 'leftToes', parent: 'leftFoot', required: false, label: '左脚趾', aliases: ['lefttoebase', 'lefttoes', 'lefttoe', 'ltoe', 'toe_l', 'left_toe'] },
+  { name: 'rightUpperLeg', parent: 'hips', required: true, label: '右大腿', aliases: ['rightupleg', 'rightupperleg', 'rupleg', 'upperleg_r', 'upper_leg_r', 'right_thigh', 'thigh_r'] },
+  { name: 'rightLowerLeg', parent: 'rightUpperLeg', required: true, label: '右小腿', aliases: ['rightleg', 'rightlowerleg', 'rleg', 'lowerleg_r', 'lower_leg_r', 'right_calf', 'calf_r'] },
+  { name: 'rightFoot', parent: 'rightLowerLeg', required: true, label: '右脚', aliases: ['rightfoot', 'rfoot', 'foot_r', 'right_ankle'] },
+  { name: 'rightToes', parent: 'rightFoot', required: false, label: '右脚趾', aliases: ['righttoebase', 'righttoes', 'righttoe', 'rtoe', 'toe_r', 'right_toe'] },
+];
+
+const SLOT_BY_NAME = new Map(HUMANOID_SLOTS.map((slot) => [slot.name, slot]));
+const REQUIRED_SLOTS = HUMANOID_SLOTS.filter((slot) => slot.required).map((slot) => slot.name);
+const OPTIONAL_SLOTS = HUMANOID_SLOTS.filter((slot) => !slot.required).map((slot) => slot.name);
+
+function normalizeJointName(name) {
+  return String(name)
+    .replace(/^mixamorig[:_]?/i, '')
+    .replace(/^bip0?1[:_]?/i, 'bip01')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+}
+
+function detectStyle(bvh) {
+  const normalized = new Set(bvh.joints.map((joint) => normalizeJointName(joint.name)));
+  if (normalized.has('lowerback') && normalized.has('spine1') && !normalized.has('spine2')) return 'cmu';
+  if (normalized.has('spine2')) return 'mixamo';
+  return 'generic';
+}
+
+function nearestMappedAncestor(slotName, mappedSlots) {
+  let current = SLOT_BY_NAME.get(slotName)?.parent ?? null;
+  while (current && !mappedSlots.has(current)) current = SLOT_BY_NAME.get(current)?.parent ?? null;
+  return current;
+}
+
+/**
+ * 把一份已解析的 BVH 映射到 humanoid.v1。
+ * 会检查被跳过的辅助关节是否在所有帧中保持零旋转，避免静默改写动作。
+ */
+function mapBvhToHumanoid(bvh) {
+  const style = detectStyle(bvh);
+  const bySourceName = new Map(bvh.joints.map((joint) => [joint.name, joint]));
+  const byNorm = new Map();
+  for (const joint of bvh.joints) {
+    const norm = normalizeJointName(joint.name);
+    if (!byNorm.has(norm)) byNorm.set(norm, joint);
+  }
+  const used = new Set();
+  const mapping = {};
+  const sourceToSlot = {};
+  const issues = [];
+
+  for (const slot of HUMANOID_SLOTS) {
+    let candidate = null;
+    if (style === 'cmu') {
+      if (slot.name === 'chest') candidate = byNorm.get('spine') || null;
+      else if (slot.name === 'upperChest') candidate = byNorm.get('spine1') || null;
+      else if (slot.name === 'spine') candidate = byNorm.get('lowerback') || null;
+      else if (slot.name === 'upperNeck') candidate = byNorm.get('neck1') || null;
+    }
+    if (!candidate) {
+      for (const alias of slot.aliases) {
+        const found = byNorm.get(alias);
+        if (found && !used.has(found.name)) { candidate = found; break; }
+      }
+    }
+    if (candidate && used.has(candidate.name)) candidate = null;
+    if (candidate) {
+      mapping[slot.name] = candidate.name;
+      sourceToSlot[candidate.name] = slot.name;
+      used.add(candidate.name);
+    }
+  }
+
+  if (!mapping.hips) {
+    issues.push('根关节未匹配到 hips；请确认这是人形 BVH，且根关节名为 Hips / pelvis 等常见名称。');
+  }
+
+  const mappedSlots = new Set(Object.keys(mapping));
+  const canonicalParent = {};
+  const sourceParent = new Map(bvh.joints.map((joint) => [joint.name, joint.parent]));
+  const sourceByNorm = new Map(bvh.joints.map((joint) => [normalizeJointName(joint.name), joint]));
+  const bridgeBySlot = {};
+  const bridgeNames = new Set();
+
+  function ancestorPath(nodeName) {
+    const path = [];
+    let current = sourceParent.get(nodeName) ?? null;
+    while (current) {
+      path.push(current);
+      current = sourceParent.get(current) ?? null;
+    }
+    return path;
+  }
+
+  const restWorld = new Map();
+  for (const joint of bvh.joints) { // bvh.joints 已按先序排列
+    const parentRest = joint.parent ? restWorld.get(joint.parent) || [0, 0, 0] : [0, 0, 0];
+    restWorld.set(joint.name, [
+      parentRest[0] + joint.offset[0],
+      parentRest[1] + joint.offset[1],
+      parentRest[2] + joint.offset[2],
+    ]);
+  }
+
+  for (const slot of HUMANOID_SLOTS) {
+    if (!mappedSlots.has(slot.name)) continue;
+    const canonicalParentName = nearestMappedAncestor(slot.name, mappedSlots);
+    canonicalParent[slot.name] = canonicalParentName;
+    if (!canonicalParentName) continue;
+    const parentSource = mapping[canonicalParentName];
+    const nodeSource = mapping[slot.name];
+    const path = ancestorPath(nodeSource);
+    if (!path.includes(parentSource)) {
+      issues.push(`${slot.name}（${nodeSource}）不是 ${canonicalParentName}（${parentSource}）的后代，骨架层级不兼容。`);
+      delete canonicalParent[slot.name];
+      continue;
+    }
+    const bridges = [];
+    for (const name of path) {
+      if (name === parentSource) break;
+      bridges.push(name);
+    }
+    bridgeBySlot[slot.name] = bridges;
+    for (const name of bridges) bridgeNames.add(name);
+  }
+
+  // 被跳过的辅助关节若带动画（非零旋转），说明简化会丢失动作，不能直接标准化。
+  const unsafeBridges = [];
+  for (const [slotName, bridges] of Object.entries(bridgeBySlot)) {
+    if (bridges.length === 0) continue;
+    for (const name of bridges) {
+      const joint = bySourceName.get(name);
+      if (!joint || sourceToSlot[name]) continue; // 本身就是标准槽位的祖先不算“跳过”
+      let maxRotation = 0;
+      let maxPosition = 0;
+      for (const frame of bvh.frames) {
+        for (let k = 0; k < joint.channels.length; k += 1) {
+          const channel = joint.channels[k];
+          const value = Math.abs(frame[joint.channelStart + k]);
+          if (channel.endsWith('rotation')) maxRotation = Math.max(maxRotation, value);
+          else if (channel.endsWith('position')) maxPosition = Math.max(maxPosition, value);
+        }
+      }
+      if (maxRotation > 1e-4 || (maxPosition > 1e-6 && joint.parent !== null)) {
+        unsafeBridges.push({ slot: slotName, joint: name, maxRotation, maxPosition });
+      }
+    }
+  }
+  for (const bridge of unsafeBridges) {
+    issues.push(`标准槽位 ${bridge.slot} 与父槽位之间跳过了带旋转动画的辅助关节 ${bridge.joint}（最大旋转 ${bridge.maxRotation.toFixed(2)}°），需要先烘焙到标准槽位。`);
+  }
+
+  const missingRequired = REQUIRED_SLOTS.filter((slot) => !mappedSlots.has(slot));
+  const missingOptional = OPTIONAL_SLOTS.filter((slot) => !mappedSlots.has(slot));
+  const ignoredSourceJoints = bvh.joints
+    .filter((joint) => !sourceToSlot[joint.name] && !bridgeNames.has(joint.name))
+    .map((joint) => joint.name);
+
+  const restOffset = {};
+  for (const slot of HUMANOID_SLOTS) {
+    if (!mappedSlots.has(slot.name)) continue;
+    const sourceName = mapping[slot.name];
+    const ownRest = restWorld.get(sourceName);
+    const parentSlot = canonicalParent[slot.name];
+    const parentRest = parentSlot ? restWorld.get(mapping[parentSlot]) : [0, 0, 0];
+    restOffset[slot.name] = parentSlot
+      ? [ownRest[0] - parentRest[0], ownRest[1] - parentRest[1], ownRest[2] - parentRest[2]]
+      : [...restWorld.get(sourceName)];
+  }
+
+  // 防止某条声明链在映射后出现父子同体或循环。
+  for (const slot of Object.keys(canonicalParent)) {
+    if (canonicalParent[slot] === slot) {
+      issues.push(`${slot} 的父槽位解析到了自己。`);
+    }
+  }
+
+  const supported = missingRequired.length === 0 && issues.length === 0;
+  return {
+    rig: HUMANOID_RIG,
+    bodyType: 'humanoid',
+    style,
+    supported,
+    mapping,
+    canonicalParent,
+    bridgeBySlot,
+    restOffset,
+    missingRequired,
+    missingOptional,
+    ignoredSourceJoints,
+    issues,
+    sourceToSlot,
+    _sourceNormLookup: sourceByNorm,
+  };
+}
+
+/**
+ * 从来源 BVH 抽取所有标准槽位的通道切片，便于 pack 构建时复用。
+ */
+function collectSlotChannels(bvh, mapping) {
+  const bySource = new Map(bvh.joints.map((joint) => [joint.name, joint]));
+  return HUMANOID_SLOTS.filter((slot) => mapping.mapping[slot.name]).map((slot) => {
+    const source = bySource.get(mapping.mapping[slot.name]);
+    return {
+      name: slot.name,
+      label: slot.label,
+      parent: mapping.canonicalParent[slot.name] ?? null,
+      restOffset: mapping.restOffset[slot.name],
+      channels: [...source.channels],
+      sourceName: source.name,
+      sourceChannelStart: source.channelStart,
+    };
+  });
+}
+
+return {HUMANOID_RIG,HUMANOID_SLOTS,SLOT_BY_NAME,REQUIRED_SLOTS,OPTIONAL_SLOTS,normalizeJointName,mapBvhToHumanoid,collectSlotChannels};})();
+const unit2=(()=>{
+/**
+ * 纯 JavaScript 正向运动学。
+ * 只处理骨架、通道、旋转和根位移，不包含任何对象、场景或世界规则。
+ */
+
+const DEG2RAD = Math.PI / 180;
+
+function identity3() {
+  return [1, 0, 0, 0, 1, 0, 0, 0, 1];
+}
+
+function multiply3(a, b) {
+  return [
+    a[0] * b[0] + a[1] * b[3] + a[2] * b[6],
+    a[0] * b[1] + a[1] * b[4] + a[2] * b[7],
+    a[0] * b[2] + a[1] * b[5] + a[2] * b[8],
+    a[3] * b[0] + a[4] * b[3] + a[5] * b[6],
+    a[3] * b[1] + a[4] * b[4] + a[5] * b[7],
+    a[3] * b[2] + a[4] * b[5] + a[5] * b[8],
+    a[6] * b[0] + a[7] * b[3] + a[8] * b[6],
+    a[6] * b[1] + a[7] * b[4] + a[8] * b[7],
+    a[6] * b[2] + a[7] * b[5] + a[8] * b[8],
+  ];
+}
+
+function multiplyVec3(m, v) {
+  return [
+    m[0] * v[0] + m[1] * v[1] + m[2] * v[2],
+    m[3] * v[0] + m[4] * v[1] + m[5] * v[2],
+    m[6] * v[0] + m[7] * v[1] + m[8] * v[2],
+  ];
+}
+
+function transpose3(m) {
+  return [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]];
+}
+
+function axisRotation(axis, radians) {
+  const c = Math.cos(radians);
+  const s = Math.sin(radians);
+  if (axis === 'X') return [1, 0, 0, 0, c, -s, 0, s, c];
+  if (axis === 'Y') return [c, 0, s, 0, 1, 0, -s, 0, c];
+  if (axis === 'Z') return [c, -s, 0, s, c, 0, 0, 0, 1];
+  throw new Error(`未知旋转轴：${axis}`);
+}
+
+/**
+ * BVH 的通道顺序即矩阵相乘顺序：
+ * 通道 [Zrotation, Yrotation, Xrotation] → Rz · Ry · Rx。
+ */
+function eulerMatrix(channels, values, start = 0) {
+  let matrix = identity3();
+  for (let k = 0; k < channels.length; k += 1) {
+    const channel = channels[k];
+    if (!channel.endsWith('rotation')) continue;
+    const axis = channel[0].toUpperCase();
+    const angle = Number(values[start + k]);
+    if (!Number.isFinite(angle)) {
+      throw new Error(`通道 ${channel} 出现非有限数值`);
+    }
+    matrix = multiply3(matrix, axisRotation(axis, angle * DEG2RAD));
+  }
+  return matrix;
+}
+
+/**
+ * 把 {name,parent,offset,channels} 的关节列表编译成可逐帧求解的结构。
+ * 关节必须按父节点先于子节点的顺序排列。
+ */
+function compileRig(joints, frameStride) {
+  const nameToIndex = new Map();
+  let stride = 0;
+  const compiled = joints.map((joint, index) => {
+    if (!joint || typeof joint.name !== 'string' || joint.name.length === 0) {
+      throw new Error(`第 ${index} 个关节缺少名称`);
+    }
+    if (nameToIndex.has(joint.name)) {
+      throw new Error(`关节名称重复：${joint.name}`);
+    }
+    let parentIndex = -1;
+    if (joint.parent !== null && joint.parent !== undefined) {
+      if (!nameToIndex.has(joint.parent)) {
+        throw new Error(`关节 ${joint.name} 的父节点 ${joint.parent} 未先出现`);
+      }
+      parentIndex = nameToIndex.get(joint.parent);
+    } else if (index !== 0) {
+      throw new Error(`只有根关节可以没有父节点：${joint.name}`);
+    }
+    const offset = Array.isArray(joint.offset) ? joint.offset : joint.rest;
+    if (!Array.isArray(offset) || offset.length !== 3 || offset.some((v) => !Number.isFinite(Number(v)))) {
+      throw new Error(`关节 ${joint.name} 的 rest/offset 无效`);
+    }
+    const channels = joint.channels;
+    if (!Array.isArray(channels) || channels.length === 0) {
+      throw new Error(`关节 ${joint.name} 缺少通道`);
+    }
+    const start = stride;
+    stride += channels.length;
+    nameToIndex.set(joint.name, index);
+    return {
+      name: joint.name,
+      parentIndex,
+      parent: joint.parent ?? null,
+      rest: offset.map(Number),
+      channels,
+      start,
+      rotationStart: joint.rotationStart,
+    };
+  });
+  const finalStride = frameStride ?? stride;
+  if (finalStride !== stride) {
+    throw new Error(`帧长度不匹配：关节通道共 ${stride} 个，声明 ${finalStride} 个`);
+  }
+  return {
+    joints: compiled,
+    nameToIndex,
+    rootIndex: 0,
+    frameStride: stride,
+  };
+}
+
+function compileBvh(bvh) {
+  // BVH 解析器按先序展开，天然保证父先于子；偶发非拓扑顺序时在这里稳定整理。
+  const byName = new Map(bvh.joints.map((joint) => [joint.name, joint]));
+  const ordered = [];
+  const visited = new Set();
+  function visit(joint) {
+    if (visited.has(joint.name)) return;
+    if (joint.parent && !visited.has(joint.parent)) {
+      const parent = byName.get(joint.parent);
+      if (!parent) throw new Error(`找不到父关节 ${joint.parent}`);
+      visit(parent);
+    }
+    visited.add(joint.name);
+    ordered.push(joint);
+  }
+  for (const joint of bvh.joints) visit(joint);
+  return compileRig(ordered, bvh.channelCount);
+}
+
+function compileMotion(motion) {
+  const skeleton = motion?.skeleton;
+  if (!skeleton || !Array.isArray(skeleton.joints)) {
+    throw new Error('motion.json 缺少 skeleton.joints');
+  }
+  const stride = skeleton.joints.reduce((sum, joint) => sum + joint.channels.length, 0);
+  return compileRig(skeleton.joints, stride);
+}
+
+/**
+ * 求解一帧。
+ * @param {ReturnType<typeof compileRig>} rig
+ * @param {ArrayLike<number>} values 单帧扁平通道值
+ * @param {{jointScale?: Record<string, number>, translationScale?: number, groundAlign?: boolean, footNames?: string[]}} options
+ */
+function solveFrame(rig, values, options = {}) {
+  const jointScale = options.jointScale || {};
+  const translationScale = options.translationScale ?? 1;
+  const count = rig.joints.length;
+  const positions = new Array(count);
+  const rotations = new Array(count);
+  for (let i = 0; i < count; i += 1) {
+    const joint = rig.joints[i];
+    const base = joint.start;
+    for (let k = 0; k < joint.channels.length; k += 1) {
+      const value = Number(values[base + k]);
+      if (!Number.isFinite(value)) {
+        throw new Error(`关节 ${joint.name} 第 ${k} 个通道不是有限数值`);
+      }
+    }
+    const localRotation = eulerMatrix(joint.channels, values, base);
+    const scale = jointScale[joint.name] ?? 1;
+    const local = [joint.rest[0] * scale, joint.rest[1] * scale, joint.rest[2] * scale];
+    for (let k = 0; k < joint.channels.length; k += 1) {
+      const channel = joint.channels[k];
+      if (channel.endsWith('position')) {
+        const axis = 'XYZ'.indexOf(channel[0].toUpperCase());
+        if (axis >= 0) {
+          local[axis] += Number(values[base + k]) * translationScale;
+        }
+      }
+    }
+    if (joint.parentIndex < 0) {
+      positions[i] = local;
+      rotations[i] = localRotation;
+    } else {
+      const parentPosition = positions[joint.parentIndex];
+      const parentRotation = rotations[joint.parentIndex];
+      const moved = multiplyVec3(parentRotation, local);
+      positions[i] = [
+        parentPosition[0] + moved[0],
+        parentPosition[1] + moved[1],
+        parentPosition[2] + moved[2],
+      ];
+      rotations[i] = multiply3(parentRotation, localRotation);
+    }
+  }
+
+  if (options.groundAlign) {
+    const names = options.footNames || ['leftFoot', 'rightFoot', 'leftToes', 'rightToes'];
+    let minY = Infinity;
+    for (let i = 0; i < count; i += 1) {
+      if (names.includes(rig.joints[i].name)) minY = Math.min(minY, positions[i][1]);
+    }
+    if (Number.isFinite(minY)) {
+      for (let i = 0; i < count; i += 1) positions[i] = [positions[i][0], positions[i][1] - minY, positions[i][2]];
+    }
+  }
+  return { positions, rotations };
+}
+
+/**
+ * 测量一组姿势的身高范围与活动幅度。只读动作数值。
+ */
+function measurePoses(rig, positionsList) {
+  let minY = Infinity;
+  let maxY = -Infinity;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  let finite = true;
+  let totalMotion = 0;
+  let previous = null;
+  let maxDelta = 0;
+  let heightSeen = 0;
+  const hipsIndex = rig.nameToIndex.get('hips') ?? 0;
+  for (const positions of positionsList) {
+    let frameMinY = Infinity;
+    let frameMaxY = -Infinity;
+    for (let i = 0; i < positions.length; i += 1) {
+      const p = positions[i];
+      if (!Number.isFinite(p[0]) || !Number.isFinite(p[1]) || !Number.isFinite(p[2])) finite = false;
+      minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+      minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+      minZ = Math.min(minZ, p[2]); maxZ = Math.max(maxZ, p[2]);
+      frameMinY = Math.min(frameMinY, p[1]); frameMaxY = Math.max(frameMaxY, p[1]);
+    }
+    heightSeen = Math.max(heightSeen, frameMaxY - frameMinY);
+    if (previous) {
+      let delta = 0;
+      for (let i = 0; i < positions.length; i += 1) {
+        const dx = positions[i][0] - previous[i][0];
+        const dy = positions[i][1] - previous[i][1];
+        const dz = positions[i][2] - previous[i][2];
+        delta += Math.sqrt(dx * dx + dy * dy + dz * dz);
+      }
+      totalMotion += delta;
+      maxDelta = Math.max(maxDelta, delta);
+    }
+    previous = positions;
+  }
+  return {
+    finite,
+    minY, maxY, minX, maxX, minZ, maxZ,
+    heightSeen,
+    totalMotion,
+    maxFrameDelta: maxDelta,
+    hips: positionsList.length ? positionsList[0][hipsIndex] : null,
+  };
+}
+
+function distance3(a, b) {
+  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+}
+
+function roundNumber(value, digits = 6) {
+  if (!Number.isFinite(value)) return value;
+  const factor = 10 ** digits;
+  const rounded = Math.round(value * factor) / factor;
+  return Object.is(rounded, -0) ? 0 : rounded;
+}
+
+return {DEG2RAD,identity3,multiply3,multiplyVec3,transpose3,axisRotation,eulerMatrix,compileRig,compileBvh,compileMotion,solveFrame,measurePoses,distance3,roundNumber};})();
+const unit3=(()=>{
+const { compileMotion, solveFrame, measurePoses }=unit2;
+
+/**
+ * 两个 humanoid.v1 兼容角色。角色只提供外观与比例，
+ * 不携带任何动作、剧情或者世界规则。
+ */
+const STANDARD_CHARACTERS = [
+  {
+    id: 'heng',
+    name: '衡',
+    role: '标准角色',
+    title: '标准体 · 基准比例',
+    spec: '1.72 m 基准体',
+    description: '标准 humanoid.v1 角色，作为可播放性的基准。',
+    jointScale: {},
+    translationScale: 1,
+    palette: {
+      base: '#e8e1d0',
+      shade: '#a9a18f',
+      accent: '#4867ff',
+      accentSoft: '#a8b4ff',
+      face: '#101113',
+      outline: 'rgba(5, 6, 8, 0.78)',
+    },
+  },
+  {
+    id: 'xiu',
+    name: '岫',
+    role: '兼容角色',
+    title: '长臂体 · 比例变体',
+    spec: '臂 +10% · 腿 −5% · 躯干 +3%',
+    description: '与衡共用 humanoid.v1 槽位，只改变肢体长度和外观；套用同一动作包，不复制逐角色动画。',
+    jointScale: {
+      leftUpperArm: 1.10,
+      leftLowerArm: 1.08,
+      rightUpperArm: 1.10,
+      rightLowerArm: 1.08,
+      leftUpperLeg: 0.95,
+      leftLowerLeg: 0.95,
+      rightUpperLeg: 0.95,
+      rightLowerLeg: 0.95,
+      leftFoot: 1.02,
+      rightFoot: 1.02,
+      spine: 1.04,
+      chest: 1.04,
+      upperChest: 1.02,
+    },
+    translationScale: 0.98,
+    palette: {
+      base: '#f2b56b',
+      shade: '#c17c3d',
+      accent: '#39d5c8',
+      accentSoft: '#bdf5ef',
+      face: '#111316',
+      outline: 'rgba(7, 8, 10, 0.8)',
+    },
+  },
+];
+
+const CHARACTER_BY_ID = new Map(STANDARD_CHARACTERS.map((character) => [character.id, character]));
+
+function getCharacter(id) {
+  return CHARACTER_BY_ID.get(id) || STANDARD_CHARACTERS[0];
+}
+
+const rigCache = new WeakMap();
+function getCompiledMotion(motion) {
+  if (!rigCache.has(motion)) rigCache.set(motion, compileMotion(motion));
+  return rigCache.get(motion);
+}
+
+function computeCharacterPose(motion, characterOrId, frameIndex, options = {}) {
+  const character = typeof characterOrId === 'string' ? getCharacter(characterOrId) : characterOrId;
+  const rig = options.rig || getCompiledMotion(motion);
+  const frame = ((Math.floor(frameIndex) % motion.frameCount) + motion.frameCount) % motion.frameCount;
+  const values = motion.samples[frame];
+  const solved = solveFrame(rig, values, {
+    jointScale: character.jointScale,
+    translationScale: character.translationScale ?? 1,
+    groundAlign: options.groundAlign !== false,
+  });
+  const byName = {};
+  for (let i = 0; i < rig.joints.length; i += 1) byName[rig.joints[i].name] = solved.positions[i];
+  return {
+    frame,
+    positions: solved.positions,
+    rotations: solved.rotations,
+    byName,
+    rig,
+  };
+}
+
+/**
+ * 只读、确定性的播放检查。对整段动作等距抽查最多 33 帧。
+ */
+function evaluateCharacterPlayback(motion, characterOrId) {
+  const character = typeof characterOrId === 'string' ? getCharacter(characterOrId) : characterOrId;
+  const rig = getCompiledMotion(motion);
+  const frameCount = motion.frameCount;
+  const stride = Math.max(1, Math.ceil(frameCount / 32));
+  const indices = [];
+  for (let i = 0; i < frameCount; i += stride) indices.push(i);
+  if (indices[indices.length - 1] !== frameCount - 1) indices.push(frameCount - 1);
+  const poses = [];
+  let finite = true;
+  let heightSeen = 0;
+  let totalMotion = 0;
+  let maxFrameDelta = 0;
+  let previous = null;
+  for (const index of indices) {
+    let pose;
+    try {
+      pose = computeCharacterPose(motion, character, index, { rig });
+    } catch (error) {
+      return {
+        characterId: character.id,
+        characterName: character.name,
+        ok: false,
+        reason: error.message,
+        sampledFrames: indices.length,
+        heightSeen: 0,
+        totalMotion: 0,
+        maxFrameDelta: 0,
+        finite: false,
+      };
+    }
+    poses.push(pose.positions);
+    if (!pose.positions.every((p) => p.every(Number.isFinite))) finite = false;
+    let frameMinY = Infinity;
+    let frameMaxY = -Infinity;
+    for (const p of pose.positions) {
+      frameMinY = Math.min(frameMinY, p[1]);
+      frameMaxY = Math.max(frameMaxY, p[1]);
+    }
+    heightSeen = Math.max(heightSeen, frameMaxY - frameMinY);
+    if (previous) {
+      let delta = 0;
+      for (let i = 0; i < pose.positions.length; i += 1) {
+        delta += Math.hypot(
+          pose.positions[i][0] - previous[i][0],
+          pose.positions[i][1] - previous[i][1],
+          pose.positions[i][2] - previous[i][2],
+        );
+      }
+      totalMotion += delta;
+      maxFrameDelta = Math.max(maxFrameDelta, delta);
+    }
+    previous = pose.positions;
+  }
+  const measured = measurePoses(rig, poses);
+  const reasons = [];
+  if (!finite) reasons.push('存在非有限坐标');
+  if (heightSeen < 1.25 || heightSeen > 2.35) reasons.push(`角色身高范围 ${heightSeen.toFixed(2)} m 超出 1.25–2.35 m`);
+  if (totalMotion < 0.05) reasons.push('采样帧之间几乎没有动作变化');
+  if (indices.length < 2) reasons.push('采样帧不足');
+  return {
+    characterId: character.id,
+    characterName: character.name,
+    role: character.role,
+    ok: reasons.length === 0,
+    reasons,
+    sampledFrames: indices.length,
+    frameCount,
+    jointCount: rig.joints.length,
+    heightSeen: Number(heightSeen.toFixed(3)),
+    totalMotion: Number(totalMotion.toFixed(3)),
+    maxFrameDelta: Number(maxFrameDelta.toFixed(3)),
+    bounds: {
+      minX: measured.minX, maxX: measured.maxX,
+      minY: measured.minY, maxY: measured.maxY,
+      minZ: measured.minZ, maxZ: measured.maxZ,
+    },
+    finite,
+  };
+}
+
+return {STANDARD_CHARACTERS,CHARACTER_BY_ID,getCharacter,getCompiledMotion,computeCharacterPose,evaluateCharacterPlayback};})();
+const unit4=(()=>{
+const { selectLayers }=unit0;
+const { HUMANOID_SLOTS }=unit1;
+const { CHARACTER_BY_ID }=unit3;
+const { compileRig, solveFrame }=unit2;
+
+const SIDES = ['left','right'];
+const DIGITS = ['Thumb','Index','Middle','Ring','Little'];
+const signOf = side => side === 'left' ? 1 : -1;
+const clamp = (v, a=0, b=1) => Math.max(a, Math.min(b,v));
+const add = (a,b) => a.map((x,i) => x+b[i]);
+const sub = (a,b) => a.map((x,i) => x-b[i]);
+const times = (a,k) => a.map(x => x*k);
+const mix = (a,b,t) => a+(b-a)*t;
+const smooth = t => clamp(t)**2*(3-2*clamp(t));
+
+// Y up, +Z forward. Rest pose is arms down, palms back. All offsets in metres.
+// End-joint scales change segment length. Preserve the v1 names and parent order.
+function createRig(id='heng', options='basic') {
+  const layers=selectLayers(options);
+  const character = CHARACTER_BY_ID.get(id);
+  if (!character) throw new RangeError('Unknown character '+id);
+  const scales = character.jointScale;
+  const offsets = {
+    hips:[0,0,0], spine:[0,.108,0], chest:[0,.14,0], upperChest:[0,.14,0],
+    neck:[0,.088,0], upperNeck:[0,.039,0], head:[0,.041,0],
+  };
+  const extra = [], ends = {};
+  for (const side of SIDES) {
+    const s=signOf(side);
+    for (const [name,offset] of Object.entries({
+      Clavicle:[.042*s,.006,0], UpperArm:[.139*s,-.001,0], LowerArm:[0,-.282,0],
+      Hand:[0,-.247,0], UpperLeg:[.094*s,-.035,0], LowerLeg:[0,-.422,0],
+      Foot:[0,-.419,0], Toes:[0,-.054,.124],
+    })) offsets[side+name]=times(offset,scales[side+name]??1);
+    if (!layers.hands) continue;
+    const fingerBase=[[-.035,-.027,-.009],[-.030,-.089,0],[-.010,-.093,0],[.010,-.088,0],[.029,-.079,0]];
+    const lengths=[[.035,.030,.024],[.040,.024,.018],[.044,.027,.019],[.041,.025,.018],[.032,.019,.017]];
+    DIGITS.forEach((digit,i)=>{
+      let parent=side+'Hand';
+      for (let j=0;j<3;j++) {
+        const name=side+digit+(j+1);
+        const [x,y,z]=fingerBase[i];
+        offsets[name]=j===0?[s*x,y,z]:[0,-lengths[i][j-1],0];
+        extra.push({name,parent});
+        parent=name;
+      }
+      ends[parent]=[0,-lengths[i][2],0];
+    });
+  }
+  const joints=[...HUMANOID_SLOTS,...extra].map(({name,parent})=>{
+    const order=name.endsWith('Foot')?'XZY':'ZXY';
+    const channels=Array.from(order,axis=>axis+'rotation');
+    if (!parent) channels.unshift('Xposition','Yposition','Zposition');
+    return {name,parent,rest:offsets[name],channels};
+  });
+  const rig=compileRig(joints);
+  const rest=solveFrame(rig,new Float64Array(rig.frameStride));
+  const bind=Object.fromEntries(joints.map(({name},i)=>[name,rest.positions[i]]));
+  const height=.08-bind.leftFoot[1]-.012;
+  return Object.assign(rig,{id,layers,character,offsets,ends,bind,height});
+}
+
+return {SIDES,DIGITS,signOf,clamp,add,sub,times,mix,smooth,createRig};})();
+const unit5=(()=>{
+const { clamp, smooth }=unit4;
+
+const FACE = [
+  'blinkLeft','blinkRight','browRaise','browKnit','smile','frown','jawOpen',
+  'lookLeft','lookRight','lookUp','lookDown',
+];
+
+function expression(c) {
+  const face={
+    blinkLeft: c.blink, blinkRight:c.blinkR??c.blink,
+    browRaise:c.brow, browKnit:c.knit, smile:c.smile, frown:c.frown, jawOpen:c.jaw,
+    lookLeft:c.look, lookRight:-c.look, lookUp:c.lift, lookDown:-c.lift,
+  };
+  return Object.fromEntries(FACE.map(k=>[k, clamp(face[k]??0)]));
+}
+
+// Quick closure, slower reopening. Use explicit times for deterministic scrubbing.
+function blink(t,at) {
+  return smooth((t-at)/.064)*(1-smooth((t-at-.074)/.115));
+}
+
+return {FACE,expression,blink};})();
+const unit6=(()=>{
+const { add, sub, times }=unit4;
+const { FACE }=unit5;
+
+// Shared indexed surface for the browser and glTF. All vertices in bind space.
+// A row is [y, xRadius, zRadius, zCenter?, xCenter?, skin?], bottom to top.
+function surface(rig) {
+  const xyz=[], colors=[], joints=[], weights=[], indices=[];
+  const names=rig.layers.face?[...FACE]:[];
+  if (rig.layers.muscles) names.push('inhale','leftBiceps','rightBiceps','leftQuad','rightQuad');
+  const deltas=Object.fromEntries(names.map(k=>[k,[]]));
+  function vertex(point,color,skin,targets={}) {
+    const index=xyz.length/3;
+    xyz.push(...point);
+    const hex=parseInt(color.slice(1),16);
+    for (const n of [16,8,0]) colors.push((((hex>>n)&255)/255)**2.2);
+    const [a,b,t]=typeof skin==='string'?[skin,skin,0]:skin;
+    if (!rig.nameToIndex.has(a)||!rig.nameToIndex.has(b)) throw new Error('Missing weight '+a+' '+b);
+    joints.push(rig.nameToIndex.get(a),rig.nameToIndex.get(b),0,0);
+    weights.push(1-t,t,0,0);
+    for (const [key,d] of Object.entries(targets)) if (deltas[key] && d.some(Boolean)) deltas[key].push([index,...d]);
+  }
+  function loft(bone,color,rows,{n=20,shape=null,skin=bone}={}) {
+    const start=xyz.length/3;
+    rows.forEach(([y,rx,rz,z=0,x=0,w=skin],row)=>{
+      for (let i=0;i<n;i++) {
+        const a=i*2*Math.PI/n;
+        const p=[x+rx*Math.sin(a),y,z+rz*Math.cos(a)];
+        const targets=shape?.(p,a,row);
+        vertex(add(rig.bind[bone],p),color,w,targets);
+        if (row===0) continue;
+        const k=start+(row-1)*n+i, j=start+(row-1)*n+(i+1)%n;
+        indices.push(k,j,k+n,j,j+n,k+n);
+      }
+    });
+    const top=start+(rows.length-1)*n;
+    for (let i=1;i<n-1;i++) indices.push(start,start+i+1,start+i,top,top+i,top+i+1);
+  }
+  function oval(bone,color,center,radii,{n=16,rows=10,shape=null,skin=bone}={}) {
+    const rings=Array.from({length:rows+1},(_,i)=>{
+      const a=(i/rows-.5)*(Math.PI-.02);
+      return [center[1]+radii[1]*Math.sin(a),radii[0]*Math.cos(a),radii[2]*Math.cos(a),center[2],center[0]];
+    });
+    loft(bone,color,rings,{n,skin,shape});
+  }
+  function finish() {
+    const normals=new Float32Array(xyz.length);
+    for (let k=0;k<indices.length;k+=3) {
+      const [a,b,c]=indices.slice(k,k+3).map(i=>3*i);
+      const p=xyz.slice(a,a+3);
+      const [x,y,z]=sub(xyz.slice(b,b+3),p),[u,v,w]=sub(xyz.slice(c,c+3),p);
+      for (const i of [a,b,c]) {
+        normals[i]+=y*w-z*v; normals[i+1]+=z*u-x*w; normals[i+2]+=x*v-y*u;
+      }
+    }
+    for (let i=0;i<normals.length;i+=3) {
+      const size=Math.hypot(normals[i],normals[i+1],normals[i+2]);
+      if (size<1e-15) throw new Error('Degenerate vertex '+i/3);
+      normals.set(times(normals.slice(i,i+3),1/size),i);
+    }
+    if (xyz.length/3>=65535) throw new Error('Use 32-bit element indices');
+    return {vertices:new Float32Array(xyz),colors:new Float32Array(colors),normals,
+      joints:new Uint8Array(joints),weights:new Float32Array(weights),indices:new Uint16Array(indices),deltas};
+  }
+  return {loft,oval,finish};
+}
+
+return {surface};})();
+const unit7=(()=>{
+const { SIDES, signOf, clamp }=unit4;
+
+// Local coordinates relative to head. The same deltas drive face closeups and GLB shape keys.
+function portrait(mesh,rig,palette) {
+  const {skin,shadow,hair,lock,metal}=palette;
+  const long=rig.id==='xiu';
+  const oval=(color,...args)=>mesh.oval('head',color,...args);
+  const loft=(color,...args)=>mesh.loft('head',color,...args);
+  const ink='#34212a';
+  loft(skin,[
+    [-.001,.022,.029,.033],[.006,.041,.052,.029],[.025,.067,.074,.014],
+    [.055,.087,.089,.003],[.084,.098,.099,-.004],[.117,.102,.103,-.008],
+    [.148,.104,.105,-.009],[.18,.101,.102,-.011],[.217,.079,.076,-.014],[.238,.04,.042,-.014],
+  ],{n:36,shape:p=>({jawOpen:[0,-.009*clamp((.075-p[1])/.065),0]})});
+  for (const side of SIDES) {
+    const s=signOf(side);
+    oval(skin,[s*.102,.081,-.011],[.017,.027,.016]);
+    oval(shadow,[s*.108,.082,.001],[.009,.016,.006]);
+    if (long||s===1) oval(metal,[s*.108,.057,.002],[.005,long?.010:.006,.005]);
+    const eyeX=s*.042, eyeY=.106;
+    const eye=(color,x,y,z,rx,ry,rz,moving=false)=>{
+      oval(color,[eyeX+x,eyeY+y,z],[rx,ry,rz],{n:20,shape:p=>{
+        const dx=p[0]-eyeX, dy=p[1]-eyeY;
+        p[2]-=.427*s*dx+3.1*dx*dx;
+        const shut=[0,-dy*.96-.003,-.011];
+        const deltas={[s>0?'blinkLeft':'blinkRight']:shut};
+        if (moving) Object.assign(deltas,{
+          lookLeft:[.008,0,-s*.0035],lookRight:[-.008,0,s*.0035],
+          lookUp:[0,.0045,0],lookDown:[0,-.005,0],
+        });
+        return deltas;
+      }});
+    };
+    eye('#fff4dd',0,0,.086,.023,.0121,.004);
+    eye('#623d2c',-s*.002,0,.090,.0104,.0113,.002,true);
+    eye(ink,-s*.002,.001,.092,.0075,.0093,.002,true);
+    eye('#fffaf0',-s*.002-.003,.005,.094,.0028,.0027,.001,true);
+    oval(ink,[eyeX,.115,.09],[.025,.00235,.0025],{n:24,shape:p=>{
+      const dx=p[0]-eyeX;
+      p[1]-=dx*dx*10;
+      p[2]-=.427*s*dx+3.1*dx*dx;
+      return {[s>0?'blinkLeft':'blinkRight']:[0,-.012+dx*dx*14,.002]};
+    }});
+    oval(hair,[eyeX,.137,.088],[.028,.0048,.003],{n:24,shape:p=>{
+      const dx=p[0]-eyeX;
+      p[2]-=.44*s*dx+4*dx*dx;
+      p[1]+=s*.06*dx-6*dx*dx;
+      return {browRaise:[0,.012,0],browKnit:[-s*.004,-.006+.32*dx*s,.002]};
+    }});
+    // Color on the cheek follows its curved surface.
+    oval('#e9a17f',[s*.061,.079,.073],[.016,.004,.0014],{shape:p=>{
+      const dx=p[0]-s*.061;
+      p[2]-=.78*s*dx+8*dx*dx;
+      return {smile:[0,.004,0]};
+    }});
+  }
+  loft(skin,[[.066,.009,.006,.095],[.071,.014,.012,.097],[.08,.010,.011,.096],[.107,.005,.006,.091]],{n:14});
+  oval('#88473d',[0,.043,.092],[.027,.003,.0028],{n:36,rows:12,shape:p=>{
+    const x=p[0]/.027, edge=x*x, y=(p[1]-.043)/.003;
+    p[2]-=.0045*edge;
+    return {smile:[.008*x,.011*edge,.0004-.0025*edge],frown:[0,-.009*edge,-.001],
+      jawOpen:[0,-.008+.008*y,.001]};
+  }});
+
+  // Directional hairline, swept fringe and overlapping locks.
+  loft(hair,[
+    [.060,.087,.091,-.014],[.091,.108,.111,-.014],[.13,.114,.12,-.014],
+    [.166,.116,.12,-.015],[.194,.108,.112,-.017],[.222,.09,.09,-.016],
+    [.244,.061,.067,-.019],[.253,.026,.031,-.019],[.254,.005,.006,-.019],
+  ],{n:44,shape:(p,a,i)=>{
+    const front=clamp(.22+1.1*Math.cos(a));
+    p[1]+=(front*(.115+.015*Math.sin(2*a))-(1-front)*.009)*[1,.78,.51,.27,.13,.05,0,0,0][i];
+    p[0]-=Math.max(0,i-3)*.003;
+  }});
+  for (const s of [-1,1]) {
+    oval(hair,[s*.097,.125,.021],[.011,.048,.024],{shape:p=>{p[0]+=s*(p[1]-.125)*.07;}});
+  }
+  for (let i=0;i<4;i++) {
+    const x=-.065+.036*i;
+    oval(i%2===0?lock:hair,[x,.201-.006*i,.084-3.25*x*x],[.041,.037,.023],{n:24,shape:p=>{
+      p[0]+=.67*(p[1]-.19);
+      p[2]-=4*(p[0]**2-x*x);
+      p[1]+=.15*(p[0]-x);
+    }});
+  }
+  if (long) {
+    oval(hair,[0,.17,-.107],[.084,.084,.062]);
+    oval(metal,[0,.207,-.12],[.058,.038,.05]);
+    oval(lock,[0,.23,-.112],[.068,.059,.061]);
+    oval(metal,[0,.214,-.113],[.106,.004,.005],{shape:p=>{p[1]+=.19*p[0];}});
+  }
+}
+
+return {portrait};})();
+const unit8=(()=>{
+const { DIGITS, SIDES, clamp }=unit4;
+const { surface }=unit6;
+const { portrait }=unit7;
+
+const INK='#213240', BOOT='#322e34', SOLE='#171f27', BELT='#673e31', IVORY='#ffe5b7';
+const palettes={
+  heng:{cloth:'#18716f', hem:'#104c51', light:'#318d80', accent:'#ee9147', metal:'#f5bc60',
+    skin:'#eeb085',shadow:'#bc7151', hair:'#292635',lock:'#383141'},
+  xiu:{cloth:'#ac4733', hem:'#6e2d30', light:'#c4623a', accent:'#ffc865', metal:'#f7cc76',
+    skin:'#f2bb95',shadow:'#c2765c', hair:'#242337',lock:'#34314a'},
+};
+
+function jacket(mesh,rig,p) {
+  const {loft,oval}=mesh;
+  const h=rig.bind.upperChest[1];
+  const row=(y,x,z,w,offset=0)=>[y,x,z,offset,0,w];
+  const jacketShape=(v,a)=>({inhale:[.003*Math.sin(a),.003,.007*Math.cos(a)].map(t=>t*clamp((v[1]-.14)/.14))});
+  loft('hips',p.cloth,[
+    row(.056,.146,.098,'hips'),row(.077,.138,.094,['hips','spine',.3]),
+    row(.122,.141,.095,'spine'),row(.19,.147,.104,['spine','chest',.65]),
+    row(.26,.168,.118,'chest',.003),row(h-.056,.18,.123,['chest','upperChest',.65],.001),
+    row(h,.201,.103,'upperChest'),row(h+.034,.188,.091,'upperChest'),
+    row(h+.053,.152,.082,'upperChest'),row(h+.072,.095,.072,'upperChest'),row(h+.078,.063,.064,'upperChest'),
+  ],{n:32,shape:jacketShape});
+  // Wrap belt, secondary edge and a contrast buckle.
+  loft('hips',INK,[[-.126,.065,.078],[-.10,.148,.101],[-.07,.171,.107],
+    [-.026,.178,.111],[.021,.165,.111],[.062,.15,.105]],{n:32});
+  loft('hips',BELT,[[.035,.167,.114],[.095,.153,.106]],{n:32,skin:['hips','spine',.28]});
+  loft('hips',p.accent,[[.047,.165,.114],[.052,.164,.114]],{n:32,skin:['hips','spine',.28]});
+  oval('hips',p.metal,[0,.065,.116],[.028,.025,.007],{skin:['hips','spine',.28]});
+  oval('hips',p.hem,[0,.065,.121],[.015,.013,.004],{skin:['hips','spine',.28]});
+  loft('neck',p.skin,[[-.048,.058,.053],[.016,.048,.05],[.068,.045,.046,0,0,['neck','upperNeck',.6]],[.134,.05,.045,0,0,'head']]);
+  loft('upperChest',p.hem,[[.028,.094,.091],[.082,.074,.075],[.114,.067,.07]],{n:28});
+  loft('upperChest',IVORY,[[.106,.071,.074],[.112,.071,.074]],{n:28});
+  loft('upperChest',p.accent,[[.077,.111,.099],[.084,.115,.105],[.101,.102,.094],[.106,.085,.081]],{n:28,shape:(v,a)=>{
+    v[1]+=.005*Math.sin(a)-.017*Math.cos(a);
+  }});
+  // Frog closures on the chest, weighted to the same segments as the cloth.
+  for (const [y,z,w] of [[.166,.105,['spine','chest',.5]],[.242,.119,'chest'],[.317,.124,['chest','upperChest',.5]]]) {
+    oval('hips',p.hem,[.012,y,z],[.036,.006,.006],{n:12,rows:6,skin:w,shape:jacketShape});
+    oval('hips',p.metal,[.031,y,z+.004],[.007,.007,.006],{n:12,rows:6,skin:w,shape:jacketShape});
+  }
+
+}
+
+function leg(mesh,rig,p,side) {
+  const {loft}=mesh;
+  const thigh=side+'UpperLeg', shin=side+'LowerLeg', ankle=side+'Foot';
+  const knee=rig.offsets[shin][1], heel=rig.offsets[ankle][1];
+  loft(thigh,INK,[
+    [knee+heel+.115,.053,.056,0,0,shin],[knee+heel+.208,.064,.07,-.01,0,shin],
+    [knee-.137,.073,.077,-.007,0,shin],[knee-.062,.062,.065,0,0,shin],
+    [knee,.067,.071,0,0,[thigh,shin,.5]],[knee+.066,.068,.077],
+    [-.231,.083,.089],[-.151,.09,.097],[-.054,.088,.102],[.012,.081,.081],[.046,.048,.049],
+  ],{shape:(v,a)=>({[side+'Quad']:[.005*Math.sin(a),0,.013*Math.max(0,Math.cos(a))].map(t=>t*clamp(1-Math.abs(v[1]+.215)/.163))})});
+  loft(shin,BOOT,[[heel-.015,.057,.062],[heel+.101,.059,.057],[heel+.204,.07,.074]]);
+  loft(shin,p.hem,[[heel+.146,.068,.071],[heel+.205,.073,.078]]);
+  loft(shin,p.metal,[[heel+.182,.073,.078],[heel+.189,.073,.078]]);
+  loft(ankle,BOOT,[[-.065,.063,.13,.059],[-.04,.065,.132,.058],[-.015,.062,.122,.052],
+    [.006,.057,.099,.03],[.041,.052,.06],[.064,.048,.054]],{n:24});
+  loft(ankle,SOLE,[[-.08,.064,.13,.059],[-.075,.067,.135,.059],[-.058,.067,.135,.059]],{n:24});
+  loft(ankle,BELT,[[-.061,.068,.135,.059],[-.055,.067,.135,.059]],{n:24});
+}
+
+function arm(mesh,rig,p,side) {
+  const {loft}=mesh;
+  const upper=side+'UpperArm', fore=side+'LowerArm', hand=side+'Hand';
+  const elbow=rig.offsets[fore][1], wrist=rig.offsets[hand][1];
+  const muscle=(v,a)=>({[side+'Biceps']:[.009*Math.sin(a),0,.016*Math.max(0,Math.cos(a))].map(t=>t*clamp(1-Math.abs(v[1]+.163)/.103))});
+  loft(upper,p.cloth,[
+    [elbow+.046,.056,.058],
+    [-.173,.065,.065],[-.091,.063,.066],[-.019,.069,.074],[.008,.067,.067],[.032,.05,.051],[.044,.018,.022],
+  ],{shape:muscle});
+  loft(upper,p.hem,[[elbow+.047,.057,.059],[elbow+.073,.062,.062]],{shape:muscle});
+  loft(upper,p.accent,[[elbow+.069,.063,.063],[elbow+.077,.064,.064]],{shape:muscle});
+  loft(upper,p.skin,[[elbow-.01,.040,.04],[elbow+.01,.046,.046],[elbow+.04,.048,.047],[elbow+.078,.049,.05]]);
+  mesh.oval(fore,p.skin,[0,0,0],[.047,.048,.047]);
+  loft(fore,p.skin,[
+    [wrist-.012,.027,.022,0,0,[fore,hand,.67]],[wrist+.018,.029,.025],[wrist+.05,.033,.029],
+    [-.135,.041,.037],[-.082,.046,.043],[-.022,.044,.043],[.008,.04,.04],
+  ]);
+  loft(fore,BELT,[[wrist+.018,.033,.029],[wrist+.081,.041,.037]]);
+  for (const y of [.023,.066]) loft(fore,p.metal,[[wrist+y,.031+y*.15,.027+y*.15],[wrist+y+.007,.032+y*.15,.028+y*.15]]);
+  loft(hand,p.skin,[[-.095,.03,.012],[-.083,.04,.014],[-.056,.043,.019],
+    [-.031,.039,.023],[-.015,.031,.023],[.014,.026,.021,0,0,[fore,hand,.49]]]);
+  if (!rig.layers.hands) {
+    // A single silhouette bound solely to the v1 wrist. No hidden finger bones.
+    loft(hand,p.skin,[[-.178,.016,.009,-.016],[-.16,.032,.013,-.008],
+      [-.123,.038,.014,-.004],[-.086,.039,.014],[-.06,.038,.014]],{n:12});
+    mesh.oval(hand,p.skin,[side==='left'?-.037:.037,-.067,-.018],[.016,.043,.015]);
+    return;
+  }
+  DIGITS.forEach((digit,i)=>{
+    const base=side+digit, radius=[.0125,.0097,.01,.0096,.0083][i];
+    for(let n=1;n<=3;n++){
+      const name=base+n;
+      const length=-(n===3?rig.ends[name]:rig.offsets[base+(n+1)])[1];
+      const r=radius*(1-(n-1)*.085);
+      loft(name,p.skin,[[-length-r*.44,r*.43,r*.43],[-length+r*.08,r*.86,r*.86],
+        [-length*.48,r*.94,r*.94],[0,r,r],[r*.59,r*.77,r*.77],[r*.84,r*.43,r*.43]],{n:10});
+      if (n===3) mesh.oval(name,'#ffcfb0',[0,-length*.58,r*.86],[r*.64,length*.33,r*.15],{n:8,rows:5});
+    }
+  });
+}
+
+function buildModel(rig) {
+  const mesh=surface(rig), palette=palettes[rig.id];
+  jacket(mesh,rig,palette);
+  for (const side of SIDES) {
+    leg(mesh,rig,palette,side);
+    arm(mesh,rig,palette,side);
+  }
+  portrait(mesh,rig,palette);
+  return mesh.finish();
+}
+
+return {buildModel};})();
+const unit9=(()=>{
+const { DIGITS, signOf, mix, clamp }=unit4;
+
+// Curl per digit, thumb opposition, fan. Values are controls in [0,1].
+// A relaxed hand has a cascade from index to little finger.
+const HANDS = {
+  relax:  [.20,.17,.24,.32,.40,.22,.13],
+  open:   [.10,.02,.04,.07,.11,.08,.85],
+  point:  [.44,.01,.83,.91,.94,.58,.15],
+  cup:    [.42,.34,.42,.47,.53,.47,.36],
+  grip:   [.74,.65,.73,.79,.82,.77,.22],
+  fist:   [.88,.94,.97,.98,.98,.89,.05],
+  pinch:  [.55,.48,.30,.32,.42,.95,.25],
+};
+
+function articulateHand(side, hand, turn) {
+  const s=signOf(side);
+  const opposition=clamp(hand[5]), fan=clamp(hand[6]);
+  for (let i=0;i<5;i++) {
+    const f=clamp(hand[i]), prefix=side+DIGITS[i];
+    if (i===0) {
+      // CMC abduction and opposition bring the thumb around the palm.
+      turn(prefix+1, 23+35*opposition, -s*(18+52*opposition), s*(-37+44*opposition));
+      turn(prefix+2, 6+30*f, 0, s*(12+18*f));
+      turn(prefix+3, 8+48*f);
+    } else {
+      const spread=[0,-13,-3,6,19][i]*fan*(1-f);
+      turn(prefix+1, 73*f, 0, s*spread);
+      turn(prefix+2, 99*f);
+      turn(prefix+3, mix(0,64,f));
+    }
+  }
+}
+
+return {HANDS,articulateHand};})();
+const unit10=(()=>{
+const { solveFrame, DEG2RAD, multiplyVec3, distance3 }=unit2;
+const { SIDES, signOf, clamp, add, sub, times, mix }=unit4;
+const { HANDS, articulateHand }=unit9;
+const { expression }=unit5;
+
+// Animation design ranges for this rig, in degrees. These are not clinical limits.
+const LIMITS = {
+  UpperArm:[[-132,47],[-82,82],[-120,120]], LowerArm:[[-149,0],[-90,90],[0,0]],
+  Hand:[[-65,65],[-62,62],[-34,34]], UpperLeg:[[-112,42],[0,0],[-38,38]],
+  LowerLeg:[[0,143],[0,0],[0,0]], Foot:[[-54,51],[-22,22],[-32,32]],
+  head:[[-30,35],[-44,44],[-24,24]],
+};
+
+function neutral() {
+  return {
+    shift:0, drop:0, back:0, lean:0, tilt:0, twist:0, nod:0, turn:0, bank:0, breath:0,
+    blink:0, brow:0, knit:0, smile:0, frown:0, jaw:0, look:0, lift:0,
+    ...Object.fromEntries(SIDES.map(side=>[side,{
+      // lift, flexion, abduction, humeral rotation, elbow, forearm roll, wrist bend, deviation
+      arm:[0,-4,6,0,13,76,0,0], fingers:[...HANDS.relax], step:[0,0,0],
+    }])),
+  };
+}
+
+function blend(a,b,u) {
+  if (typeof a==='number') return mix(a,b,u);
+  if (Array.isArray(a)) return a.map((v,i)=>blend(v,b[i],u));
+  return Object.fromEntries(Object.keys(a).map(k=>[k,blend(a[k],b[k],u)]));
+}
+
+// Solve a planted/swinging ankle in a plane tilted towards its target.
+// Keep both heel and toe level by cancelling the hip and knee rotations in reverse.
+function plant(rig, side, root, target, turn) {
+  const hip=add(root,rig.offsets[side+'UpperLeg']);
+  const [dx,dy,dz]=sub(target,hip);
+  const upper=-rig.offsets[side+'LowerLeg'][1], lower=-rig.offsets[side+'Foot'][1];
+  const d2=dx*dx+dy*dy+dz*dz;
+  const knee=Math.acos(clamp((d2-upper**2-lower**2)/(2*upper*lower),-1,1));
+  const roll=Math.atan2(dx,-dy);
+  const pitch=-Math.atan2(dz,Math.hypot(dx,dy))-Math.atan2(lower*Math.sin(knee), upper+lower*Math.cos(knee));
+  turn(side+'UpperLeg',pitch/DEG2RAD,0,roll/DEG2RAD);
+  turn(side+'LowerLeg',knee/DEG2RAD);
+  turn(side+'Foot',-(pitch+knee)/DEG2RAD,0,-roll/DEG2RAD);
+}
+
+function solvePose(rig,c) {
+  const values=new Float64Array(rig.frameStride), angles={}, limits=[], targets={};
+  const shapes=rig.layers.face?expression(c):{};
+  if (rig.layers.muscles) shapes.inhale=clamp(c.breath);
+  function turn(name,x,y=0,z=0) {
+    const joint=rig.joints[rig.nameToIndex.get(name)];
+    const ranges=LIMITS[name.replace(/^(left|right)/,'')];
+    const rotation=[x,y,z].map((value,i)=>{
+      if (!Number.isFinite(value)) throw new Error('Non-finite angle at '+name);
+      const actual=ranges?clamp(value,...ranges[i]):value;
+      if (actual!==value) limits.push({name,axis:'XYZ'[i],value,actual});
+      return actual;
+    });
+    angles[name]=rotation;
+    joint.channels.forEach((channel,j)=>{
+      if (channel.endsWith('rotation')) values[joint.start+j]=rotation['XYZ'.indexOf(channel[0])];
+    });
+  }
+  const root=[c.shift,rig.height-c.drop,-c.back];
+  for (const side of SIDES) {
+    const offset=rig.offsets[side+'UpperLeg'];
+    const target=add([offset[0]+signOf(side)*.014,.08,0],c[side].step);
+    targets[side]=target;
+    // Only lower the pelvis if needed. A normal step must never lengthen a bone.
+    const reach=-rig.offsets[side+'LowerLeg'][1]-rig.offsets[side+'Foot'][1]-.002;
+    const dx=target[0]-offset[0]-root[0], dz=target[2]-root[2];
+    const maxY=target[1]-offset[1]+Math.sqrt(Math.max(0,reach**2-dx**2-dz**2));
+    root[1]=Math.min(root[1],maxY);
+  }
+  values.set(root);
+  turn('hips',0);
+  for (const [bone,w] of [['spine',.50],['chest',.32],['upperChest',.18]]) {
+    turn(bone,c.lean*w-(bone==='chest'?c.breath*1.45:0),c.twist*w,c.tilt*w);
+  }
+  for (const [bone,w] of [['neck',.34],['upperNeck',.22],['head',.44]]) {
+    turn(bone,c.nod*w,c.turn*w,c.bank*w);
+  }
+  for (const side of SIDES) {
+    const s=signOf(side);
+    const [lift,flex,out,twist,elbow,roll,bend,deviate]=c[side].arm;
+    turn(side+'Clavicle',0, -s*clamp(flex/90)*9, s*(lift+c.breath*1.65));
+    turn(side+'UpperArm',-flex,s*twist,s*(out-lift-c.breath*1.65));
+    turn(side+'LowerArm',-elbow,s*roll*.68);
+    turn(side+'Hand',bend,s*roll*.32,s*deviate);
+    if (rig.layers.hands) articulateHand(side,c[side].fingers,turn);
+    plant(rig,side,root,targets[side],turn);
+    // Corrective volume from actual joint angles. No muscle force estimate.
+    if (!rig.layers.muscles) continue;
+    shapes[side+'Biceps']=clamp((-angles[side+'LowerArm'][0]-12)/110);
+    shapes[side+'Quad']=clamp((angles[side+'LowerLeg'][0]-18)/80);
+  }
+  const fk=solveFrame(rig,values), points={}, tips={};
+  rig.joints.forEach(({name},i)=>{
+    points[name]=fk.positions[i];
+    if (rig.ends[name]) tips[name]=add(points[name],multiplyVec3(fk.rotations[i],rig.ends[name]));
+  });
+  return {...fk,points,tips,root,values,shapes,angles,limits,targets};
+}
+
+function inspectPose(rig,p) {
+  let lengthError=0, ankleError=0, floor=Infinity;
+  const support=[];
+  const center=add(times(p.root,.42),times(p.points.chest,.22));
+  for (const [i,{name,parentIndex,rest}] of rig.joints.entries()) {
+    if (parentIndex<0) continue;
+    lengthError=Math.max(lengthError, Math.abs(distance3(p.positions[i],p.positions[parentIndex])-Math.hypot(...rest)));
+    if (!p.points[name].every(Number.isFinite)) throw new Error('Invalid position '+name);
+  }
+  for (const side of SIDES) {
+    const ankle=p.points[side+'Foot'];
+    ankleError=Math.max(ankleError,distance3(ankle,p.targets[side]));
+    floor=Math.min(floor,ankle[1]-.08);
+    if (ankle[1]<.081) support.push(side);
+    for (const [name,w] of [['LowerArm',.04],['Hand',.02],['LowerLeg',.12]]) {
+      p.points[side+name].forEach((x,i)=>center[i]+=x*w);
+    }
+  }
+  // Static balance hint only. A walking body can pass outside its support polygon.
+  const inside=support.length===2 && ['0','2'].every((axis,i)=>{
+    const x=support.map(side=>p.points[side+'Foot'][axis]);
+    return center[axis]>=Math.min(...x)-[.058,.078][i] && center[axis]<=Math.max(...x)+[.058,.19][i];
+  });
+  return {lengthError,ankleError,floor,support,center,inside,limits:p.limits};
+}
+
+return {LIMITS,neutral,blend,solvePose,inspectPose};})();
+const unit11=(()=>{
+const { SIDES, clamp, mix, smooth, signOf }=unit4;
+const { neutral, blend, solvePose }=unit10;
+const { HANDS }=unit9;
+const { blink }=unit5;
+
+// One canonical time in seconds for real-time playback, keyframe export and the viewer.
+const CLIPS = {
+  idle:    {title:'呼吸待机', group:'全身', duration:4.2, loop:true},
+  walk:    {title:'自然行走', group:'全身', duration:1.16, loop:true, stride:1.02},
+  squat:   {title:'屈膝下蹲', group:'全身', duration:2.6},
+  bow:     {title:'俯身致意', group:'全身', duration:2.2},
+  nod:     {title:'点头回应', group:'神态', duration:1.55},
+  shake:   {title:'摇头婉拒', group:'神态', duration:1.9},
+  glance:  {title:'侧目回看', group:'神态', duration:2.4},
+  startle: {title:'惊讶后仰', group:'神态', duration:1.95},
+  smile:   {title:'抬眼微笑', group:'神态', duration:2.65},
+  wave:    {title:'抬手招呼', group:'手势', duration:2.65},
+  point:   {title:'伸手指向', group:'手势', duration:2.35},
+  stop:    {title:'举掌示停', group:'手势', duration:2.15},
+  offer:   {title:'双手递出', group:'手势', duration:2.7},
+  grip:    {title:'伸手抓握', group:'手指', duration:2.6},
+  fist:    {title:'握拳松开', group:'手指', duration:2.45},
+  count:   {title:'依次展指', group:'手指', duration:3.6},
+};
+
+const tau=2*Math.PI;
+const arc=(t,a,b,c,d)=>smooth((t-a)/(b-a))*(1-smooth((t-c)/(d-c)));
+const curl=(part,hand,u)=>{ part.fingers=blend(part.fingers,HANDS[hand],u); };
+
+function walking(c,phase,stride) {
+  c.lean=4;
+  c.nod=-3;
+  c.shift=.034*Math.sin(tau*(phase-.04));
+  c.drop=.025+.027*Math.cos(2*tau*(phase-.02));
+  c.tilt=2*Math.sin(tau*(phase-.12));
+  const swing=Math.cos(tau*(phase-.035));
+  c.twist=-6.5*swing;
+  c.turn=-c.twist*.72;
+  for (const side of SIDES) {
+    const s=signOf(side), f=(phase+(s<0?.5:0))%1;
+    const u=clamp((f-.54)/.46);
+    // In-place. Adding stride*phase outside the clip gives zero slip during stance.
+    c[side].step=[s*.012*Math.sin(Math.PI*u)**2,.094*Math.sin(Math.PI*u)**1.55,stride*(.27-f+smooth(u))];
+    c[side].arm=[0,-8-20*s*swing,10,0,24-7*s*swing,74,2,2*s*swing];
+  }
+}
+
+function sampleControls(id,time) {
+  if (!Object.hasOwn(CLIPS,id)) throw new RangeError('Unknown clip '+id);
+  if (!Number.isFinite(time)) throw new RangeError('Expected seconds');
+  const {duration,loop,stride}=CLIPS[id];
+  const t=clamp(time/duration,0,Number.MAX_VALUE);
+  const u=loop?t%1:clamp(t);
+  const sec=u*duration;
+  const c=neutral();
+  const body=arc(u,.015,.37,.62,.985), head=arc(u,.015,.255,.65,.935);
+  const eyes=arc(u,.01,.112,.60,.76);
+  const pulse=(a,b,d,e)=>arc(u,a,b,d,e);
+  const pose=(side,arm,hand,k=body,kHand=arc(u,.16,.405,.68,.94))=>{
+    const part=c[side];
+    part.arm=blend(part.arm,arm,k);
+    curl(part,hand,kHand);
+  };
+  c.breath=.5-.5*Math.cos(tau*u);
+  c.blink=blink(sec,id==='idle'?2.1:.16);
+  switch(id) {
+    case 'idle':
+      c.shift=.013*Math.sin(tau*u); c.tilt=1.2*Math.sin(tau*u);
+      c.turn=4*Math.sin(tau*u); c.look=.24*Math.sin(tau*u);
+      c.nod=1.2*c.breath; c.smile=.12*c.breath;
+      break;
+    case 'walk':
+      c.blink=0;
+      walking(c,u,stride);
+      break;
+    case 'squat':
+      c.drop=.327*body; c.back=.182*body; c.lean=35*body; c.nod=-21*head;
+      c.knit=.44*head; c.lift=-.26*eyes;
+      for (const side of SIDES) pose(side,[5,88,12,-1,16,25,7,0],'relax');
+      break;
+    case 'bow':
+      c.lean=36*body; c.back=.092*body; c.nod=14*head; c.drop=.041*body;
+      c.smile=.46*head; c.lift=-.82*eyes;
+      for (const side of SIDES) pose(side,[0,26,8,1,10,79,0,0],'relax');
+      break;
+    case 'nod':
+      c.nod=19*pulse(.04,.245,.27,.48)+11*pulse(.39,.56,.59,.88)-3*pulse(.0,.07,.09,.19);
+      c.lean=3.6*body; c.smile=.46*head; c.lift=-.38*eyes;
+      break;
+    case 'shake':
+      c.turn=23*Math.sin(2*tau*(u-.04))*pulse(0,.18,.66,1);
+      c.look=-c.turn/58; c.bank=-3*body; c.knit=.55*head; c.frown=.53*body;
+      break;
+    case 'glance':
+      c.look=.98*eyes; c.turn=48*head; c.twist=23*body; c.shift=.026*body;
+      c.brow=.48*head; c.bank=-4*head; c.blink=blink(sec,1.63);
+      break;
+    case 'startle': {
+      const jolt=pulse(.025,.168,.39,.945);
+      c.lean=-10*jolt; c.drop=.063*pulse(.045,.21,.31,.83);
+      c.back=.035*jolt; c.nod=-6*head; c.jaw=.9*jolt; c.brow=jolt; c.blink=blink(sec,.84);
+      for (const side of SIDES) pose(side,[10,12,26,5,87,26,1,-7],'open',jolt,jolt);
+      break;
+    }
+    case 'smile':
+      c.lift=-.62*pulse(0,.08,.13,.30);
+      c.nod=8*pulse(.01,.13,.17,.46)-4*body; c.bank=6.5*body;
+      c.smile=pulse(.16,.42,.66,1); c.brow=.52*head;
+      c.jaw=.21*body; c.blink=blink(sec,.445);
+      break;
+    case 'wave': {
+      const sway=Math.sin(tau*2.25*(u-.28))*pulse(.23,.34,.64,.79);
+      const raised=pulse(.005,.315,.696,.996);
+      pose('right',[8,26,48,52+7*sway,120+3*sway,49,2,-16*sway],'open',raised,pulse(.10,.29,.73,.934));
+      c.turn=-8*head; c.bank=5*head; c.twist=-4*body; c.shift=-.023*body;
+      c.smile=.95*pulse(.03,.27,.66,1); c.brow=.5*head; c.look=-.18*eyes;
+      break;
+    }
+    case 'point':
+      c.turn=-19*head; c.look=-.63*eyes; c.twist=-9*body; c.lean=4*body;
+      c.knit=.3*head; c.shift=-.028*body;
+      pose('right',[5,79,23,9,13,65,0,2],'point',body,pulse(.18,.38,.66,.89));
+      break;
+    case 'stop':
+      c.knit=.65*head; c.frown=.35*head; c.drop=.015*body; c.lean=-4*body;
+      pose('left',[7,41,23,19,84,22,-50,0],'open',pulse(0,.26,.69,1),pulse(.025,.19,.68,.94));
+      break;
+    case 'offer':
+      c.lean=10*body; c.back=.029*body; c.nod=5*head; c.lift=-.72*eyes; c.smile=.68*body;
+      for (const side of SIDES) pose(side,[2,45,14,-8,60,132,1,1],'cup');
+      break;
+    case 'grip': {
+      const reach=pulse(0,.37,.54,.97);
+      c.nod=13*head; c.lift=-.79*eyes; c.look=-.47*eyes; c.turn=-11*head;
+      c.lean=8*reach;
+      pose('right',[3,59,12,-9,40,78,2,0],'open',reach,pulse(.1,.335,.68,.97));
+      curl(c.right,'grip',pulse(.38,.54,.76,.965));
+      break;
+    }
+    case 'fist': {
+      const k=pulse(.28,.465,.63,.805);
+      pose('right',[4,17,25,16,105,23,0,0],'open',pulse(0,.26,.8,1),pulse(.04,.23,.75,.95));
+      curl(c.right,'fist',k);
+      c.knit=.65*k; c.turn=-9*body; c.lift=-.34*body;
+      break;
+    }
+    case 'count': {
+      pose('right',[6,21,32,39,128,35,0,0],'fist',pulse(0,.195,.818,1),pulse(0,.153,.84,1));
+      const h=c.right.fingers;
+      [1,2,3,4,0].forEach((i,j)=>{
+        const k=pulse(.18+j*.107,.275+j*.107,.84,1);
+        h[i]=mix(h[i],HANDS.open[i],k);
+        if (!i) h[5]=mix(h[5],HANDS.open[5],k);
+      });
+      h[6]=mix(h[6],.85,pulse(.2,.55,.84,1));
+      c.look=-.5*eyes; c.turn=-12*head; c.smile=.6*body;
+      break;
+    }
+  }
+  return c;
+}
+
+const sampleClip=(rig,id,time)=>solvePose(rig,sampleControls(id,time));
+
+return {CLIPS,sampleControls,sampleClip};})();
+const unit12=(()=>{
+const { CLIPS, sampleControls }=unit11;
+const { solvePose }=unit10;
+const { clamp }=unit4;
+
+// A recipe picks existing channels. No copied keyframes, no game logic.
+// Body is a reference pose including the root and foot targets. Parts override it.
+const PARTS=['head','leftArm','rightArm','face','leftFingers','rightFingers'];
+const RECIPES={
+  'walk-wave': {title:'边走边招手',duration:2.32,loop:true,stride:2.04,
+    body:'walk',rightArm:'wave',rightFingers:'wave',head:'wave',face:'wave',cycles:2},
+  'nod-smile': {title:'微笑点头',duration:2.1,body:'nod',face:'smile'},
+  'look-stop': {title:'转头举掌',duration:2.25,body:'glance',leftArm:'stop',leftFingers:'stop',face:'stop'},
+};
+const MOTIONS={...CLIPS,...Object.fromEntries(Object.entries(RECIPES).map(([key,v])=>[key,{...v,group:'组合'}]))};
+
+function recipeFor(id,overrides={}) {
+  if (!Object.hasOwn(MOTIONS,id)) throw new RangeError('Unknown motion '+id);
+  const base=RECIPES[id]??{body:id,duration:CLIPS[id].duration,loop:CLIPS[id].loop};
+  for (const [part,source] of Object.entries(overrides)) {
+    if (!PARTS.includes(part)||!Object.hasOwn(CLIPS,source)) throw new RangeError('Unknown part or source '+part);
+  }
+  return {...base,...overrides};
+}
+
+function composeControls(id,seconds,overrides) {
+  const spec=recipeFor(id,overrides);
+  const t=Math.max(0,seconds/spec.duration);
+  const phase=spec.loop?t%1:clamp(t);
+  const c=sampleControls(spec.body,phase*(spec.cycles??1)*CLIPS[spec.body].duration);
+  const cache=new Map();
+  for (const part of PARTS) {
+    const src=spec[part];
+    if (!src) continue;
+    if (!cache.has(src)) cache.set(src,sampleControls(src,phase*CLIPS[src].duration));
+    const source=cache.get(src);
+    if (part==='face'||part==='head') {
+      const names=part==='face'?['blink','brow','knit','smile','frown','jaw','look','lift']:['nod','turn','bank'];
+      for (const name of names) c[name]=source[name];
+    } else {
+      const side=part.startsWith('left')?'left':'right';
+      const key=part.endsWith('Arm')?'arm':'fingers';
+      c[side][key]=source[side][key];
+    }
+  }
+  return c;
+}
+
+const sampleMotion=(rig,id,time,overrides)=>solvePose(rig,composeControls(id,time,overrides));
+
+return {PARTS,RECIPES,MOTIONS,recipeFor,composeControls,sampleMotion};})();
+const unit13=(()=>{
+const { MOTIONS, sampleMotion }=unit12;
+const { DEG2RAD }=unit2;
+
+function quaternion(joint,values) {
+  let x=0,y=0,z=0,w=1;
+  joint.channels.forEach((c,i)=>{
+    if (!c.endsWith('rotation')) return;
+    const t=values[joint.start+i]*DEG2RAD/2, a=Math.sin(t), b=Math.cos(t);
+    if (c[0]==='X') [x,y,z,w]=[x*b+w*a,y*b+z*a,z*b-y*a,w*b-x*a];
+    if (c[0]==='Y') [x,y,z,w]=[x*b-z*a,y*b+w*a,z*b+x*a,w*b-y*a];
+    if (c[0]==='Z') [x,y,z,w]=[x*b+y*a,y*b-x*a,z*b+w*a,w*b-z*a];
+  });
+  return [x,y,z,w];
+}
+
+const floats=values=>new Float32Array(values);
+const pad4=n=>Math.ceil(n/4)*4;
+function bounds(data,n,zero=false) {
+  const min=Array(n).fill(zero?0:Infinity),max=Array(n).fill(zero?0:-Infinity);
+  for (let i=0;i<data.length;i++) {
+    min[i%n]=Math.min(min[i%n],data[i]);max[i%n]=Math.max(max[i%n],data[i]);
+  }
+  return {min,max};
+}
+
+// glTF 2.0, one armature, vertex colors, sparse morphs and named animation clips.
+// Returns the exact same format in a browser download and in the Node CLI.
+function exportGlb(rig,mesh,ids=Object.keys(MOTIONS),fps=30,overrides={}) {
+  if (!Number.isFinite(fps)||fps<1||fps>120) throw new RangeError('Invalid sample rate');
+  const shapeKeys=Object.keys(mesh.deltas);
+  const jointCount=rig.joints.length, vertexCount=mesh.vertices.length/3;
+  const doc={
+    asset:{version:'2.0',generator:'public-motion-library / performer'},
+    scene:0,scenes:[{nodes:[0,jointCount]}],nodes:[],skins:[],meshes:[],animations:[],
+    materials:[{name:'Dye',pbrMetallicRoughness:{metallicFactor:0,roughnessFactor:.82}}],
+    buffers:[],bufferViews:[],accessors:[],extras:{layers:rig.layers,scope:'motion-only',worldRules:null},
+  };
+  let length=0;
+  const parts=[];
+  function view(data,target) {
+    const i=doc.bufferViews.push({buffer:0,byteOffset:length,byteLength:data.byteLength,target})-1;
+    parts.push([length,data]);
+    length+=pad4(data.byteLength);
+    return i;
+  }
+  function field(data,type,target,measure=false) {
+    const n={VEC3:3,VEC4:4,MAT4:16,SCALAR:1}[type];
+    const componentType=data instanceof Uint16Array?5123:data instanceof Uint8Array?5121:5126;
+    return doc.accessors.push({bufferView:view(data,target),componentType,type,count:data.length/n,
+      ...(measure?bounds(data,n):{})})-1;
+  }
+  const vertices=mesh.vertices.slice();
+  for(let i=1;i<vertices.length;i+=3) vertices[i]+=rig.height;
+  const attributes={
+    POSITION:field(vertices,'VEC3',34962,true), NORMAL:field(mesh.normals,'VEC3',34962),
+    COLOR_0:field(mesh.colors,'VEC3',34962), JOINTS_0:field(mesh.joints,'VEC4',34962),
+    WEIGHTS_0:field(mesh.weights,'VEC4',34962),
+  };
+  const primitive={attributes,indices:field(mesh.indices,'SCALAR',34963),material:0};
+  if (shapeKeys.length) {
+    primitive.targets=shapeKeys.map(key=>{
+      const rows=mesh.deltas[key], sparseIndices=new Uint16Array(rows.map(r=>r[0]));
+      const offsets=floats(rows.flatMap(r=>r.slice(1)));
+      return {POSITION:doc.accessors.push({
+        type:'VEC3',componentType:5126,count:vertexCount,...bounds(offsets,3,true),
+        sparse:{count:rows.length,indices:{bufferView:view(sparseIndices),componentType:5123},values:{bufferView:view(offsets)}},
+      })-1};
+    });
+  }
+  doc.meshes.push({name:rig.id,primitives:[primitive],
+    ...(shapeKeys.length?{weights:shapeKeys.map(()=>0),extras:{targetNames:shapeKeys}}:{})});
+  const matrices=[];
+  rig.joints.forEach(({name,parentIndex,rest},i)=>{
+    doc.nodes.push({name,translation:parentIndex<0?[0,rig.height,0]:rest});
+    if (parentIndex>=0) (doc.nodes[parentIndex].children??=[]).push(i);
+    const [x,y,z]=rig.bind[name];
+    matrices.push(1,0,0,0,0,1,0,0,0,0,1,0,-x,-y-rig.height,-z,1);
+  });
+  doc.nodes.push({name:rig.id,mesh:0,skin:0});
+  doc.skins.push({joints:rig.joints.map((_,i)=>i),skeleton:0,inverseBindMatrices:field(floats(matrices),'MAT4')});
+
+  for (const id of ids) {
+    const clip=MOTIONS[id], steps=Math.ceil(clip.duration*fps);
+    const times=Array.from({length:steps+1},(_,i)=>i/steps*clip.duration);
+    const frames=times.map(t=>sampleMotion(rig,id,t,overrides));
+    const input=field(floats(times),'SCALAR',undefined,true);
+    const anim={name:id,samplers:[],channels:[],extras:{loop:!!clip.loop,strideMeters:clip.stride??0}};
+    function track(node,path,data,type) {
+      const output=field(floats(data),type);
+      const sampler=anim.samplers.push({input,output,interpolation:'LINEAR'})-1;
+      anim.channels.push({sampler,target:{node,path}});
+    }
+    track(0,'translation',frames.flatMap(p=>p.root),'VEC3');
+    rig.joints.forEach((joint,i)=>{
+      const data=frames.flatMap(p=>quaternion(joint,p.values));
+      // Keep static non-identity poses, e.g. relaxed fingers after a fist clip.
+      if (data.some((v,k)=>Math.abs(v-(k%4===3?1:0))>1e-8)) track(i,'rotation',data,'VEC4');
+    });
+    if (shapeKeys.length) track(jointCount,'weights',frames.flatMap(p=>shapeKeys.map(k=>p.shapes[k])),'SCALAR');
+    doc.animations.push(anim);
+  }
+  doc.buffers=[{byteLength:length}];
+  const json=new TextEncoder().encode(JSON.stringify(doc));
+  const binStart=28+pad4(json.length),bytes=new Uint8Array(binStart+length);
+  const out=new DataView(bytes.buffer);
+  const put=(pos,v)=>out.setUint32(pos,v,true);
+  put(0,0x46546c67);put(4,2);put(8,bytes.length);
+  put(12,pad4(json.length));put(16,0x4e4f534a);
+  bytes.fill(32,20,binStart-8);bytes.set(json,20);
+  put(binStart-8,length);put(binStart-4,0x004e4942);
+  for (const [pos,data] of parts) bytes.set(new Uint8Array(data.buffer,data.byteOffset,data.byteLength),binStart+pos);
+  return bytes;
+}
+
+return {exportGlb};})();
+const unit14=(()=>{
+/**
+ * 自包含的 BVH 解析器。无第三方依赖，浏览器与 Node 共用。
+ * 支持 ROOT / JOINT / End Site / OFFSET / CHANNELS / MOTION。
+ */
+
+class BvhParseError extends Error {
+  constructor(message, line = null) {
+    super(line ? `${message}（第 ${line} 行附近）` : message);
+    this.name = 'BvhParseError';
+    this.line = line;
+  }
+}
+
+function tokenize(text) {
+  const tokens = [];
+  let line = 1;
+  let i = 0;
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === '\n') { line += 1; i += 1; continue; }
+    if (ch === ' ' || ch === '\t' || ch === '\r') { i += 1; continue; }
+    if (ch === '#') {
+      while (i < text.length && text[i] !== '\n') i += 1;
+      continue;
+    }
+    if (ch === '{' || ch === '}') {
+      tokens.push({ value: ch, line });
+      i += 1;
+      continue;
+    }
+    let j = i;
+    while (j < text.length && !/[\s{}]/.test(text[j])) j += 1;
+    tokens.push({ value: text.slice(i, j), line });
+    i = j;
+  }
+  return tokens;
+}
+
+function parseBvh(text) {
+  if (typeof text !== 'string' || text.trim().length === 0) {
+    throw new BvhParseError('文件为空');
+  }
+  if (text.length > 8 * 1024 * 1024) {
+    throw new BvhParseError('BVH 文件超过 8 MB 上限');
+  }
+  if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(text)) {
+    throw new BvhParseError('文件包含二进制控制字符，不是文本 BVH');
+  }
+  const tokens = tokenize(text);
+  let cursor = 0;
+  let totalChannels = 0;
+  let jointCount = 0;
+
+  function peek() { return tokens[cursor]; }
+  function take(what) {
+    const token = tokens[cursor];
+    if (!token) throw new BvhParseError(`文件提前结束，需要 ${what}`);
+    cursor += 1;
+    return token;
+  }
+  function expectValue(value) {
+    const token = take(`“${value}”`);
+    if (token.value !== value) {
+      throw new BvhParseError(`需要“${value}”，实际是“${token.value}”`, token.line);
+    }
+    return token;
+  }
+  function readNumbers(what, count) {
+    const numbers = [];
+    for (let k = 0; k < count; k += 1) {
+      const token = take(`${what} 的 ${count} 个数值`);
+      const number = Number(token.value);
+      if (!Number.isFinite(number)) {
+        throw new BvhParseError(`${what} 中出现非数值“${token.value}”`, token.line);
+      }
+      numbers.push(number);
+    }
+    return numbers;
+  }
+
+  function parseNode(kindToken, parentName) {
+    if (kindToken.value !== 'ROOT' && kindToken.value !== 'JOINT') {
+      throw new BvhParseError(`需要 ROOT 或 JOINT，实际是“${kindToken.value}”`, kindToken.line);
+    }
+    const nameToken = take('关节名称');
+    const name = nameToken.value;
+    if (name === '{' || name === '}') {
+      throw new BvhParseError('关节缺少名称', nameToken.line);
+    }
+    expectValue('{');
+    jointCount += 1;
+    const joint = {
+      name,
+      parent: parentName,
+      offset: null,
+      channels: [],
+      channelStart: 0,
+      children: [],
+      _children: [],
+      line: kindToken.line,
+    };
+    let offsetRead = false;
+    let channelsRead = false;
+    while (cursor < tokens.length) {
+      const token = peek();
+      if (token.value === '}') {
+        cursor += 1;
+        break;
+      }
+      if (token.value === 'OFFSET') {
+        cursor += 1;
+        joint.offset = readNumbers('OFFSET', 3);
+        offsetRead = true;
+      } else if (token.value === 'CHANNELS') {
+        cursor += 1;
+        const count = Number(take('通道数量').value);
+        if (!Number.isInteger(count) || count < 1 || count > 32) {
+          throw new BvhParseError(`CHANNELS 数量无效（${count}）`, token.line);
+        }
+        const channels = [];
+        for (let k = 0; k < count; k += 1) {
+          const ch = take('通道名称').value;
+          if (!/^[XYZ](position|rotation)$/.test(ch)) {
+            throw new BvhParseError(`不支持的通道“${ch}”`, token.line);
+          }
+          channels.push(ch);
+        }
+        joint.channels = channels;
+        joint.channelStart = totalChannels;
+        totalChannels += count;
+        channelsRead = true;
+      } else if (token.value === 'JOINT' || token.value === 'ROOT') {
+        const kind = take('子关节');
+        const child = parseNode(kind, name);
+        joint.children.push(child.name);
+        joint._children.push(child);
+      } else if (token.value === 'End') {
+        cursor += 1;
+        const endToken = take('“Site”');
+        if (endToken.value !== 'Site') {
+          throw new BvhParseError(`需要“End Site”，实际是“End ${endToken.value}”`, endToken.line);
+        }
+        expectValue('{');
+        let sawOffset = false;
+        while (cursor < tokens.length) {
+          const inner = peek();
+          if (inner.value === '}') { cursor += 1; break; }
+          if (inner.value === 'OFFSET') {
+            cursor += 1;
+            readNumbers('End Site OFFSET', 3);
+            sawOffset = true;
+          } else {
+            throw new BvhParseError(`End Site 中出现意外内容“${inner.value}”`, inner.line);
+          }
+        }
+        if (!sawOffset) throw new BvhParseError('End Site 缺少 OFFSET', token.line);
+      } else {
+        throw new BvhParseError(`关节块中出现意外内容“${token.value}”`, token.line);
+      }
+    }
+    if (!offsetRead || !Array.isArray(joint.offset)) {
+      throw new BvhParseError(`关节 ${name} 缺少 OFFSET`, kindToken.line);
+    }
+    if (!channelsRead || joint.channels.length === 0) {
+      throw new BvhParseError(`关节 ${name} 缺少 CHANNELS`, kindToken.line);
+    }
+    return joint;
+  }
+
+  const first = take('HIERARCHY');
+  if (first.value !== 'HIERARCHY') {
+    throw new BvhParseError('不是 BVH：第一行应为 HIERARCHY', first.line);
+  }
+  const rootKind = take('ROOT');
+  if (rootKind.value !== 'ROOT') {
+    throw new BvhParseError('BVH 需要 ROOT 关节', rootKind.line);
+  }
+  const root = parseNode(rootKind, null);
+  const motionToken = take('MOTION');
+  if (motionToken.value !== 'MOTION') {
+    throw new BvhParseError('骨架之后需要 MOTION 段', motionToken.line);
+  }
+  const framesLabel = take('Frames:');
+  if (!/^Frames:?$/i.test(framesLabel.value)) {
+    throw new BvhParseError('MOTION 段需要 Frames:', framesLabel.line);
+  }
+  const frameCount = Number(take('帧数').value);
+  if (!Number.isInteger(frameCount) || frameCount < 2 || frameCount > 100000) {
+    throw new BvhParseError(`帧数无效（${frameCount}），原型支持 2–100000 帧`);
+  }
+  const timeLabelA = take('Frame Time:');
+  let frameTimeToken;
+  if (/^Frame$/i.test(timeLabelA.value)) {
+    const timeLabelB = take('Time:');
+    if (!/^Time:?$/i.test(timeLabelB.value)) throw new BvhParseError('需要 Frame Time:', timeLabelA.line);
+    frameTimeToken = take('帧间隔');
+  } else if (/^FrameTime:?$/i.test(timeLabelA.value)) {
+    frameTimeToken = take('帧间隔');
+  } else {
+    throw new BvhParseError('需要 Frame Time:', timeLabelA.line);
+  }
+  const frameTime = Number(frameTimeToken.value);
+  if (!Number.isFinite(frameTime) || frameTime <= 0 || frameTime > 10) {
+    throw new BvhParseError(`Frame Time 无效（${frameTimeToken.value}）`, frameTimeToken.line);
+  }
+  if (totalChannels > 600) {
+    throw new BvhParseError(`通道总数过多（${totalChannels}）`);
+  }
+  const expected = frameCount * totalChannels;
+  const remaining = tokens.length - cursor;
+  if (remaining < expected) {
+    throw new BvhParseError(`运动数据不完整：需要 ${expected} 个数，只有 ${remaining} 个`);
+  }
+  if (remaining > expected) {
+    const extra = tokens[cursor + expected];
+    throw new BvhParseError(`运动数据比声明的 ${frameCount} 帧多出内容`, extra.line);
+  }
+  const frames = [];
+  for (let frame = 0; frame < frameCount; frame += 1) {
+    const row = new Array(totalChannels);
+    for (let c = 0; c < totalChannels; c += 1) {
+      const token = tokens[cursor];
+      cursor += 1;
+      const value = Number(token.value);
+      if (!Number.isFinite(value)) {
+        throw new BvhParseError(`第 ${frame + 1} 帧出现非数值“${token.value}”`, token.line);
+      }
+      row[c] = value;
+    }
+    frames.push(row);
+  }
+
+  const joints = [];
+  (function flatten(node) {
+    joints.push({
+      name: node.name,
+      parent: node.parent,
+      offset: node.offset,
+      channels: node.channels,
+      channelStart: node.channelStart,
+    });
+    for (const child of node._children) flatten(child);
+  })(root);
+  return {
+    root: root.name,
+    joints,
+    jointCount,
+    frameCount,
+    frameTime,
+    fps: 1 / frameTime,
+    channelCount: totalChannels,
+    frames,
+  };
+}
+
+return {BvhParseError,parseBvh};})();
+const unit15=(()=>{
+const { parseBvh }=unit14;
+const {
+  HUMANOID_RIG, HUMANOID_SLOTS, REQUIRED_SLOTS, OPTIONAL_SLOTS,
+  mapBvhToHumanoid, collectSlotChannels,
+}=unit1;
+const { compileRig, compileMotion, solveFrame, measurePoses, roundNumber }=unit2;
+const { STANDARD_CHARACTERS }=unit3;
+
+const PACK_FORMAT = 'motion-pack/1';
+const MOTION_FORMAT = 'motion-pack.motion/1';
+const COMPAT_FORMAT = 'motion-pack.compatibility/1';
+const VALIDATION_FORMAT = 'motion-pack.validation/1';
+const PACK_VERSION = '0.1.0';
+const PACK_LICENSE = {
+  id: 'CC-BY-4.0',
+  name: 'Creative Commons Attribution 4.0 International',
+  short: 'CC BY 4.0',
+  url: 'https://creativecommons.org/licenses/by/4.0/',
+};
+const TERMS_VERSION = '2026-12-18';
+const STANDARD_HEIGHT_M = 1.72;
+
+const SOURCE_LICENSES = [
+  {
+    id: 'CMU-MOCAP',
+    name: 'CMU Mocap Database（镜像页注明无使用限制）',
+    short: 'CMU 公开动捕',
+    url: 'http://mocap.cs.cmu.edu/',
+    note: '来源页与镜像说明：CMU 未对原始数据的使用设置限制，BVH 转换者亦未追加限制。',
+  },
+  { id: 'CC0-1.0', name: 'CC0 1.0（公共领域贡献）', short: 'CC0', url: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+  { id: 'CC-BY-4.0', name: 'CC BY 4.0（署名）', short: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' },
+  { id: 'CC-BY-SA-4.0', name: 'CC BY-SA 4.0（署名—相同方式共享）', short: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/' },
+  { id: 'OWNER-AUTHORIZED', name: '原创 / 已获得权利人授权', short: '已获授权', url: '' },
+  { id: 'OTHER', name: '其他（请在来源备注中说明）', short: '其他', url: '' },
+];
+
+class CompatibilityError extends Error {
+  constructor(message, mapping) {
+    super(message);
+    this.name = 'CompatibilityError';
+    this.mapping = mapping;
+  }
+}
+
+function makePackId(filename = 'motion', title = '') {
+  const raw = String(filename).replace(/\.[^.]+$/, '');
+  let slug = raw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  if (!slug) slug = 'motion';
+  if (!/^[a-z]/.test(slug)) slug = `motion-${slug}`;
+  return slug.slice(0, 56);
+}
+
+function suggestPackId(filename, title, metadata = {}) {
+  if (metadata.packId) return metadata.packId;
+  return makePackId(filename, title);
+}
+
+function buildCompatibility(mapping, metrics) {
+  const bridges = [...new Set(Object.values(mapping.bridgeBySlot).flat())];
+  return {
+    format: COMPAT_FORMAT,
+    bodyType: 'humanoid',
+    rig: HUMANOID_RIG,
+    scope: 'motion-only',
+    worldRules: null,
+    sourceStyle: mapping.style,
+    requiredSlots: [...REQUIRED_SLOTS],
+    optionalSlots: [...OPTIONAL_SLOTS],
+    mappedSlots: Object.keys(mapping.mapping),
+    missingRequired: [...mapping.missingRequired],
+    missingOptional: [...mapping.missingOptional],
+    mapping: { ...mapping.mapping },
+    canonicalParents: { ...mapping.canonicalParent },
+    flattenedHelperJoints: bridges,
+    ignoredSourceJoints: [...mapping.ignoredSourceJoints],
+    checked: {
+      requiredSlotsPresent: mapping.missingRequired.length === 0,
+      helperJointsStatic: mapping.issues.every((issue) => !issue.includes('辅助关节')),
+    },
+    profiles: STANDARD_CHARACTERS.map((character) => ({
+      id: character.id,
+      name: character.name,
+      role: character.role,
+      spec: character.spec,
+      rig: HUMANOID_RIG,
+      compatible: true,
+      retarget: {
+        mode: 'copy-rotations-and-scale-bone-lengths',
+        jointScale: { ...character.jointScale },
+        translationScale: character.translationScale ?? 1,
+        groundAlign: true,
+      },
+    })),
+    retargetProtocol: {
+      rotation: '逐关节复制来源旋转通道',
+      translation: '根位移按角色 translationScale 缩放',
+      boneLength: '按角色 jointScale 缩放标准槽位骨长',
+      ground: '以最低脚部关节对齐 y=0',
+      deterministic: true,
+      generativeCalls: 0,
+    },
+    metrics: {
+      standardHeightMeters: STANDARD_HEIGHT_M,
+      normalizedHeightMeters: metrics.normalizedHeightMeters,
+      hipTravelMeters: metrics.hipTravelMeters,
+      rootMotion: metrics.rootMotion,
+      loopCandidate: metrics.loopCandidate,
+    },
+  };
+}
+
+/**
+ * 从 BVH 自动生成标准动作包（不含 preview.png；由浏览器或调用方补上）。
+ * @param {{filename: string, text: string, metadata?: object, now?: Date}} input
+ */
+function buildPackFromBvh({ filename, text, metadata = {}, now = new Date() }) {
+  if (typeof text !== 'string') throw new Error('BVH 内容必须是文本');
+  const sourceText = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const bvh = parseBvh(sourceText);
+  const mapping = mapBvhToHumanoid(bvh);
+  if (!mapping.supported) {
+    const missing = mapping.missingRequired.length ? `缺少必需槽位：${mapping.missingRequired.join('、')}。` : '';
+    const detail = mapping.issues.join(' ');
+    throw new CompatibilityError(`无法生成 humanoid.v1 标准动作。${missing}${detail ? ` ${detail}` : ''}`.trim(), mapping);
+  }
+
+  const slots = collectSlotChannels(bvh, mapping);
+  const rawJoints = slots.map((slot) => ({
+    name: slot.name,
+    parent: slot.parent,
+    rest: slot.restOffset,
+    channels: slot.channels,
+  }));
+  const rawRig = compileRig(rawJoints);
+  const channelPlans = slots.map((slot) => ({
+    sourceName: slot.sourceName,
+    sourceStart: slot.sourceChannelStart,
+    channels: slot.channels,
+  }));
+  const rawFrames = bvh.frames.map((frame) => {
+    const row = [];
+    for (const plan of channelPlans) {
+      row.push(...frame.slice(plan.sourceStart, plan.sourceStart + plan.channels.length));
+    }
+    return row;
+  });
+  const rawPoses = rawFrames.map((frame) => solveFrame(rawRig, frame).positions);
+  const rawMeasure = measurePoses(rawRig, rawPoses);
+  if (!Number.isFinite(rawMeasure.heightSeen) || rawMeasure.heightSeen <= 1e-6) {
+    throw new CompatibilityError('动作的骨架高度接近 0，无法做尺度标准化。', mapping);
+  }
+  const scale = STANDARD_HEIGHT_M / rawMeasure.heightSeen;
+
+  const joints = slots.map((slot) => ({
+    name: slot.name,
+    parent: slot.parent,
+    rest: slot.restOffset.map((value) => roundNumber(value * scale, 6)),
+    channels: [...slot.channels],
+  }));
+  const samples = rawFrames.map((rawFrame) => {
+    const row = new Array(rawFrame.length);
+    let cursor = 0;
+    for (const plan of channelPlans) {
+      for (const channel of plan.channels) {
+        const value = rawFrame[cursor];
+        if (channel.endsWith('position')) row[cursor] = roundNumber(value * scale, 6);
+        else row[cursor] = roundNumber(value, 5);
+        cursor += 1;
+      }
+    }
+    return row;
+  });
+
+  const fps = roundNumber(1 / bvh.frameTime, 4);
+  const durationSec = roundNumber(bvh.frameCount / fps, 4);
+  const motion = {
+    format: MOTION_FORMAT,
+    standard: HUMANOID_RIG,
+    bodyType: 'humanoid',
+    units: 'm',
+    upAxis: 'Y',
+    rotationUnits: 'degrees',
+    eulerConvention: '按每关节 channels 顺序自左向右相乘；与 BVH 一致',
+    normalizedHeightMeters: STANDARD_HEIGHT_M,
+    fps,
+    frameCount: bvh.frameCount,
+    durationSec,
+    loop: false,
+    skeleton: {
+      root: 'hips',
+      jointCount: joints.length,
+      joints,
+    },
+    samples,
+  };
+
+  const compiled = compileMotion(motion);
+  const firstPose = solveFrame(compiled, samples[0]);
+  const lastPose = solveFrame(compiled, samples[samples.length - 1]);
+  const firstHips = firstPose.positions[compiled.nameToIndex.get('hips')];
+  const lastHips = lastPose.positions[compiled.nameToIndex.get('hips')];
+  const hipTravelMeters = Math.hypot(lastHips[0] - firstHips[0], lastHips[2] - firstHips[2]);
+  let loopGap = 0;
+  for (let i = 0; i < firstPose.positions.length; i += 1) {
+    const a = firstPose.positions[i];
+    const b = lastPose.positions[i];
+    loopGap += Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  }
+  loopGap = loopGap / firstPose.positions.length;
+  const loopCandidate = hipTravelMeters < 0.2 && loopGap < 0.08;
+  motion.loop = loopCandidate;
+  motion.loopGapMeters = roundNumber(loopGap, 4);
+
+  const metrics = {
+    normalizedHeightMeters: STANDARD_HEIGHT_M,
+    hipTravelMeters: roundNumber(hipTravelMeters, 3),
+    loopGapMeters: roundNumber(loopGap, 4),
+    loopCandidate,
+    rootMotion: hipTravelMeters >= 0.2 ? 'traveling' : 'in-place',
+    scaleApplied: roundNumber(scale, 6),
+    rawHeight: roundNumber(rawMeasure.heightSeen, 4),
+  };
+
+  const title = metadata.title || filename.replace(/\.[^.]+$/, '') || '未命名动作';
+  const packId = suggestPackId(filename, title, metadata);
+  const summary = metadata.summary
+    || `由 ${filename} 自动打包的 humanoid.v1 标准动作。只描述关节旋转、根位移与骨架要求，不含对象、场景或世界规则。`;
+  const tags = Array.isArray(metadata.tags) && metadata.tags.length ? [...metadata.tags] : ['humanoid', 'mocap'];
+  const actionId = metadata.actionId || packId;
+
+  const manifest = {
+    format: PACK_FORMAT,
+    id: packId,
+    title,
+    version: PACK_VERSION,
+    summary,
+    action: {
+      id: actionId,
+      title,
+      tags,
+    },
+    bodyType: 'humanoid',
+    rig: HUMANOID_RIG,
+    entry: 'mocap-upload',
+    lifecycle: 'experimental',
+    files: {
+      manifest: 'pack.json',
+      motion: 'motion.json',
+      compatibility: 'compatibility.json',
+      source: 'source.bvh',
+      preview: 'preview.png',
+      checksums: 'CHECKSUMS.sha256',
+    },
+    motion: {
+      fps,
+      frameCount: bvh.frameCount,
+      durationSec,
+      jointCount: joints.length,
+      rootMotion: metrics.rootMotion,
+      hipTravelMeters: metrics.hipTravelMeters,
+      loop: loopCandidate,
+    },
+    source: {
+      type: 'mocap-file',
+      originalFilename: filename,
+      title: metadata.sourceTitle || filename,
+      url: metadata.sourceUrl || '',
+      author: metadata.sourceAuthor || '',
+      licenseId: metadata.sourceLicenseId || '',
+      licenseName: metadata.sourceLicenseName || '',
+      licenseUrl: metadata.sourceLicenseUrl || '',
+      note: metadata.sourceNote || '',
+    },
+    license: { ...PACK_LICENSE },
+    author: {
+      name: metadata.authorName || '',
+      github: metadata.authorGithub || '',
+    },
+    authorization: {
+      packLicense: PACK_LICENSE.id,
+      termsVersion: TERMS_VERSION,
+      confirmed: false,
+      confirmedBy: '',
+      confirmedAt: null,
+    },
+    review: {
+      state: 'pending-submission',
+      label: '实验',
+      note: '自动校验通过后以「实验」状态进入投稿审核；社区低分只触发复核，不自动删除。',
+    },
+    tools: {
+      packer: 'public-motion-library/prototype@0.1.0',
+      validator: 'deterministic-program-v1',
+      modelCalls: 0,
+    },
+    createdAt: now.toISOString(),
+  };
+  if (metadata.authorName) manifest.author.name = metadata.authorName;
+  if (metadata.authorGithub) manifest.author.github = metadata.authorGithub;
+  if (metadata.sourceTitle) manifest.source.title = metadata.sourceTitle;
+  if (metadata.sourceUrl) manifest.source.url = metadata.sourceUrl;
+
+  const compatibility = buildCompatibility(mapping, metrics);
+
+  const warnings = [];
+  if (mapping.ignoredSourceJoints.length) {
+    warnings.push(`未纳入标准骨架的来源关节：${mapping.ignoredSourceJoints.join('、')}`);
+  }
+  if (Object.values(mapping.bridgeBySlot).flat().length) {
+    warnings.push(`已安全折叠的零旋转辅助关节：${[...new Set(Object.values(mapping.bridgeBySlot).flat())].join('、')}`);
+  }
+
+  return {
+    bvh,
+    mapping,
+    slots,
+    motion,
+    compatibility,
+    manifest,
+    sourceText,
+    metrics,
+    warnings,
+    created: {
+      sourceBytes: new TextEncoder().encode(sourceText).length,
+      standardBytes: new TextEncoder().encode(JSON.stringify(motion)).length,
+    },
+  };
+}
+
+function applyAuthorization(manifest, { authorName, authorGithub, confirmed, now = new Date() }) {
+  const next = JSON.parse(JSON.stringify(manifest));
+  next.author.name = String(authorName || '').trim();
+  next.author.github = String(authorGithub || '').trim().replace(/^@/, '');
+  next.authorization = {
+    ...next.authorization,
+    packLicense: PACK_LICENSE.id,
+    termsVersion: TERMS_VERSION,
+    confirmed: Boolean(confirmed),
+    confirmedBy: confirmed ? (next.author.name || next.author.github || '投稿人') : '',
+    confirmedAt: confirmed ? now.toISOString() : null,
+  };
+  return next;
+}
+
+function motionSignature(motion) {
+  // 只依赖标准动作数据；两个角色共用这一份签名。
+  return `${motion.format}:${motion.frameCount}:${motion.fps}:${motion.skeleton.joints.length}:${motion.samples.flat().length}`;
+}
+
+return {PACK_FORMAT,MOTION_FORMAT,COMPAT_FORMAT,VALIDATION_FORMAT,PACK_VERSION,PACK_LICENSE,TERMS_VERSION,STANDARD_HEIGHT_M,SOURCE_LICENSES,CompatibilityError,makePackId,suggestPackId,buildCompatibility,buildPackFromBvh,applyAuthorization,motionSignature};})();
+const unit16=(()=>{
+const encoder = new TextEncoder();
+
+function bytesFrom(input) {
+  if (input instanceof Uint8Array) return input;
+  if (input instanceof ArrayBuffer) return new Uint8Array(input);
+  return encoder.encode(String(input));
+}
+
+function textFrom(input) {
+  return new TextDecoder().decode(bytesFrom(input));
+}
+
+async function sha256Hex(input) {
+  const bytes = bytesFrom(input);
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) throw new Error('当前环境没有 Web Crypto，无法计算 SHA-256');
+  const digest = await subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function stableStringify(value) {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
+  const keys = Object.keys(value).sort();
+  return `{${keys.map((key) => `${JSON.stringify(key)}:${stableStringify(value[key])}`).join(',')}}`;
+}
+
+function prettyJson(value) {
+  return `${JSON.stringify(value, null, 2)}\n`;
+}
+
+function parseChecksums(text) {
+  const map = new Map();
+  for (const rawLine of String(text).split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const match = /^([a-f0-9]{64})\s{1,2}\*?(.+)$/i.exec(line);
+    if (!match) throw new Error(`CHECKSUMS.sha256 行格式无效：${line.slice(0, 60)}`);
+    const name = match[2].trim().replace(/^\.\//, '');
+    if (map.has(name)) throw new Error(`CHECKSUMS.sha256 重复列出 ${name}`);
+    map.set(name, match[1].toLowerCase());
+  }
+  return map;
+}
+
+return {bytesFrom,textFrom,sha256Hex,stableStringify,prettyJson,parseChecksums};})();
+const unit17=(()=>{
+const { MOTION_FORMAT }=unit15;
+const { HUMANOID_RIG, REQUIRED_SLOTS, SLOT_BY_NAME }=unit1;
+const { compileMotion, solveFrame, roundNumber }=unit2;
+const { sha256Hex, stableStringify }=unit16;
+const { FACE }=unit5;
+const { OPTIONAL, fingerSlot, muscleSlot, selectLayers }=unit0;
+const { MOTIONS, sampleMotion }=unit12;
+
+const LAYER_FORMAT='motion.layers/1';
+
+function check(ok,why) { if (!ok) throw new Error(why); }
+function checkRows(samples,count,width,weights=false) {
+  check(Array.isArray(samples)&&samples.length===count,'帧数不一致');
+  for (const row of samples) {
+    check(Array.isArray(row)&&row.length===width&&row.every(x=>
+      Number.isFinite(x)&&(!weights||(x>=0&&x<=1))),'通道数、数值或权重越界');
+  }
+}
+
+function checkJoints(joints,hand=false) {
+  const names=new Set(joints.map(j=>j.name));
+  check(joints.length===names.size,'关节名称重复');
+  if (!hand) check(REQUIRED_SLOTS.every(n=>names.has(n)),'基础骨架未包含 17 个必需槽位');
+  for (const {name,parent,rest,channels} of joints) {
+    check(Array.isArray(rest)&&rest.length===3&&rest.every(Number.isFinite),'关节偏移无效');
+    check(Array.isArray(channels)&&channels.length>0&&channels.length===new Set(channels).size&&
+      channels.every(c=>/^[XYZ](position|rotation)$/.test(c)),'关节通道无效');
+    if (hand) {
+      check(fingerSlot(name)&&channels.every(c=>c.endsWith('rotation')),'未知手指或平移通道');
+      const prev=name.endsWith('1')?name.match(/^(left|right)/)[0]+'Hand':name.slice(0,-1)+(Number(name.at(-1))-1);
+      check(parent===prev,'手指父子关系错误');
+    } else {
+      check(SLOT_BY_NAME.has(name),'未知基础关节 '+name);
+      let prev=SLOT_BY_NAME.get(name).parent;
+      while(prev&&!names.has(prev)) prev=SLOT_BY_NAME.get(prev).parent;
+      check(parent===prev,'身体父子关系错误 '+name);
+    }
+  }
+}
+
+function validateBody(body) {
+  check(body?.format===MOTION_FORMAT&&body.standard===HUMANOID_RIG&&body.units==='m'&&
+    body.upAxis==='Y'&&body.bodyType==='humanoid'&&body.rotationUnits==='degrees'&&body.skeleton?.root==='hips','无法识别的身体动作');
+  check(Number.isInteger(body.frameCount)&&body.frameCount>=2&&body.frameCount<=100000&&
+    Number.isFinite(body.durationSec)&&typeof body.loop==='boolean'&&Number.isFinite(body.fps)&&body.fps>=1&&body.fps<=240&&
+    Math.abs(body.durationSec-body.frameCount/body.fps)<.05,'采样或时长无效');
+  check(body.skeleton.jointCount===body.skeleton.joints?.length&&body.skeleton.joints[0]?.name==='hips','骨架数量或根关节无效');
+  check(body.skeleton.joints[0].channels.some(c=>c.endsWith('position')),'缺少根位移');
+  checkJoints(body.skeleton.joints);
+  const compiled=compileMotion(body);
+  checkRows(body.samples,body.frameCount,compiled.frameStride);
+}
+
+// A legacy motion.json is already a complete basic motion. Never rewrite its bytes on disk.
+function splitMotion(data) {
+  check(data?.scope==null||data.scope==='motion-only','只接受动作数据');
+  const bundle=data?.format===LAYER_FORMAT;
+  const body=bundle?data.body:data;
+  check(body?.worldRules==null&&data?.worldRules==null&&(body?.scope==null||body.scope==='motion-only'),'只接受动作数据');
+  validateBody(body);
+  if (!bundle) return {body};
+  check(data.scope==='motion-only'&&data.worldRules===null,'缺少 motion-only 声明');
+  check(data.layers&&typeof data.layers==='object'&&!Array.isArray(data.layers),'分层格式无效');
+  const result={body};
+  for (const [name,track] of Object.entries(data.layers)) {
+    check(OPTIONAL.includes(name)&&track&&track.worldRules==null,'未知层或包含世界规则 '+name);
+    if (name==='hands') {
+      check(track.joints.length>0,'手指层为空');
+      checkJoints(track.joints,true);
+      const joints=body.skeleton.joints.concat(track.joints);
+      compileMotion({skeleton:{joints}});
+      checkRows(track.samples,body.frameCount,track.joints.reduce((n,j)=>n+j.channels.length,0));
+    } else {
+      const names=track.names;
+      check(Array.isArray(names)&&names.length>0&&new Set(names).size===names.length&&
+        names.every(n=>name==='face'?FACE.includes(n):muscleSlot(n)),'未知或重复的形态键');
+      checkRows(track.samples,body.frameCount,names.length,true);
+    }
+    result[name]=track;
+  }
+  return result;
+}
+
+function joinMotion({body,...layers}) {
+  const bundle={format:LAYER_FORMAT,scope:'motion-only',worldRules:null,body,layers};
+  splitMotion(bundle);
+  return Object.keys(layers).length?bundle:body;
+}
+
+// Bake the same controls as the live character. One frame clock for every layer.
+// End points are exclusive for loops, inclusive for one-shots.
+function bakeMotion(rig,id,fps=30,overrides={}) {
+  check(Number.isFinite(fps)&&fps>=1&&fps<=120,'采样率无效');
+  const clip=MOTIONS[id], count=Math.max(2,Math.round(clip.duration*fps));
+  const frames=Array.from({length:count},(_,i)=>sampleMotion(rig,id,
+    i/(clip.loop?count:count-1)*clip.duration,overrides));
+  const joints=rig.joints.map(({name,parent,rest,channels})=>({name,parent,rest,channels}));
+  const core=joints.filter(j=>!fingerSlot(j.name));
+  const stride=core.reduce((n,j)=>n+j.channels.length,0);
+  const samples=frames.map(p=>Array.from(p.values,v=>roundNumber(v)));
+  const body={
+    format:MOTION_FORMAT,standard:HUMANOID_RIG,bodyType:'humanoid',units:'m',upAxis:'Y',rotationUnits:'degrees',
+    fps:count/clip.duration,frameCount:count,durationSec:clip.duration,loop:!!clip.loop,
+    skeleton:{root:'hips',jointCount:core.length,joints:core},samples:samples.map(row=>row.slice(0,stride)),
+  };
+  if (clip.stride) body.cycle={translationMeters:[0,0,clip.stride]};
+  const parts={body};
+  if (rig.layers.hands) parts.hands={joints:joints.slice(core.length),samples:samples.map(row=>row.slice(stride))};
+  for (const layer of ['face','muscles']) {
+    const names=Object.keys(frames[0].shapes).filter(n=>muscleSlot(n)===(layer==='muscles'));
+    if (names.length) parts[layer]={names,samples:frames.map(f=>names.map(n=>roundNumber(f.shapes[n])))};
+  }
+  return joinMotion(parts);
+}
+
+// A consumer without morphs or fingers gets the exact original body samples.
+function openMotion(data,options='basic') {
+  const flags=selectLayers(options);
+  const {body,hands,...shapes}=splitMotion(data);
+  const fingers=flags.hands&&hands;
+  const joints=body.skeleton.joints.concat(fingers?hands.joints:[]);
+  const rig=compileMotion({skeleton:{joints}});
+  return {rig,body,frame(index) {
+    check(Number.isInteger(index)&&index>=0&&index<body.frameCount,'帧序号越界');
+    const values=fingers?body.samples[index].concat(hands.samples[index]):body.samples[index];
+    const weights={};
+    for (const [layer,track] of Object.entries(shapes)) if (flags[layer]) {
+      track.names.forEach((n,i)=>{weights[n]=track.samples[index][i];});
+    }
+    return {...solveFrame(rig,values),shapes:weights};
+  }};
+}
+
+async function fingerprints(data) {
+  const {body,...layers}=splitMotion(data);
+  // Exclude filename, title, author and per-package metadata. Include rest axes,
+  // root travel and frame rate: a new take of a similar gesture needs human review.
+  const {fps,loop,samples,cycle,skeleton}=body;
+  const joints=skeleton.joints.map(({name,parent,channels,rest})=>({name,parent,channels,rest}));
+  const key=await sha256Hex(stableStringify({fps,loop:!!loop,samples,joints,travel:cycle?.translationMeters??null}));
+  const result={body:key};
+  for (const [name,track] of Object.entries(layers)) result[name]=await sha256Hex(stableStringify(track));
+  return result;
+}
+
+function compareTracks(candidate,existing) {
+  if (candidate.body!==existing.body) return 'new';
+  return OPTIONAL.some(k=>candidate[k]&&candidate[k]!==existing[k])?'extension':'duplicate';
+}
+
+return {LAYER_FORMAT,splitMotion,joinMotion,bakeMotion,openMotion,fingerprints,compareTracks};})();
+const unit18=(()=>{
+const { createRig, clamp, SIDES, sub }=unit4;
+const { distance3, DEG2RAD, roundNumber }=unit2;
+const { splitMotion,joinMotion,bakeMotion,openMotion }=unit17;
+const { selectLayers }=unit0;
+
+function flex(a,b,c) {
+  const u=sub(b,a),v=sub(c,b);
+  const norm=distance3(b,a)*distance3(c,b);
+  if (norm<1e-8) return 0;
+  return Math.acos(clamp(u.reduce((n,x,i)=>n+x*v[i],0)/norm,-1,1))/DEG2RAD;
+}
+
+// Fit one detail clip to the input span without changing its body clock or any
+// existing track. This is a local-space overlay. A different wrist bind axis
+// still needs a rig-specific correction in the destination tool.
+function enrichMotion(data,id,options='full',overrides={}) {
+  const flags=selectLayers(options);
+  const parts=splitMotion(data);
+  const {body}=parts;
+  const template=splitMotion(bakeMotion(createRig('heng',flags),id,60,overrides));
+  const source=openMotion(body);
+  for (const key of ['face','hands','muscles']) {
+    if (!flags[key]||parts[key]) continue;
+    const track=template[key];
+    const rows=track.samples;
+    const samples=Array.from({length:body.frameCount},(_,i)=>{
+      const at=i/(body.frameCount-1)*(rows.length-1);
+      const a=Math.floor(at),b=Math.min(a+1,rows.length-1);
+      const row=rows[a].map((x,n)=>roundNumber(x+(rows[b][n]-x)*(at-a)));
+      if (key==='muscles') {
+        const {positions}=source.frame(i);
+        const point=name=>positions[source.rig.nameToIndex.get(name)];
+        for (const side of SIDES) {
+          const angle=segment=>flex(...segment.map(n=>point(side+n)));
+          const elbow=angle(['UpperArm','LowerArm','Hand']);
+          const knee=angle(['UpperLeg','LowerLeg','Foot']);
+          row[track.names.indexOf(side+'Biceps')]=roundNumber(clamp((elbow-12)/110));
+          row[track.names.indexOf(side+'Quad')]=roundNumber(clamp((knee-18)/80));
+        }
+      }
+      return row;
+    });
+    parts[key]={...track,samples};
+  }
+  return joinMotion(parts);
+}
+
+return {enrichMotion};})();
+const unit19=(()=>{
+const { buildPackFromBvh }=unit15;
+const { splitMotion, fingerprints,compareTracks }=unit17;
+
+function readSource(filename,text) {
+  if (/\.bvh$/i.test(filename)) {
+    const {motion,warnings}=buildPackFromBvh({filename,text});
+    return {motion,warnings};
+  }
+  const motion=JSON.parse(text);
+  splitMotion(motion);
+  return {motion,warnings:[]};
+}
+
+// Check all versions: a later version might already contain this exact enhancement.
+async function classify(motion,catalog) {
+  const keys=await fingerprints(motion);
+  const found=catalog.filter(entry=>entry.keys.body===keys.body);
+  const duplicate=found.find(entry=>compareTracks(keys,entry.keys)==='duplicate');
+  if(duplicate) return {kind:'duplicate',match:duplicate.id,keys};
+  if(found.length) {
+    const match=found[0];
+    return {kind:'extension',match:match.id,keys,changes:Object.keys(keys).filter(k=>keys[k]!==match.keys[k])};
+  }
+  return {kind:'new',keys};
+}
+
+return {readSource,classify};})();
+const unit20=(()=>{
+const { sub, add }=unit4;
+const { multiplyVec3 }=unit2;
+
+function program(gl) {
+  const vs=`#version 300 es
+    layout(location=0) in vec3 point;
+    layout(location=1) in vec3 normal;
+    layout(location=2) in vec3 tint;
+    uniform mat3 view;
+    uniform vec3 center;
+    uniform vec2 scale;
+    out vec3 N;
+    out vec3 color;
+    void main(){
+      vec3 v=view*(point-center);
+      gl_Position=vec4(v.xy*scale,-v.z*.32,1.);
+      N=view*normal;
+      color=tint;
+    }`;
+  const fs=`#version 300 es
+    precision highp float;
+    in vec3 N;
+    in vec3 color;
+    out vec4 frag;
+    void main(){
+      vec3 n=normalize(N);
+      vec3 key=normalize(vec3(-.63,.91,.76));
+      float l=max(0.,dot(n,key));
+      float rim=pow(max(0.,dot(n,normalize(vec3(.77,.42,-.46)))),3.);
+      float edge=pow(1.-abs(n.z),3.);
+      float spec=pow(max(dot(n,normalize(key+vec3(0,0,1))),0.),28.);
+      vec3 lit=color*(vec3(.50,.53,.59)+vec3( .91,.84,.74)*l+.085*n.y);
+      lit+=vec3(1.,.78,.48)*rim*.46+.038*spec+.033*edge;
+      frag=vec4(pow(max(lit,vec3(0.)),vec3(1./2.2)),1.);
+    }`;
+  const p=gl.createProgram();
+  for (const [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]) {
+    const shader=gl.createShader(type);
+    gl.shaderSource(shader,src);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(p,shader);
+  }
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  gl.useProgram(p);
+  return p;
+}
+
+// Linear blend skinning. The exported glTF stores the same inverse binds and weights.
+function deform(rig,mesh,pose,pos,nor) {
+  pos.set(mesh.vertices);
+  for (const [key,weight] of Object.entries(pose.shapes)) {
+    if (!weight) continue;
+    for (const [i,x,y,z] of mesh.deltas[key]) {
+      pos[i*3]+=weight*x;pos[i*3+1]+=weight*y;pos[i*3+2]+=weight*z;
+    }
+  }
+  const shift=rig.joints.map(({name},i)=>sub(pose.positions[i],multiplyVec3(pose.rotations[i],rig.bind[name])));
+  for (let i=0,j=0;i<pos.length;i+=3,j+=4) {
+    const x=pos[i],y=pos[i+1],z=pos[i+2];
+    const a=mesh.normals[i],b=mesh.normals[i+1],c=mesh.normals[i+2];
+    for (let k=0;k<2;k++) {
+      const w=mesh.weights[j+k];
+      if (!w) break;
+      const joint=mesh.joints[j+k],mat=pose.rotations[joint],d=shift[joint];
+      for (let r=0;r<3;r++) {
+        const l=mat[r*3],m=mat[r*3+1],n=mat[r*3+2];
+        pos[i+r]=(k?pos[i+r]:0)+w*(l*x+m*y+n*z+d[r]);
+        nor[i+r]=(k?nor[i+r]:0)+w*(l*a+m*b+n*c);
+      }
+    }
+  }
+}
+
+function stage(bottom,canvas,top) {
+  const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,preserveDrawingBuffer:true});
+  if (!gl) throw new Error('需要 WebGL 2，请用新版 Chrome 或 Safari 打开。');
+  const p=program(gl), loc=name=>gl.getUniformLocation(p,name);
+  const buffers=[0,1,2,3].map(()=>gl.createBuffer());
+  const back=bottom.getContext('2d'), over=top.getContext('2d');
+  const viewLoc=loc('view'),centerLoc=loc('center'),scaleLoc=loc('scale');
+  let previous,positions,normals;
+  gl.enable(gl.DEPTH_TEST);
+  gl.clearColor(0,0,0,0);
+  function buffer(index,data,mode) {
+    gl.bindBuffer(gl.ARRAY_BUFFER,buffers[index]);
+    gl.bufferData(gl.ARRAY_BUFFER,data,mode);
+    gl.enableVertexAttribArray(index);
+    gl.vertexAttribPointer(index,3,gl.FLOAT,false,0,0);
+  }
+  return function render(rig,mesh,pose,opts) {
+    const {width:w,height:h,yaw,pitch,shot,bones,zoom=1,offset=0}=opts;
+    for (const layer of [bottom,canvas,top]) {
+      if (layer.width!==w||layer.height!==h) {layer.width=w;layer.height=h;}
+    }
+    const joints=pose.points;
+    const aim=shot==='left'||shot==='right'?joints[shot+'Middle1']??joints[shot+'Hand']:null;
+    const center=aim?aim:shot==='face'?add(joints.head,[0,.073,0]):
+      shot==='chest'?[0,1.316,0]:[0,.864,0];
+    const px=zoom*(aim?Math.min(h/.415,w/.47):shot==='face'?Math.min(h/.532,w/.50):
+      shot==='chest'?Math.min(h/1.04,w/1.23):Math.min(h/2.08,w/1.35));
+    const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+    const view=[cy,0,-sy,-sp*sy,cp,-sp*cy,cp*sy,sp,cp*cy];
+    const screen=v=>{
+      const a=multiplyVec3(view,sub(v,center));
+      return [w*.5+a[0]*px,h*.5-a[1]*px];
+    };
+    back.clearRect(0,0,w,h);over.clearRect(0,0,w,h);
+    if (shot==='full') {
+      back.lineWidth=Math.max(1,h/950);
+      back.strokeStyle='#25483d13';
+      back.beginPath();
+      for (let i=-8;i<=8;i++) {
+        const z=i*.26-offset%.26;
+        back.moveTo(...screen([-1.6,0,z]));back.lineTo(...screen([1.6,0,z]));
+        back.moveTo(...screen([i*.26,0,-1.6]));back.lineTo(...screen([i*.26,0,1.6]));
+      }
+      back.stroke();
+      function shadow(v,rx,ry,opacity) {
+        back.save();
+        back.translate(...screen(v));back.scale(px*rx,px*ry);
+        const fade=back.createRadialGradient(0,0,0,0,0,1);
+        fade.addColorStop(0,'rgba(32,50,41,'+opacity+')');fade.addColorStop(1,'rgba(32,50,41,0)');
+        back.fillStyle=fade;back.fillRect(-1,-1,2,2);back.restore();
+      }
+      shadow([.043,0,-.04],.53,.082,.20);
+      for(const [x,y,z] of [joints.leftFoot,joints.rightFoot]) shadow([x,0,z+.055],.155+.10*Math.abs(sy),.031,.38*Math.min(1,.08/y));
+    }
+    if (previous!==mesh) {
+      positions=new Float32Array(mesh.vertices.length);
+      normals=new Float32Array(mesh.normals.length);
+      buffer(2,mesh.colors,gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffers[3]);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,mesh.indices,gl.STATIC_DRAW);
+      previous=mesh;
+    }
+    deform(rig,mesh,pose,positions,normals);
+    buffer(0,positions,gl.DYNAMIC_DRAW);
+    buffer(1,normals,gl.DYNAMIC_DRAW);
+    gl.viewport(0,0,w,h);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.uniformMatrix3fv(viewLoc,false,[cy,-sp*sy,cp*sy,0,cp,sp,-sy,-sp*cy,cp*cy]);
+    gl.uniform3fv(centerLoc,center);
+    gl.uniform2f(scaleLoc,2*px/w,2*px/h);
+    gl.drawElements(gl.TRIANGLES,mesh.indices.length,gl.UNSIGNED_SHORT,0);
+    if (bones) {
+      over.fillStyle='#f7f9f42e';over.fillRect(0,0,w,h);
+      const unit=Math.max(.7,h/620);
+      for(const {name,parent} of rig.joints) {
+        if (!parent) continue;
+        const digit=/\d$/.test(name);
+        const line=(from,to)=>{
+          over.lineCap='round';
+          over.beginPath();over.moveTo(...screen(from));over.lineTo(...screen(to));
+          over.strokeStyle='#163437c0';over.lineWidth=unit*(digit?2.3:5);over.stroke();
+          over.strokeStyle=digit?'#ffe59a':'#83fff0';over.lineWidth=unit*(digit?1.2:2.7);over.stroke();
+        };
+        line(joints[parent],joints[name]);
+        if (pose.tips[name]) line(joints[name],pose.tips[name]);
+      }
+      for (const [name,point] of Object.entries(joints)) {
+        over.beginPath();over.arc(...screen(point),unit*(/\d$/.test(name)?1.7:3.6),0,2*Math.PI);
+        over.fillStyle='#fffdea';over.fill();over.strokeStyle='#164043';over.lineWidth=unit;over.stroke();
+      }
+    }
+  };
+}
+
+return {deform,stage};})();
+const unit21=(()=>{
+const { createRig,clamp }=unit4;
+const { buildModel }=unit8;
+const { inspectPose }=unit10;
+const { CLIPS }=unit11;
+const { OPTIONAL,selectLayers }=unit0;
+const { MOTIONS,sampleMotion }=unit12;
+const { exportGlb }=unit13;
+const { enrichMotion }=unit18;
+const { readSource, classify }=unit19;
+const { bakeMotion, splitMotion }=unit17;
+const { stage }=unit20;
+
+const $=id=>document.getElementById(id);
+const ids=Object.keys(MOTIONS);
+let rig,mesh,person='heng',motion='wave',time=.98,playing=true,bones=false;
+let shot='full',yaw=-.24,pitch=.095,zoom=1,last=performance.now();
+const render=stage($('bg'),$('gl'),$('bones'));
+function mark(parent,id) {
+  for (const b of $(parent).querySelectorAll('button')) {
+    const on=b.dataset.id===id;
+    b.classList.toggle('active',on);
+    b.setAttribute('aria-pressed',on);
+  }
+}
+function changeModel() {
+  const options=Object.fromEntries(OPTIONAL.map(k=>[k,$(k).checked]));
+  rig=createRig(person,options);
+  mesh=buildModel(rig);
+  mark('people',person);
+  mark('levels',OPTIONAL.every(k=>options[k])?'full':OPTIONAL.some(k=>options[k])?'custom':'basic');
+  $('count').textContent=rig.joints.length+' 骨';
+  $('faceSource').disabled=!options.face;
+  $('handSource').disabled=!options.hands;
+  $('note').textContent=Object.keys(mesh.deltas).length+' 个修形 · '+(mesh.indices.length/3).toLocaleString()+' 个三角面';
+}
+function camera(next) {
+  shot=next; zoom=1;
+  yaw=shot==='face'?0:shot==='right'?-.35:shot==='left'?.35:-.24;
+  pitch=shot==='full'?.095:.02;
+  mark('camera',shot);
+}
+function overrides() {
+  const o={};
+  if ($('faceSource').value && rig.layers.face) o.face=$('faceSource').value;
+  if ($('handSource').value && rig.layers.hands) o.rightFingers=$('handSource').value;
+  return o;
+}
+function select(id) {
+  motion=id;time=0;
+  mark('list',id);
+  const spec=MOTIONS[id];
+  $('slug').textContent=String(ids.indexOf(id)+1).padStart(2,'0')+' / '+id.toUpperCase();
+  $('title').textContent=spec.title;
+  $('subtitle').textContent=spec.duration.toFixed(2)+' 秒 · '+(spec.loop?'循环':'单次');
+  $('faceSource').value='';$('handSource').value='';
+}
+function draw() {
+  const ruler=$('viewport'),ratio=Math.min(2,window.devicePixelRatio||1);
+  const width=Math.round(ruler.clientWidth*ratio),height=Math.round(ruler.clientHeight*ratio);
+  const pose=sampleMotion(rig,motion,time,overrides());
+  const spec=MOTIONS[motion];
+  render(rig,mesh,pose,{width,height,yaw,pitch,shot,zoom,bones,offset:(spec.stride??0)*time/spec.duration});
+  const diag=inspectPose(rig,pose);
+  $('time').textContent=time.toFixed(2)+' s';
+  $('seek').value=Math.round(time/spec.duration*1000);
+  $('contact').textContent=diag.support.length===2?'双脚':diag.support.includes('left')?'左脚':diag.support.includes('right')?'右脚':'腾空';
+  $('limits').textContent=diag.limits.length?'已限幅 '+diag.limits.length+' 项':'范围内';
+  $('bend').textContent=Math.round(-pose.angles.rightLowerArm[0])+'°';
+  $('toggle').textContent=playing?'Ⅱ':'▶';
+}
+function frame(now) {
+  if (playing) {
+    time=(time+Math.min(.1,(now-last)/1000)*Number($('speed').value))%MOTIONS[motion].duration;
+    draw();
+  }
+  last=now;
+  requestAnimationFrame(frame);
+}
+function click(group,fn) {
+  $(group).onclick=e=>{if (e.target.dataset.id) {fn(e.target.dataset.id);draw();}};
+}
+for (const name of new Set(Object.values(MOTIONS).map(v=>v.group))) {
+  const title=document.createElement('h3'),group=document.createElement('section');
+  title.textContent=name;
+  if (name==='组合') group.className='combo';
+  for (const id of ids.filter(k=>MOTIONS[k].group===name)) {
+    const b=document.createElement('button');b.textContent=MOTIONS[id].title;b.dataset.id=id;group.append(b);
+  }
+  $('list').append(title,group);
+}
+$('total').textContent=ids.length+' 段';
+for(const [id,sources] of [['faceSource',['smile','glance','shake','startle','nod','idle']],['handSource',['wave','fist','count','point','grip','offer']]]) {
+  $(id).add(new Option('跟随原动作',''));
+  for(const source of sources) $(id).add(new Option(CLIPS[source].title,source));
+  $(id).onchange=draw;
+}
+click('people',id=>{person=id;changeModel();});
+click('levels',id=>{for(const key of OPTIONAL) $(key).checked=selectLayers(id)[key];changeModel();});
+click('camera',camera);
+click('list',id=>{select(id);playing=true;});
+for (const key of OPTIONAL) $(key).onchange=()=>{changeModel();draw();};
+$('toggle').onclick=()=>{playing=!playing;draw();};
+$('seek').oninput=()=>{playing=false;time=Number($('seek').value)*MOTIONS[motion].duration/1000;draw();};
+$('skeleton').onclick=()=>{
+  bones=!bones;$('skeleton').classList.toggle('active',bones);
+  $('skeleton').setAttribute('aria-pressed',bones);draw();
+};
+$('reset').onclick=()=>{camera('full');draw();};
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'&&!['SELECT','BUTTON','INPUT'].includes(e.target.tagName)){e.preventDefault();$('toggle').click();}
+});
+const canvas=$('bones');
+let grab;
+canvas.onpointerdown=e=>{grab=[e.clientX,e.clientY,yaw,pitch];canvas.setPointerCapture(e.pointerId);};
+canvas.onpointermove=e=>{
+  if(!grab)return;
+  yaw=grab[2]-(e.clientX-grab[0])*.012;
+  pitch=clamp(grab[3]+(e.clientY-grab[1])*.009,-1.3,1.3);draw();
+};
+canvas.onlostpointercapture=()=>{grab=null;};
+canvas.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0015),.5,2.8);draw();};
+function download(format) {
+  const bits=format==='glb'?exportGlb(rig,mesh,[motion],30,overrides()):JSON.stringify(bakeMotion(rig,motion,30,overrides()));
+  saveBlob(bits,[person,motion,'body',...OPTIONAL.filter(k=>rig.layers[k])].join('-')+'.'+format,format);
+}
+function saveBlob(bits,name,format='json') {
+  const url=URL.createObjectURL(new Blob([bits],{type:format==='glb'?'model/gltf-binary':'application/json'}));
+  const link=document.createElement('a');
+  link.download=name;
+  link.href=url;link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+$('checkFile').onclick=()=>$('intake').showModal();
+$('dialogClose').onclick=()=>$('intake').close();
+let sequence=0;
+$('file').onchange=async()=>{
+  const seq=++sequence;
+  const file=$('file').files[0];
+  $('parts').replaceChildren();
+  if (!file) return;
+  $('status').textContent='正在读取…';
+  try {
+    if (file.size>32*1024*1024) throw new Error('文件超过 32 MB，请使用本地命令行处理。');
+    const {motion:data,warnings}=readSource(file.name,await file.text());
+    const tracks=splitMotion(data);
+    const result=await classify(data,libraryIndex);
+    if(seq!==sequence) return;
+    const {body}=tracks;
+    const labels={body:'基础身体',hands:'手指',face:'表情',muscles:'肌肉'};
+    const status=result.kind==='duplicate'?'已有相同数据 · '+result.match:
+      result.kind==='extension'?'可补充 '+result.match+' · '+result.changes.map(k=>labels[k]).join('、'):
+      '目录中未发现相同数据';
+    $('status').textContent=[status,body.skeleton.joints.length+' 根身体骨骼 · '+body.frameCount+' 帧 · '+body.durationSec.toFixed(2)+' 秒',...warnings].join('\n');
+    for (const [key,track] of Object.entries(tracks)) {
+      const b=document.createElement('button');
+      b.textContent='下载'+labels[key];
+      b.onclick=()=>saveBlob(JSON.stringify(track),key+'.json');
+      $('parts').append(b);
+    }
+    const missing=OPTIONAL.filter(k=>rig.layers[k]&&!tracks[k]);
+    if(missing.length) {
+      const add=document.createElement('button');
+      add.className='primary';
+      add.textContent='用「'+MOTIONS[motion].title+'」补齐'+missing.map(k=>labels[k]).join('、')+' · 下载 JSON';
+      add.onclick=()=>{
+        const enriched=enrichMotion(data,motion,rig.layers,overrides());
+        saveBlob(JSON.stringify(enriched),'enhanced-'+motion+'.json');
+      };
+      $('parts').append(add);
+    }
+  } catch(error) {
+    if(seq===sequence) $('status').textContent='无法读取 · '+error.message;
+  }
+};
+$('save').onclick=()=>download('glb');
+$('all').onclick=()=>{
+  saveBlob(exportGlb(rig,mesh),[person,'all','body',...OPTIONAL.filter(k=>rig.layers[k])].join('-')+'.glb','glb');
+  $('note').textContent='已导出 '+ids.length+' 段原动作，保留所选分层。';
+};
+$('json').onclick=()=>download('json');
+window.addEventListener('resize',draw);
+changeModel();select(motion);time=.92;camera('full');draw();requestAnimationFrame(frame);
+
+return {};})();</script>
+</body></html>

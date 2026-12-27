@@ -1,32 +1,64 @@
-# 投稿说明
+# 如何投稿
 
-## 推荐方式：通过投稿原型
+只会做基础动作也能投。可以提交一份新的身体动作，或给已有身体动作增加表情、肌肉修形或手指。保留来源、许可和原有版本，新的内容通过独立分支与 Pull Request 交给维护者审核。
 
-1. 使用 `prototype/submission-v1` 分支中的投稿原型（网页界面）。
-2. 上传一份受支持的 BVH 动捕；系统自动生成标准动作、四帧双角色预览、兼容信息和 6 个规范文件。
-3. 确认来源与授权；自动校验 8/8 后点「提交到 GitHub 等待审核」。
-4. 投稿会落在一个独立分支 `submission/<pack-id>-<version>-<id>`，只向 `main` 创建一个 PR。PR 正文包含来源、许可、8 项校验结果和 `motion.json` 指纹。不会直接写 `main`。
+## 第一步　先看库里有没有
 
-## 手工方式
+下载并打开 [studio.html](studio.html)，点“整理投稿”，选本地文件。也可在仓库根目录运行下列命令。
 
-1. 准备一个符合 `motion-pack/1` 的动作包目录（6 个文件）：`pack.json`、`motion.json`、`compatibility.json`、`source.bvh`、`preview.png`、`CHECKSUMS.sha256`。
-2. 放入 `packs/<pack-id>/<version>/`，不得覆盖已有版本；修订请升级版本号。
-3. 在 PR 描述中写清：动作摘要、素材来源与许可、投稿人、是否原创/已获授权。
-4. 自动校验只做普通程序检查，不调用大模型。
-
-## 必须遵守
-
-- 只描述“怎么动”。不要提交剧情、对话、任务、场景对象或世界规则；`compatibility.json` 的 `worldRules` 必须为 `null`，`scope` 必须为 `motion-only`。
-- 来源必须真实；素材许可与动作包 CC BY 4.0 发布许可分开标注；确认自己有权发布。
-- 一个版本一个 PR。同一版本已存在时请等待审核或升级版本号。
-- 通过自动校验的动作先标「实验」；社区低分只触发人工复核，不自动删除。
-- 不为每份投稿编写或运行大模型评审；不为投稿添加世界规则测试。
-
-## 本地校验
-
-```bash
-node scripts/validate-pack.mjs packs/<pack-id>/<version>
-node scripts/validate-pack.mjs --all
+```sh
+node scripts/library.mjs check path/to/motion.json
+node scripts/library.mjs check path/to/source.bvh
 ```
 
-校验器为确定性程序，要求 Node.js 22+，无第三方依赖。详细格式见原型分支 `docs/FORMAT.md`。
+| 结果 | 接下来怎么做 |
+| --- | --- |
+| `new` | 没找到相同身体采样。检查目录和待审核 PR 中有没有相似版本 |
+| `extension` | 相同身体已有记录。说明新增或修改了哪一层，附原动作和来源链接 |
+| `duplicate` | 相同身体和提交的细节均已有记录，命令退出码为 2。无需重复提交 |
+
+查重按骨架、采样率、循环、周期位移和逐帧数值计算 SHA-256，忽略文件名、标题和作者。换名不会变成新动作。不同帧率、不同关节排列或重新录制的相似动作仍需人看。离线版只知道构建时收录的内容，不会联网查询待审核 PR。
+
+## 第二步　准备文件
+
+### 基础或分层 JSON
+
+在 `motions/<id>/<版本>/` 放入 `motion.json` 与 `entry.json`。前者可以直接使用工作台导出的基础 JSON 或分层 JSON。后者可参考下面的未确认模板。填写自己的信息和真实时间，只有获得发布权并同意 CC BY 4.0 后才能把确认字段改为 true。
+
+```json
+{
+  "id": "example-motion",
+  "version": "0.1.0",
+  "title": "动作名称",
+  "author": "作者",
+  "source": "原创说明或可核实的来源链接，以及改编说明",
+  "sourceLicense": "素材实际许可",
+  "license": "CC-BY-4.0",
+  "confirmed": false,
+  "confirmedBy": "",
+  "confirmedAt": "",
+  "scope": "motion-only",
+  "worldRules": null,
+  "lifecycle": "experimental"
+}
+```
+
+补层时保留原身体数据，另建版本。工作台可从完整文件单独取出身体。命令行可以拆成 `body.json` 与可选的 `face.json`、`hands.json`、`muscles.json`，再用所需文件组合。
+
+```sh
+node scripts/library.mjs split path/to/motion.json tmp-parts
+node scripts/library.mjs join tmp-parts combined.json
+```
+
+拆分要求目标目录尚不存在，组合要求输出文件尚不存在。只保留 `body.json` 就能得到基础动作。切勿在未校对的情况下拼接不同帧率、身体比例或手腕坐标的轨道。[数据结构](docs/usage.md)列出了通道和时钟约定。
+
+### 原始 BVH 动捕
+
+原来的 [packs](packs) 六文件格式继续有效。可通过[投稿原型](https://github.com/110338/public-motion-library/tree/prototype/submission-v1)准备动作包并确认来源授权。每一版独占一个目录，包含 `pack.json`、`motion.json`、`compatibility.json`、`source.bvh`、`preview.png`、`CHECKSUMS.sha256`。运行 `node scripts/validate-pack.mjs packs/<id>/<版本>` 复核八项检查。工作台读取 BVH 时只提取身体，并列出省略的关节，保存好原始文件。
+
+## 第三步　检查并申请收录
+
+1. 只描述怎么动。对象、剧情、对话、NPC 动机和事件结果留在使用方。新 JSON 的清单和分层封装、旧包的兼容声明都使用 `scope: "motion-only"` 和 `worldRules: null`。
+2. 在仓库根目录运行 `node scripts/library.mjs catalog`、`node --test tests/*.test.mjs` 和 `node scripts/studio.mjs`。目录检查读取内置动作、已落盘的六文件包和 JSON 投稿。对新增 JSON 拒绝完全重复的动作。维护者可以代为更新离线工作台中的索引。
+3. 每个版本一个 PR，说明动作、适用骨架、来源、素材许可、投稿许可和实际测试，补层时注明依赖。只向独立分支提交，保护已收录版本。
+4. 维护者复核重复项、授权、预览和数据质量后决定是否合并。自动检查不证明许可有效，也不代表动作自然。低分只触发复核，禁止自动删除。投稿工具不直接写主分支。
