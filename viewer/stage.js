@@ -11,9 +11,11 @@ function program(gl) {
     uniform vec2 scale;
     out vec3 N;
     out vec3 color;
+    out vec3 world,objectNormal;
     void main(){
       vec3 v=view*(point-center);
-      gl_Position=vec4(v.xy*scale,-v.z*.32,1.);
+      gl_Position=vec4(v.xy*scale,-v.z*.16,1.);
+      world=point;objectNormal=normal;
       N=view*normal;
       color=tint;
     }`;
@@ -21,17 +23,33 @@ function program(gl) {
     precision highp float;
     in vec3 N;
     in vec3 color;
+    in vec3 world,objectNormal;
+    uniform vec4 body[18];
     out vec4 frag;
     void main(){
       vec3 n=normalize(N);
-      vec3 key=normalize(vec3(-.63,.91,.76));
+      vec3 key=normalize(vec3(-.63,.85,.68));
+      vec3 fill=normalize(vec3(.68,.08,.57));
+      vec3 strip=normalize(vec3(.59,.74,-.62));
       float l=max(0.,dot(n,key));
-      float rim=pow(max(0.,dot(n,normalize(vec3(.77,.42,-.46)))),3.);
-      float edge=pow(1.-abs(n.z),3.);
-      float spec=pow(max(dot(n,normalize(key+vec3(0,0,1))),0.),28.);
-      vec3 lit=color*(vec3(.50,.53,.59)+vec3( .91,.84,.74)*l+.085*n.y);
-      lit+=vec3(1.,.78,.48)*rim*.46+.038*spec+.033*edge;
-      frag=vec4(pow(max(lit,vec3(0.)),vec3(1./2.2)),1.);
+      float f=max(0.,dot(n,fill));
+      float rim=pow(max(0.,dot(n,strip)),2.8);
+      float fresnel=pow(1.-max(0.,n.z),3.);
+      float spec=pow(max(dot(n,normalize(key+vec3(0,0,1))),0.),34.);
+      // Dynamic soft occlusion at joints, against the torso and near the floor.
+      vec3 nw=normalize(objectNormal);
+      float occlusion=0.;
+      for(int i=0;i<18;i++){
+        vec3 delta=body[i].xyz-world;
+        float inv=inversesqrt(.00015+dot(delta,delta));
+        float cover=min(1.,body[i].w*inv);
+        occlusion+=max(0.,dot(nw,delta)*inv+.15)*cover*cover;
+      }
+      float ao=exp(-.72*occlusion)*(.77+.23*smoothstep(.0,.09,world.y));
+      vec3 ambient=mix(vec3(.235,.25,.28),vec3(.435,.49,.54),.5+.5*nw.y);
+      vec3 diffuse=ambient+vec3(.81,.775,.695)*l+vec3(.125,.16,.18)*f;
+      vec3 lit=ao*(color*diffuse+vec3(.22,.32,.39)*rim+.072*spec+vec3(.034,.055,.068)*fresnel);
+      frag=vec4(pow(lit/(.90+.43*lit),vec3(1./2.2)),1.);
     }`;
   const p=gl.createProgram();
   for (const [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]) {
@@ -79,7 +97,8 @@ export function stage(bottom,canvas,top) {
   const p=program(gl), loc=name=>gl.getUniformLocation(p,name);
   const buffers=[0,1,2,3].map(()=>gl.createBuffer());
   const back=bottom.getContext('2d'), over=top.getContext('2d');
-  const viewLoc=loc('view'),centerLoc=loc('center'),scaleLoc=loc('scale');
+  const viewLoc=loc('view'),centerLoc=loc('center'),scaleLoc=loc('scale'),bodyLoc=loc('body[0]');
+  const body=new Float32Array(18*4);
   let previous,positions,normals;
   gl.enable(gl.DEPTH_TEST);
   gl.clearColor(0,0,0,0);
@@ -97,12 +116,15 @@ export function stage(bottom,canvas,top) {
     const joints=pose.points;
     const follow=opts.follow??[0,0,0];
     const aim=shot==='left'||shot==='right'?joints[shot+'Middle1']??joints[shot+'Hand']:null;
-    const center=aim?aim:shot==='face'?add(joints.head,[0,.073,0]):
-      shot==='chest'?add(joints.upperChest,[0,-.016,0]):[follow[0],air?.99:.881,follow[2]+distance/2];
+    const margin=shot==='full'?(opts.bottomMargin??0):0;
+    const target=aim?aim:shot==='face'?add(joints.head,[0,.073,0]):
+      shot==='chest'?add(joints.upperChest,[0,-.016,0]):opts.frameCenter??[follow[0],air?.99:.881,follow[2]+distance/2];
     const px=zoom*(aim?Math.min(h/.415,w/.47):shot==='face'?Math.min(h/.532,w/.50):
-      shot==='chest'?Math.min(h/1.12,w/1.26):Math.min(h/(air?2.48:2.21),w/(1.42+distance*Math.abs(Math.sin(yaw)))));
+      shot==='chest'?Math.min(h/1.12,w/1.26):Math.min((h-margin)/(air?2.48:2.21),w/(1.42+distance*Math.abs(Math.sin(yaw)))));
     const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
     const view=[cy,0,-sy,-sp*sy,cp,-sp*cy,cp*sy,sp,cp*cy];
+    // Move the optical centre up without offsetting the pick canvas or the floor.
+    const center=margin?target.map((v,k)=>v-view[3+k]*margin/(2*px)):target;
     const screen=v=>{
       const a=multiplyVec3(view,sub(v,center));
       return [w*.5+a[0]*px,h*.5-a[1]*px];
@@ -110,11 +132,12 @@ export function stage(bottom,canvas,top) {
     back.clearRect(0,0,w,h);over.clearRect(0,0,w,h);
     if (shot==='full') {
       back.lineWidth=Math.max(1,h/950);
-      back.strokeStyle='#25483d13';
+      back.strokeStyle=opts.dark?'#bad4de16':'#25483d13';
       back.beginPath();
-      const x0=Math.round(follow[0]/.26)*.26,z0=Math.round(follow[2]/.26)*.26;
+      const grid=opts.gridCenter??follow;
+      const x0=Math.round(grid[0]/.26)*.26,z0=Math.round(grid[2]/.26)*.26;
       for (let i=-15;i<=15;i++) {
-        const z=z0+i*.26-offset%.26,x=x0+i*.26;
+        const z=z0+i*.26-offset%.26,x=x0+i*.26-(opts.offsetX??0)%.26;
         back.moveTo(...screen([x0-3.9,0,z]));back.lineTo(...screen([x0+3.9,0,z]));
         back.moveTo(...screen([x,0,z0-3.9]));back.lineTo(...screen([x,0,z0+3.9]));
       }
@@ -123,7 +146,8 @@ export function stage(bottom,canvas,top) {
         back.save();
         back.translate(...screen(v));back.scale(px*rx,px*ry);
         const fade=back.createRadialGradient(0,0,0,0,0,1);
-        fade.addColorStop(0,'rgba(32,50,41,'+opacity+')');fade.addColorStop(1,'rgba(32,50,41,0)');
+        const tint=opts.dark?'9,15,22':'32,50,41';
+        fade.addColorStop(0,'rgba('+tint+','+Math.min(1,opacity*(opts.dark?2:1))+')');fade.addColorStop(1,'rgba('+tint+',0)');
         back.fillStyle=fade;back.fillRect(-1,-1,2,2);back.restore();
       }
       const drop=Math.max(0,Math.min(joints.leftFoot[1],joints.rightFoot[1])-.08);
@@ -132,7 +156,7 @@ export function stage(bottom,canvas,top) {
         const [x,y,z]=joints[side+'Foot'];
         const mat=pose.rotations[rig.nameToIndex.get(side+'Foot')];
         const at=add([x,y,z],multiplyVec3(mat,[0,-.08,.059]));
-        shadow([at[0],0,at[2]],.152+.10*Math.abs(cy*mat[2]-sy*mat[8]),.034,.40*Math.min(1,.08/y));
+        shadow([at[0],0,at[2]],.152+.10*Math.abs(cy*mat[2]-sy*mat[8]),.034,.40*Math.min(1,.08/Math.max(.08,y)));
       }
       if(opts.trail?.length) {
         back.lineCap='round';
@@ -149,7 +173,11 @@ export function stage(bottom,canvas,top) {
         }
         back.globalAlpha=1;
       }
-      if(bones||opts.follow) {
+      for(const name of ['hips','upperChest','leftLowerLeg','rightLowerLeg','leftHand','rightHand']) {
+        const [x,y,z]=joints[name];
+        if(y<.23)shadow([x,0,z],name==='hips'||name==='upperChest'?.31:.149,.041,.24*(1-y/.23));
+      }
+      if((bones||opts.follow)&&pose.rotations[0][4]>.58) {
         const base=[pose.root[0],0,pose.root[2]];
         const mat=pose.rotations[0];
         back.beginPath();
@@ -172,29 +200,78 @@ export function stage(bottom,canvas,top) {
     buffer(1,normals,gl.DYNAMIC_DRAW);
     gl.viewport(0,0,w,h);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    let cursor=0;
+    const sphere=(point,r)=>{
+      body[cursor++]=point[0];body[cursor++]=point[1];body[cursor++]=point[2];body[cursor++]=r;
+    };
+    const between=(a,b,r)=>sphere(a.map((v,i)=>(v+b[i])*.5),r);
+    sphere(joints.hips,.126);sphere(joints.spine,.096);sphere(joints.chest,.126);
+    sphere(joints.upperChest,.11);sphere(joints.neck,.053);
+    sphere(add(joints.head,multiplyVec3(pose.rotations[rig.nameToIndex.get('head')],[0,.089,0])),.102);
+    for(const side of ['left','right']){
+      const limb=part=>joints[side+part];
+      sphere(limb('UpperArm'),.065);
+      between(limb('UpperArm'),limb('LowerArm'),.056);
+      between(limb('LowerArm'),limb('Hand'),.043);
+      sphere(limb('Hand'),.05);
+      between(limb('UpperLeg'),limb('LowerLeg'),.089);
+      between(limb('LowerLeg'),limb('Foot'),.06);
+    }
+    gl.uniform4fv(bodyLoc,body);
     gl.uniformMatrix3fv(viewLoc,false,[cy,-sp*sy,cp*sy,0,cp,sp,-sy,-sp*cy,cp*cy]);
     gl.uniform3fv(centerLoc,center);
     gl.uniform2f(scaleLoc,2*px/w,2*px/h);
     gl.drawElements(gl.TRIANGLES,mesh.indices.length,gl.UNSIGNED_SHORT,0);
-    if (bones) {
-      over.fillStyle='#f7f9f42e';over.fillRect(0,0,w,h);
-      const unit=Math.max(.7,h/620);
-      for(const {name,parent} of rig.joints) {
-        if (!parent) continue;
-        const digit=/\d$/.test(name);
-        const line=(from,to)=>{
-          over.lineCap='round';
-          over.beginPath();over.moveTo(...screen(from));over.lineTo(...screen(to));
-          over.strokeStyle='#163437c0';over.lineWidth=unit*(digit?2.3:5);over.stroke();
-          over.strokeStyle=digit?'#ffe59a':'#83fff0';over.lineWidth=unit*(digit?1.2:2.7);over.stroke();
-        };
-        line(joints[parent],joints[name]);
-        if (pose.tips[name]) line(joints[name],pose.tips[name]);
+    if (bones||opts.landmarks) {
+      const unit=Math.max(.8,h/620),r=unit*(opts.landmarks?4.4:2.7);
+      const pick=[];
+      const visible=name=>{
+        if (aim) return name===shot+'Hand'||(name.startsWith(shot)&&/\d$/.test(name));
+        if (shot==='face')return ['neck','upperNeck','head'].includes(name);
+        return !/\d$/.test(name);
+      };
+      const tint=name=>name.startsWith('left')?'#48f5db':name.startsWith('right')?'#ffad64':'#a8d8ff';
+      over.save();
+      over.lineJoin='round';over.lineCap='round';
+      if(bones) {
+        // Two passes keep the overlay legible on both light and dark clothing.
+        for (const glow of [true,false]) {
+          for (const {name,parent} of rig.joints) {
+            if (!parent||!visible(name)||!visible(parent)) continue;
+            const small=/\d$/.test(name);
+            const color=tint(name);
+            over.strokeStyle=glow?color+'45':color;
+            over.shadowColor=color;
+            over.shadowBlur=glow?unit*7:0;
+            over.lineWidth=unit*(glow?(small?3.5:6):(small?1.4:2.3));
+            over.beginPath();
+            over.moveTo(...screen(joints[parent]));over.lineTo(...screen(joints[name]));
+            if(pose.tips[name])over.lineTo(...screen(pose.tips[name]));
+            over.stroke();
+          }
+        }
       }
-      for (const [name,point] of Object.entries(joints)) {
-        over.beginPath();over.arc(...screen(point),unit*(/\d$/.test(name)?1.7:3.6),0,2*Math.PI);
-        over.fillStyle='#fffdea';over.fill();over.strokeStyle='#164043';over.lineWidth=unit;over.stroke();
+      for(const [name,p] of Object.entries(joints)) {
+        const small=/\d$/.test(name);
+        if (!visible(name)) continue;
+        const [x,y]=screen(p),color=tint(name),radius=small?r*.63:r;
+        pick.push({x,y,name,p});
+        if (!opts.landmarks&&name!==opts.selected) continue;
+        over.shadowColor=color;over.shadowBlur=radius*2;
+        over.beginPath();over.arc(x,y,radius,0,2*Math.PI);
+        over.fillStyle='#142937';over.fill();
+        over.strokeStyle=color;over.lineWidth=1.55*unit;over.stroke();
+        over.shadowBlur=0;
+        over.beginPath();over.arc(x,y,radius*.49,0,2*Math.PI);
+        over.fillStyle='#f2fffa';over.fill();
+        if(name===opts.selected) {
+          over.beginPath();over.arc(x,y,radius+5*unit,0,2*Math.PI);
+          over.strokeStyle='#ffffff';over.stroke();
+        }
       }
+      over.restore();
+      return pick;
     }
+    return [];
   };
 }

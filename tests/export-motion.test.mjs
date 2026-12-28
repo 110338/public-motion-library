@@ -85,7 +85,7 @@ function load(bytes) {
   return {doc,decode};
 }
 
-for(const person of ['heng','xiu']) for(const mode of ['in-place','travel']) {
+for(const person of ['heng','xiu','studio']) for(const mode of ['in-place','travel']) {
   test(person+' '+mode+' GLB preserves contacts, jump trajectory and turns between keys',t=>{
     const rig=createRig(person,person==='heng'?'full':'basic');
     const ids=[...Object.keys(LOCOMOTION),'walk-wave'];

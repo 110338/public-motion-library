@@ -101,7 +101,7 @@ export function solvePose(rig,c) {
 }
 
 export function inspectPose(rig,p) {
-  let lengthError=0, ankleError=0, floor=Infinity;
+  let lengthError=0, ankleError=p.targets?0:null, floor=Infinity;
   const support=[],soles={};
   const center=add(times(p.root,.42),times(p.points.chest,.22));
   for (const [i,{name,parentIndex,rest}] of rig.joints.entries()) {
@@ -111,7 +111,7 @@ export function inspectPose(rig,p) {
   }
   for (const side of SIDES) {
     const ankle=p.points[side+'Foot'];
-    ankleError=Math.max(ankleError,distance3(ankle,p.targets[side]));
+    if (p.targets) ankleError=Math.max(ankleError,distance3(ankle,p.targets[side]));
     const contact=solePoints(rig,p,side);
     soles[side]=contact;
     floor=Math.min(floor,contact.height);

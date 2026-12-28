@@ -1,17 +1,7 @@
-import { MOTIONS, sampleMotion, movementInfo } from './compose.js';
-import { DEG2RAD } from '../core/fk.js';
-
-function quaternion(joint,values) {
-  let x=0,y=0,z=0,w=1;
-  joint.channels.forEach((c,i)=>{
-    if (!c.endsWith('rotation')) return;
-    const t=values[joint.start+i]*DEG2RAD/2, a=Math.sin(t), b=Math.cos(t);
-    if (c[0]==='X') [x,y,z,w]=[x*b+w*a,y*b+z*a,z*b-y*a,w*b-x*a];
-    if (c[0]==='Y') [x,y,z,w]=[x*b-z*a,y*b+w*a,z*b+x*a,w*b-y*a];
-    if (c[0]==='Z') [x,y,z,w]=[x*b+y*a,y*b-x*a,z*b+w*a,w*b-z*a];
-  });
-  return [x,y,z,w];
-}
+import { provenance } from './community.js';
+import { MOTIONS, motionSpec, sampleMotion, movementInfo } from './compose.js';
+import { referencePose } from '../performer/reference.js';
+import { jointQuaternion, multiplyVec3, transpose3 } from '../core/fk.js';
 
 const floats=values=>new Float32Array(values);
 const pad4=n=>Math.ceil(n/4)*4;
@@ -26,8 +16,18 @@ function bounds(data,n,zero=false) {
 // glTF 2.0, one armature, vertex colors, sparse morphs and named animation clips.
 // Returns the exact same format in a browser download and in the Node CLI.
 export function exportGlb(rig,mesh,ids=Object.keys(MOTIONS),fps=60,overrides={},mode='in-place') {
+  if (!Array.isArray(ids)||!ids.length||ids.some(id=>typeof id!=='string')) throw new RangeError('Invalid motion selection');
+  return encode(rig,mesh,ids,fps,overrides,mode);
+}
+
+// Skin the reference mesh, its normals and corrective deltas into the same
+// T-pose used for inverse bind matrices. No idle track is required on import.
+export function exportReferenceGlb(rig,mesh) {
+  return encode(rig,mesh,[],60,{},'in-place',referencePose(rig));
+}
+
+function encode(rig,mesh,ids,fps,overrides,mode,reference=null) {
   if (!Number.isFinite(fps)||fps<1||fps>120) throw new RangeError('Invalid sample rate');
-  if (!Array.isArray(ids)||!ids.length||ids.some(id=>!Object.hasOwn(MOTIONS,id))) throw new RangeError('Invalid motion selection');
   const shapeKeys=Object.keys(mesh.deltas);
   const jointCount=rig.joints.length, vertexCount=mesh.vertices.length/3;
   const doc={
@@ -35,6 +35,14 @@ export function exportGlb(rig,mesh,ids=Object.keys(MOTIONS),fps=60,overrides={},
     scene:0,scenes:[{nodes:[0,jointCount]}],nodes:[],skins:[],meshes:[],animations:[],
     materials:[{name:'Dye',pbrMetallicRoughness:{metallicFactor:0,roughnessFactor:.82}}],
     buffers:[],bufferViews:[],accessors:[],extras:{layers:rig.layers,scope:'motion-only',worldRules:null},
+  };
+  if (reference) {
+    delete doc.animations;
+    doc.extras.referencePose='T';
+  }
+  if (rig.id==='studio') doc.extras.characterSource={
+    author:'Quaternius',title:'Universal Base Characters [Standard]',sourceLicense:'CC0-1.0',
+    url:'https://quaternius.itch.io/universal-base-characters',parts:['head','hair','eyes','brows','hands'],
   };
   let length=0;
   const parts=[];
@@ -50,10 +58,26 @@ export function exportGlb(rig,mesh,ids=Object.keys(MOTIONS),fps=60,overrides={},
     return doc.accessors.push({bufferView:view(data,target),componentType,type,count:data.length/n,
       ...(measure?bounds(data,n):{})})-1;
   }
-  const vertices=mesh.vertices.slice();
-  for(let i=1;i<vertices.length;i+=3) vertices[i]+=rig.bindHeight;
+  const vertices=mesh.vertices.slice(),normals=mesh.normals.slice();
+  function skin(i,v,point=false) {
+    const result=[0,0,0];
+    for(let k=4*i;k<4*i+4;k++) {
+      if (!mesh.weights[k]) continue;
+      const j=mesh.joints[k], origin=rig.bind[rig.joints[j].name];
+      const r=multiplyVec3(reference.rotations[j],point?v.map((x,n)=>x-origin[n]):v);
+      for(let n=0;n<3;n++) result[n]+=mesh.weights[k]*(r[n]+(point?reference.positions[j][n]:0));
+    }
+    return result;
+  }
+  if (reference) {
+    for(let i=0;i<vertexCount;i++) {
+      vertices.set(skin(i,vertices.slice(i*3,i*3+3),true),i*3);
+      const n=skin(i,normals.slice(i*3,i*3+3)),length=Math.hypot(...n);
+      normals.set(n.map(x=>x/length),i*3);
+    }
+  } else for(let i=1;i<vertices.length;i+=3) vertices[i]+=rig.bindHeight;
   const attributes={
-    POSITION:field(vertices,'VEC3',34962,true), NORMAL:field(mesh.normals,'VEC3',34962),
+    POSITION:field(vertices,'VEC3',34962,true), NORMAL:field(normals,'VEC3',34962),
     COLOR_0:field(mesh.colors,'VEC3',34962), JOINTS_0:field(mesh.joints,'VEC4',34962),
     WEIGHTS_0:field(mesh.weights,'VEC4',34962),
   };
@@ -61,7 +85,7 @@ export function exportGlb(rig,mesh,ids=Object.keys(MOTIONS),fps=60,overrides={},
   if (shapeKeys.length) {
     primitive.targets=shapeKeys.map(key=>{
       const rows=mesh.deltas[key], sparseIndices=new Uint16Array(rows.map(r=>r[0]));
-      const offsets=floats(rows.flatMap(r=>r.slice(1)));
+      const offsets=floats(rows.flatMap(r=>reference?skin(r[0],r.slice(1)):r.slice(1)));
       return {POSITION:doc.accessors.push({
         type:'VEC3',componentType:5126,count:vertexCount,...bounds(offsets,3,true),
         sparse:{count:rows.length,indices:{bufferView:view(sparseIndices),componentType:5123},values:{bufferView:view(offsets)}},
@@ -74,14 +98,20 @@ export function exportGlb(rig,mesh,ids=Object.keys(MOTIONS),fps=60,overrides={},
   rig.joints.forEach(({name,parentIndex,rest},i)=>{
     doc.nodes.push({name,translation:parentIndex<0?[0,rig.bindHeight,0]:rest});
     if (parentIndex>=0) (doc.nodes[parentIndex].children??=[]).push(i);
-    const [x,y,z]=rig.bind[name];
-    matrices.push(1,0,0,0,0,1,0,0,0,0,1,0,-x,-y-rig.bindHeight,-z,1);
+    if (reference) {
+      const r=reference.rotations[i],t=multiplyVec3(transpose3(r),reference.positions[i]);
+      doc.nodes[i].rotation=jointQuaternion(rig.joints[i],reference.values);
+      matrices.push(...r.slice(0,3),0,...r.slice(3,6),0,...r.slice(6,9),0,-t[0],-t[1],-t[2],1);
+    } else {
+      const [x,y,z]=rig.bind[name];
+      matrices.push(1,0,0,0,0,1,0,0,0,0,1,0,-x,-y-rig.bindHeight,-z,1);
+    }
   });
   doc.nodes.push({name:rig.id,mesh:0,skin:0});
   doc.skins.push({joints:rig.joints.map((_,i)=>i),skeleton:0,inverseBindMatrices:field(floats(matrices),'MAT4')});
 
   for (const id of ids) {
-    const clip=MOTIONS[id], movement=movementInfo(clip,mode);
+    const clip=motionSpec(id), movement=movementInfo(clip,mode);
     const steps=Math.ceil(clip.duration*fps);
     const intervals=Array.from({length:steps+1},(_,i)=>i/steps*clip.duration);
     // Preserve the actual instant of impact. Subdivide the fastest parts of
@@ -102,16 +132,31 @@ export function exportGlb(rig,mesh,ids=Object.keys(MOTIONS),fps=60,overrides={},
     const frames=times.map(t=>sampleMotion(rig,id,t,overrides,mode));
     const input=field(floats(times),'SCALAR',undefined,true);
     const anim={name:id,samplers:[],channels:[],extras:{loop:!!clip.loop,strideMeters:clip.stride??0,movement}};
-    function track(node,path,data,type) {
-      const output=field(floats(data),type);
+    if (clip.community) anim.extras.source=provenance(clip,rig,overrides);
+    function track(node,path,data,type,reuse=null) {
+      const output=reuse??field(floats(data),type);
       const sampler=anim.samplers.push({input,output,interpolation:'LINEAR'})-1;
       anim.channels.push({sampler,target:{node,path}});
+      return output;
     }
+    let identity=null;
     track(0,'translation',frames.flatMap(p=>p.root),'VEC3');
     rig.joints.forEach((joint,i)=>{
-      const data=frames.flatMap(p=>quaternion(joint,p.values));
-      // Keep static non-identity poses, e.g. relaxed fingers after a fist clip.
-      if (i===0 || data.some((v,k)=>Math.abs(v-(k%4===3?1:0))>1e-8)) track(i,'rotation',data,'VEC4');
+      const data=frames.flatMap(p=>jointQuaternion(joint,p.values));
+      if (clip.community) {
+        // Converting across an Euler branch can flip a quaternion's sign.
+        for (let n=4;n<data.length;n+=4) {
+          let dot=0;
+          for (let k=0;k<4;k++) dot+=data[n+k]*data[n+k-4];
+          if (dot<0) for (let k=0;k<4;k++) data[n+k]*=-1;
+        }
+      }
+      // An omitted identity track can retain the previous action's twist when
+      // a user solos a different NLA strip in Blender. Reset every bone and
+      // share the single stationary output across all neutral joints.
+      if(data.every((v,k)=>v===(k%4===3?1:0))) {
+        identity=track(i,'rotation',data,'VEC4',identity);
+      } else track(i,'rotation',data,'VEC4');
     });
     if (shapeKeys.length) track(jointCount,'weights',frames.flatMap(p=>shapeKeys.map(k=>p.shapes[k])),'SCALAR');
     doc.animations.push(anim);

@@ -1,3 +1,4 @@
+import { COMMUNITY, sampleCommunity } from './community.js';
 import { CLIPS, sampleControls } from '../performer/clips.js';
 import { motionMarkers, travelAt } from '../performer/locomotion.js';
 import { placeControls, solvePose } from '../performer/body.js';
@@ -13,6 +14,12 @@ export const RECIPES={
   'look-stop': {title:'转头举掌',duration:2.25,body:'glance',leftArm:'stop',leftFingers:'stop',face:'stop'},
 };
 export const MOTIONS={...CLIPS,...Object.fromEntries(Object.entries(RECIPES).map(([key,v])=>[key,{...v,group:'组合'}]))};
+
+export function motionSpec(id) {
+  if (Object.hasOwn(MOTIONS,id)) return MOTIONS[id];
+  if (Object.hasOwn(COMMUNITY,id)) return COMMUNITY[id];
+  throw new RangeError('Unknown motion '+id);
+}
 
 export function recipeFor(id,overrides={}) {
   if (!Object.hasOwn(MOTIONS,id)) throw new RangeError('Unknown motion '+id);
@@ -48,6 +55,10 @@ export function composeControls(id,seconds,overrides) {
 
 export function movementInfo(clip,mode='in-place') {
   if (!['in-place','travel'].includes(mode)) throw new RangeError('Invalid movement mode');
+  if (clip.community) return {
+    mode, distanceMeters:clip.path?Math.hypot(...clip.path.at(-1)):0, yawDegrees:0, markers:[],
+    ...(clip.path?{pathXZ:clip.path,method:clip.travel}:{}),
+  };
   return {
     mode, distanceMeters:travelAt(clip,clip.duration), yawDegrees:clip.turnDegrees??0,
     ...(clip.flight?{flight:{...clip.flight}}:{}), markers:motionMarkers(clip),
@@ -57,6 +68,7 @@ export function movementInfo(clip,mode='in-place') {
 // Rotation is always animated. Travel controls whether horizontal motion
 // lives in the animation or is applied by the caller's character controller.
 export function sampleMotion(rig,id,time,overrides,mode='in-place') {
+  if (Object.hasOwn(COMMUNITY,id)) return sampleCommunity(rig,COMMUNITY[id],time,overrides,mode);
   const c=composeControls(id,time,overrides);
   if (mode==='in-place') return solvePose(rig,c);
   if (mode!=='travel') throw new RangeError('Invalid movement mode');
@@ -66,9 +78,9 @@ export function sampleMotion(rig,id,time,overrides,mode='in-place') {
 // Return each marker exactly once over (previous, current], even across a wrap.
 // Pass -1 as previous on the first tick to receive contacts at time zero.
 export function markersBetween(id,previous,current) {
-  if (!Object.hasOwn(MOTIONS,id) || !Number.isFinite(previous) || !Number.isFinite(current) ||
+  if (!Number.isFinite(previous) || !Number.isFinite(current) ||
       current<0 || previous>current) throw new RangeError('Invalid clip or time range');
-  const spec=MOTIONS[id], result=[], markers=motionMarkers(spec);
+  const spec=motionSpec(id), result=[], markers=motionMarkers(spec);
   if (!markers.length) return result;
   const start=spec.loop?Math.max(0,Math.floor(previous/spec.duration)):0;
   const end=spec.loop?Math.floor((current+1e-9)/spec.duration):0;

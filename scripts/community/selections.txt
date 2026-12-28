@@ -1,0 +1,189 @@
+# Native rig · exact track name · Chinese title · optional flags
+# Q Quaternius, K KinemIQ, M/L KayKit Medium/Large. One line per workbench entry.
+[日常互动]
+Q Idle_Talking_Loop 站着交谈 loop talk
+Q Sitting_Enter 落座 seat
+Q Sitting_Idle_Loop 坐着休息 loop seat
+Q Sitting_Talking_Loop 坐着交谈 loop talk seat
+Q Sitting_Exit 离座起身 seat
+Q Interact 伸手互动
+Q PickUp_Table 拿起桌上物件 prop
+Q Dance_Loop 律动舞步 loop smile
+M Waving 挥手致意 smile open
+M Cheering 举手欢呼 smile fist
+L Flexing 展示臂力 fist
+M PickUp 俯身拾取 prop
+M Throw 挥臂投掷 prop
+M Use_Item 使用物品 prop
+M Interact 向前探手
+Q Driving_Loop 驾驶 loop prop seat
+[休息与训练]
+M Sit_Chair_Down 向后坐上椅子 seat
+M Sit_Chair_Idle 椅上闲坐 loop seat
+M Sit_Chair_StandUp 从椅上下来 seat
+M Sit_Floor_Down 席地坐下 floor
+M Sit_Floor_Idle 席地休息 loop floor
+M Sit_Floor_StandUp 从地上站起 floor
+M Lie_Down 躺下 floor
+M Lie_Idle 侧卧休息 loop floor
+M Lie_StandUp 躺卧后起身 floor
+M Push_Ups 俯卧撑 loop plant floor
+M Sit_Ups 仰卧起坐 loop floor
+K Move_get_up_from_the_ground 倒地爬起 floor
+[待机与姿态]
+Q Idle_Loop 放松站立 loop
+K Idle_arms_folded_waiting 抱臂等待 loop
+Q Crouch_Idle_Loop 低蹲警戒 loop
+Q Idle_Torch_Loop 举火把待机 loop prop
+M Idle_A 轻摆待机 loop
+M Idle_B 环顾待机 loop
+M Crouching 弓步下蹲 loop
+M Holding_A 持物姿势甲 loop grip prop
+M Holding_B 持物姿势乙 loop grip prop
+M Holding_C 持物姿势丙 loop grip prop
+[步行与潜行]
+Q Walk_Loop 放松步行 loop
+Q Walk_Formal_Loop 正步行走 loop
+K Walk_carrying 搬物行走 loop prop
+Q Crouch_Fwd_Loop 蹲身前行 loop
+M Walking_A 大步行走 loop
+M Walking_B 轻快行走 loop
+M Walking_C 慢步行走 loop
+M Walking_Backwards 后退行走 loop
+M Sneaking 蹑手前行 loop
+M Crawling 低姿爬行 loop plant floor
+[跑动与闪避]
+Q Jog_Fwd_Loop 慢跑前进 loop
+Q Sprint_Loop 全速冲刺 loop
+M Running_A 迈步奔跑 loop
+M Running_B 前倾奔跑 loop
+M Running_Strafe_Left 向左横跑 loop
+M Running_Strafe_Right 向右横跑 loop
+M Running_HoldingBow 持弓奔跑 loop grip prop
+M Running_HoldingRifle 持长枪奔跑 loop grip prop
+M Dodge_Forward 向前闪避
+M Dodge_Backward 向后闪避
+M Dodge_Left 向左闪避
+M Dodge_Right 向右闪避
+Q Roll 前滚翻 floor
+[跳跃与攀爬]
+M Jump_Full_Short 短跳
+M Jump_Full_Long 长跳
+M Jump_Start 屈膝起跳
+M Jump_Idle 空中收腿 loop air
+M Jump_Land 弯膝着地
+Q Jump_Start 前跃起跳
+Q Jump_Loop 空中保持 loop air
+Q Jump_Land 落地缓冲
+K Move_climb_up_1_m 攀上平台 ledge
+[游泳]
+Q Swim_Fwd_Loop 向前游泳 loop water
+Q Swim_Idle_Loop 原地踩水 loop water
+[劳动与工具]
+Q Push_Loop 推重物 loop prop
+Q Fixing_Kneeling 跪地修理 prop floor
+M Chop 挥斧砍伐 grip prop
+M Chopping 连续伐木 loop grip prop
+M Dig 铲土 grip prop
+M Digging 连续挖土 loop grip prop
+M Hammer 挥锤敲打 grip prop
+M Hammering 连续锤打 loop grip prop
+M Pickaxe 举镐开采 grip prop
+M Pickaxing 连续采掘 loop grip prop
+M Saw 拉锯 grip prop
+M Sawing 连续锯切 loop grip prop
+M Lockpick 俯身开锁 prop pinch
+M Lockpicking 持续开锁 loop prop pinch
+M Work_A 手工作业甲 grip prop
+M Work_B 手工作业乙 grip prop
+M Work_C 手工作业丙 grip prop
+M Working_A 连续作业甲 loop grip prop
+M Working_B 连续作业乙 loop grip prop
+M Working_C 连续作业丙 loop grip prop
+[钓鱼]
+M Fishing_Cast 抛竿 grip prop
+M Fishing_Idle 持竿等待 loop grip prop
+M Fishing_Bite 鱼儿咬钩 grip prop
+M Fishing_Tug 提竿 grip prop
+M Fishing_Struggling 持竿拉扯 grip prop
+M Fishing_Reeling 摇轮收线 loop grip prop
+M Fishing_Catch 收竿起鱼 grip prop
+[受击与倒地]
+Q Hit_Head 头部受击 hurt
+Q Hit_Chest 胸部受击 hurt
+K Hit_knockback 受击后退 hurt floor
+M Hit_A 受击反应甲 hurt
+M Hit_B 受击反应乙 hurt
+Q Death01 仰面倒地 hurt floor
+M Death_A 倒地甲 hurt floor
+M Death_B 倒地乙 hurt floor
+[徒手]
+Q Punch_Jab 前手刺拳
+Q Punch_Cross 后手直拳
+K Punch_hook_right_2 右勾拳
+M Melee_Unarmed_Idle 徒手戒备 loop fist
+M Melee_Unarmed_Attack_Kick 抬腿踢击 fist
+M Melee_Unarmed_Attack_Punch_A 出拳直击 fist
+L Melee_Unarmed_Smash 双手重砸 fist
+[近战与格挡]
+Q Sword_Idle 持剑待机 loop prop
+Q Sword_Attack 向前挥剑 prop
+K Block_with_the_sword 举剑格挡 prop
+M Melee_1H_Attack_Chop 单手下劈 grip prop
+M Melee_1H_Attack_Jump_Chop 跃起下劈 grip prop
+M Melee_1H_Attack_Slice_Diagonal 单手斜斩 grip prop
+M Melee_1H_Attack_Slice_Horizontal 单手横斩 grip prop
+M Melee_1H_Attack_Stab 单手突刺 grip prop
+M Melee_2H_Idle 双手持械 loop grip prop
+M Melee_2H_Attack_Chop 双手下劈 grip prop
+M Melee_2H_Attack_Slice 双手横斩 grip prop
+M Melee_2H_Attack_Spin 回旋斩 grip prop
+M Melee_2H_Attack_Spinning 持续旋斩 loop grip prop
+M Melee_2H_Attack_Stab 双手突刺 grip prop
+L Melee_2H_Slam 蓄力重击 grip prop
+M Melee_Block 举盾防御 grip prop
+M Melee_Blocking 持盾戒备 loop grip prop
+M Melee_Block_Attack 盾击 grip prop
+M Melee_Block_Hit 格挡受力 grip prop
+M Melee_Dualwield_Attack_Chop 双持劈砍 grip prop
+M Melee_Dualwield_Attack_Slice 双持挥斩 grip prop
+M Melee_Dualwield_Attack_Stab 双持突刺 grip prop
+L Melee_Dualwield_SlashCombo 双持连斩 grip prop
+[远程]
+Q Pistol_Idle_Loop 短枪待机 loop prop
+Q Pistol_Reload 短枪换弹 prop
+Q Pistol_Shoot 短枪射击 prop
+M Ranged_1H_Aiming 单手举枪 grip prop
+M Ranged_1H_Reload 单手换弹 grip prop
+M Ranged_1H_Shoot 单手射击 grip prop
+M Ranged_1H_Shooting 单手连射 loop grip prop
+M Ranged_2H_Aiming 双手举枪 grip prop
+M Ranged_2H_Reload 双手换弹 grip prop
+M Ranged_2H_Shoot 双手射击 grip prop
+M Ranged_2H_Shooting 双手连射 loop grip prop
+[弓箭]
+M Ranged_Bow_Idle 持弓待机 loop grip prop
+M Ranged_Bow_Aiming_Idle 张弓瞄准 loop grip prop
+M Ranged_Bow_Draw 平举拉弓 grip prop
+M Ranged_Bow_Release 平射放箭 grip prop
+M Ranged_Bow_Draw_Up 仰角拉弓 grip prop
+M Ranged_Bow_Release_Up 仰射放箭 grip prop
+[施法]
+Q Spell_Simple_Enter 施法准备
+Q Spell_Simple_Idle_Loop 蓄力待发 loop
+Q Spell_Simple_Shoot 施法释放
+Q Spell_Simple_Exit 施法收势
+M Ranged_Magic_Raise 抬手唤起 open
+M Ranged_Magic_Shoot 挥手释放 open
+M Ranged_Magic_Spellcasting 持续施法 loop open
+M Ranged_Magic_Spellcasting_Long 长吟施法 open
+M Ranged_Magic_Summon 举臂召唤 open
+[特殊角色]
+K Idle_zombie 僵直待机 loop
+K Walk_zombie_forwards 蹒跚前行 loop
+K Strike_zombie_scratch 探身抓挠
+M Skeletons_Idle 骷髅待机 loop
+M Skeletons_Walking 骷髅步态 loop
+M Skeletons_Awaken_Standing 站立苏醒
+M Skeletons_Taunt 挑衅
+M Skeletons_Taunt_Longer 持续挑衅

@@ -5,6 +5,19 @@
 
 export const DEG2RAD = Math.PI / 180;
 
+// glTF XYZW. Compose the local Euler channels in the rig's declared order.
+export function jointQuaternion(joint,values) {
+  let x=0,y=0,z=0,w=1;
+  joint.channels.forEach((c,i)=>{
+    if (!c.endsWith('rotation')) return;
+    const t=values[joint.start+i]*DEG2RAD/2, a=Math.sin(t), b=Math.cos(t);
+    if (c[0]==='X') [x,y,z,w]=[x*b+w*a,y*b+z*a,z*b-y*a,w*b-x*a];
+    if (c[0]==='Y') [x,y,z,w]=[x*b-z*a,y*b+w*a,z*b+x*a,w*b-y*a];
+    if (c[0]==='Z') [x,y,z,w]=[x*b+y*a,y*b-x*a,z*b+w*a,w*b-z*a];
+  });
+  return [x,y,z,w];
+}
+
 export function identity3() {
   return [1, 0, 0, 0, 1, 0, 0, 0, 1];
 }

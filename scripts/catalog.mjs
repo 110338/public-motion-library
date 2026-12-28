@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRig } from '../src/performer/rig.js';
 import { MOTIONS } from '../src/library/compose.js';
+import { readCommunity } from './community/read.mjs';
 import { bakeMotion, fingerprints, splitMotion } from '../src/library/tracks.js';
 import { classify } from '../src/library/intake.js';
 import { validatePackFiles } from '../src/core/validate.js';
@@ -21,18 +22,20 @@ export function checkEntry(entry,id,version) {
 }
 
 export async function catalog(root='.') {
-  const list=[];
-  for (const person of ['heng','xiu']) {
+  // Lin and Heng share a skeleton. Only grounded takes can depend on the mesh.
+  const list=[],library={...MOTIONS,...readCommunity()};
+  for (const person of ['heng','xiu','studio']) {
     const rig=createRig(person,'full');
-    for (const [id,spec] of Object.entries(MOTIONS)) {
+    for (const [id,spec] of Object.entries(library)) {
+      if(person==='studio'&&!spec.floorMm)continue;
       // Keep one entry per performance. The viewer exports denser samples and
       // can bake travel, so index those exact alternatives under the same id.
-      const options=spec.stride||spec.flight?.distance?['in-place','travel']:['in-place'];
+      const options=spec.path||spec.stride||spec.flight?.distance?['in-place','travel']:['in-place'];
       const keys=[];
       for(const fps of [60,30]) for(const mode of options) {
         keys.push(await fingerprints(bakeMotion(rig,id,fps,{},mode)));
       }
-      list.push({id:person+'/'+id,title:spec.title,keys:keys[0],variants:keys.slice(1)});
+      list.push({id:(spec.community?'community/':'')+person+'/'+id,title:spec.title,keys:keys[0],variants:keys.slice(1)});
     }
   }
   for(const kind of ['packs','motions']) {

@@ -1,7 +1,7 @@
 import { compileMotion, solveFrame, measurePoses } from './fk.js';
 
 /**
- * 两个 humanoid.v1 兼容角色。角色只提供外观与比例，
+ * humanoid.v1 兼容角色。角色只提供外观与比例，
  * 不携带任何动作、剧情或者世界规则。
  */
 export const STANDARD_CHARACTERS = [
@@ -54,6 +54,17 @@ export const STANDARD_CHARACTERS = [
       face: '#111316',
       outline: 'rgba(7, 8, 10, 0.8)',
     },
+  },
+  {
+    id: 'studio',
+    name: '林',
+    role: '动作检查与重定向参考',
+    title: '标准体 · 运动装',
+    spec: '标准体 · 固定骨长',
+    description: '自然比例的运动装参考人物，骨架与衡兼容。',
+    jointScale: {},
+    translationScale: 1,
+    palette: { base:'#3268c9', shade:'#29364b', accent:'#42cfbb', accentSoft:'#c8e0ee', face:'#1f2530', outline:'#141e29' },
   },
 ];
 

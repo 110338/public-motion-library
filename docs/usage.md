@@ -1,5 +1,14 @@
 # 使用分层动作
 
+[工作台](../studio.html)默认显示「林」(`studio`)。另有「衡」(`heng`) 和长臂体「岫」(`xiu`)。为兼容已有项目，不带人物参数的 `createRig()` 仍返回衡的基础骨架。完整的 197 个动作编号、原名和时长见[速查表](actions.md)。
+
+## 检查模型与关节
+
+- 点「关节点」看每个关节的位置，点「荧光线」看父子方向。可独立开关。人物的左侧为青色，右侧为橙色。点选关节后显示 XYZ 世界坐标，单位为米。按空格暂停后可逐帧检查。
+- 全身与半身查看 23 个身体关节。开启双手层后，切换至左手或右手近景显示该手的 15 个指节。点「正面」「侧面」或「复位」回到全身。
+- 「T 姿势」用于查看绑定，返回时恢复原时间和视角。「纯模型 GLB」总是输出当前分层的 T 形绑定，不含动画。动作 GLB 沿用手臂下垂的内部绑定姿势，导入时按文件自身的逆绑定矩阵使用，不要把两个文件的逆绑定矩阵混用。
+- 「下载当前动作」保留选中的面部和右手替换。「下载内置」或「下载类别」使用原始搭配，保留当前人物与启用的层。关节点、荧光线、网格、坐标和镜头均不烘进模型。
+
 ## 先选谁来控制前进
 
 | 使用场景 | 水平位移 | 如何播放 |
@@ -69,6 +78,41 @@ const frame = sampleMotion(rig, 'walk', 0.45, {
 - `walk` 每 1.16 秒前进 1.02 米，`run` 每 0.72 秒前进 1.90 米，`walk-wave` 每 2.32 秒前进 2.04 米。未缩放时分别约为 0.88、2.64 和 0.88 米每秒。
 - 左转朝 +X，右转朝 −X。导入 Unity 时会转换坐标系，示例角色左转后朝 Unity 的 −X。外部地形、碰撞、跳台高度和其他人物的重定向由目标引擎处理。
 
+## 社区动作与事件
+
+工作台已内嵌 171 段适配曲线。只用 26 段内置动作的代码无需加载社区数据。在 Node.js 中按需注册一次，之后 `sampleMotion`、`bakeMotion` 和 GLB 导出共用动作 ID。下面的时间单位为秒。
+
+```js
+import { readCommunity } from './scripts/community/read.mjs';
+import { createRig } from './src/performer/rig.js';
+import { sampleMotion } from './src/library/compose.js';
+import { createActionPlayer } from './examples/community-events.js';
+import { bakeMotion, externalDisplacement } from './src/library/tracks.js';
+
+const clips = readCommunity();
+const rig = createRig('studio', 'full');
+const actor = createActionPlayer(rig);
+actor.trigger('sit', 0);
+const seated = actor.sample(2); // 落座后自动接坐姿待机
+actor.trigger('chat', 2);
+const talking = actor.sample(2.6);
+actor.trigger('stand', 4);
+const standing = actor.sample(6);
+
+const id = 'm-dodge-left';
+const pose = sampleMotion(rig, id, 0.24, { face: 'smile' }, 'travel');
+const exported = bakeMotion(rig, id, 60);
+const [x, z] = externalDisplacement(exported.body, 0.24);
+console.log(clips[id].original, pose.points.leftHand, x, z);
+```
+
+在浏览器项目中，将 [index.json](../community/index.json) 和 [poses.bin](../community/poses.bin) 放到同一可访问目录。用 `installCommunity(index, new Uint8Array(arrayBuffer))` 注册同一版本的两个文件。离线使用可直接下载工作台。
+
+- [社区事件示例](../examples/community-events.js)使用单调递增的时钟。事件可对应多段，最后一段可以循环。可以替换映射表，保留初始事件 `rest`。过渡使用局部旋转四元数和形态权重。示例仅针对相邻的原地动作，避免直接从侧卧切换到奔跑。内置移动、转身和脚步交接继续使用 [createPlayer](../examples/events.js)。
+- 社区适配动作可替换 `face`、`leftFingers` 和 `rightFingers`。原始数据没有表情和肌肉层，手指轨道的来源保存在 `source`。自行替换手型后需要复核握持和承重。
+- 有独立水平位移的社区动作在 `movement.pathXZ` 保留带正负号的路径。用 `externalDisplacement(body, seconds)` 读取需由游戏额外补上的 [X, Z]。带位移循环只补已完成周期。只有前向运动时也可使用 `externalTravel`。请勿把 `distanceMeters` 直接加到 Z 轴，横移与后退会走错方向。
+- 没有独立路径时，「水平位移」会停在原地模式并禁用。动作仍可包含髋部的自然偏移。79 段标注道具的动作仅提供表演。来源、分类和例外见[社区导入说明](../community/README.md)。
+
 ## 落脚、腾空与转向标记
 
 ```js
@@ -116,26 +160,35 @@ const roundTrip = joinMotion(splitMotion(plusFace));
 node --test tests/*.test.mjs
 node scripts/library.mjs catalog
 node scripts/studio.mjs
+node scripts/library.mjs reference tmp/reference
+node scripts/library.mjs bundle tmp/all studio basic in-place
+node scripts/library.mjs bundle tmp/all studio full in-place
+node scripts/community/list.mjs tmp/all/actions.csv
 node scripts/library.mjs models tmp/actors in-place
 node scripts/library.mjs models tmp/video travel
 node scripts/library.mjs movement tmp/moves in-place basic
 node scripts/library.mjs movement tmp/detailed travel full
 ```
 
-模型输出目录中会生成 `heng-basic.glb`、`heng-full.glb`、`xiu-basic.glb` 和 `xiu-full.glb`。脚本拒绝覆盖同名文件。要重复导出，请另选目录。工作台和命令行共用网格、动画和导出程序。每个模型都有 26 段动画。GLB 使用线性蒙皮与稀疏形态键。以每秒 60 帧为基础，在落脚、蹬地和冲击附近加密关键帧，每段的最后一个关键帧给出准确时长。
+- `reference` 生成三个人物的基础版、完整版 T 姿势 GLB，共六份，文件名以 `-T.glb` 结尾。
+- `bundle` 把 26 段内置和 171 段社区动作一起写入一个 GLB，并生成同名 JSON 目录。三个参数依次选人物（`studio`、`heng`、`xiu`）、分层（`basic`、`full`）、方式（`in-place`、`travel`）。使用 `list.mjs` 可另存中英文速查表。
+- `models` 为三个人物各生成基础和完整版本，命名如 `studio-basic.glb`、`studio-full.glb`。每个文件只包含 26 段内置动作。
 
-`movement` 命令在新的子目录中生成 `index.json` 以及两种身材各 8 个独立的基础移动 JSON。每条索引都包含文件名、人物、层级、时长、位移和阶段。`basic` 只含身体，`full` 可用 `splitMotion` 分离细节。
+导出脚本拒绝覆盖同名文件。要重复导出，请另选目录。工作台和命令行共用网格、动画和导出程序。GLB 使用线性蒙皮与稀疏形态键。以每秒 60 帧为基础，在落脚、蹬地和冲击附近加密关键帧，每段的最后一个关键帧给出准确时长。
 
-可用 Blender 4.5 后台模式生成带相机、灯光和时间线标记的两个完整工程。输出目录必须是新目录。
+`movement` 命令在新的子目录中生成 `index.json` 以及三个人物各 8 个独立的基础移动 JSON。每条索引都包含文件名、人物、层级、时长、位移和阶段。`basic` 只含身体，`full` 可用 `splitMotion` 分离细节。
+
+用 Blender 4.5 后台模式生成带相机、灯光和时间线标记的试片工程。输出目录必须是新目录。两种输入方式可任选。
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 -P scripts/blender.py -- tmp/video tmp/shots
+blender -b --factory-startup --python-exit-code 1 -P scripts/blender.py -- tmp/all/studio-full-in-place-197.glb tmp/collection
 ```
 
-脚本会检查四个模型的骨架、权重和动画轨道，再把完整人物的骨骼与形态键排到同一条时间线上。两个工程都是动作试片，片段之间按顺序切换。要剪辑单段，在 Blender 时间线上找到对应的英文动作标记，设置所需帧范围。两种角色在此工程的前 355 帧都覆盖了 8 种基础移动。原地模型也可作为脚本输入。
+第一条检查六个模型并为三个完整人物分别建立内置动作试片。第二条读取一份完整合集，按每秒 30 帧排好 197 段，用蒙皮后的人物范围为每段设置固定取景。打开工程后，按英文动作标记选择帧范围即可剪辑。时间轴用于选片，片段之间直接切换。连续表演仍需根据镜头连接和调整道具。
 
 ## 验证范围
 
-- `node --test tests/*.test.mjs` 检查两种比例、脚底接触、关节范围、腾空曲线、单次动作末帧、排队与方向、跨循环事件和导出回读。[GLB 检查](../tests/export-motion.test.mjs)从二进制解出骨骼、蒙皮与鞋底顶点，并采样关键帧之间的插值位置。
-- 本次在 macOS 上用 Blender 4.5.18 导入两种身材、两种层级、两种位移共 8 个 GLB。逐帧检查两个带位移试片的取景。导出时使用的 [Khronos 校验器](https://github.com/KhronosGroup/glTF-Validator)版本为 `2.0.0-dev.3.10`。
-- Unity 6000.7.1f1 配合 [Unity glTFast 6.12.1](https://docs.unity3d.com/Packages/com.unity.cloud.gltfast@6.12/manual/index.html) 导入上述 8 个 GLB。测试用 `Animator` 与 `AnimationClipPlayable` 逐段播放，关闭额外根位移，验证单段采样、位移和方向。这不覆盖 Unity 控制器的自动过渡、材质显示、外部地形、其他人物骨架或 Windows 构建。
+- `node --test tests/*.test.mjs` 包含[社区与人物检查](../tests/community.test.mjs)，覆盖来源文件校验、重定向、骨长、手掌支撑、动作切换、位移和 GLB 导出。[基础移动检查](../tests/export-motion.test.mjs)解码实际蒙皮、鞋底与帧间插值。可选浏览器测试 `node tests/studio.browser.cjs` 要求另装 Playwright 和 Chromium，也可用环境变量 `CHROME_PATH` 指定本机 Chrome。
+- 本次在 macOS 上用 [Khronos 校验器](https://github.com/KhronosGroup/glTF-Validator)检查了 4 个社区原骨架 GLB、6 个绑定 GLB、两套 197 段合集和三人的内置动作导出。用 Blender 4.5.18 导入两份合集与六个绑定模型，逐帧检查完整合集的镜头边界并抽取画面渲染。
+- 在 Unity 6000.7.1f1 和 [glTFast 6.12.1](https://docs.unity3d.com/Packages/com.unity.cloud.gltfast@6.12/manual/index.html) 中导入六个绑定模型与林的两套原地合集。通过 `Animator` 和 `AnimationClipPlayable` 关闭额外根位移，为每段选七个时间点检查手脚和头部坐标。未覆盖任意动画控制器的自动过渡、外部地形、其他骨架或 Windows 构建。

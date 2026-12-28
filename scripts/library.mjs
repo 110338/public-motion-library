@@ -7,7 +7,8 @@ import { OPTIONAL } from '../src/library/layers.js';
 import { LOCOMOTION } from '../src/performer/locomotion.js';
 import { createRig } from '../src/performer/rig.js';
 import { buildModel } from '../src/performer/model.js';
-import { exportGlb } from '../src/library/gltf.js';
+import { readCommunity } from './community/read.mjs';
+import { exportGlb, exportReferenceGlb } from '../src/library/gltf.js';
 import { MOTIONS } from '../src/library/compose.js';
 
 const [command,file,destination]=process.argv.slice(2);
@@ -51,7 +52,7 @@ switch(command) {
     const index=[];
     fs.mkdirSync(path.dirname(out),{recursive:true});
     fs.mkdirSync(out);
-    for(const person of ['heng','xiu']) {
+    for(const person of ['studio','heng','xiu']) {
       const rig=createRig(person,level);
       fs.mkdirSync(path.join(out,person));
       for (const [id,{title}] of Object.entries(LOCOMOTION)) {
@@ -65,18 +66,37 @@ switch(command) {
     console.log(index.length,'files',level,mode);
     break;
   }
-  case 'models': {
-    const out=file??'tmp/models';
+  case 'bundle': {
+    const out=file??'tmp/bundle',person=destination??'studio';
+    const level=process.argv[5]??'full',mode=process.argv[6]??'in-place';
+    const rig=createRig(person,level),mesh=buildModel(rig);
+    const bank={...MOTIONS,...readCommunity()};
+    const ids=Object.keys(bank),stem=[person,level,mode,ids.length].join('-');
+    const glb=exportGlb(rig,mesh,ids,60,{},mode);
     fs.mkdirSync(out,{recursive:true});
-    for(const person of ['heng','xiu']) for (const level of ['basic','full']) {
+    fs.writeFileSync(path.join(out,stem+'.glb'),glb,{flag:'wx'});
+    save(path.join(out,stem+'.json'),ids.map(id=>{
+      const {title,group,loop,duration,original,source,travel}=bank[id];
+      return {id,title,group,duration,loop:!!loop,original,source:source?.url,travel};
+    }));
+    console.log(stem,rig.joints.length,'joints',glb.length,'bytes');
+    break;
+  }
+  case 'reference':
+  case 'models': {
+    const ref=command==='reference';
+    const out=file??('tmp/'+command);
+    fs.mkdirSync(out,{recursive:true});
+    for(const person of ['studio','heng','xiu']) for (const level of ['basic','full']) {
       const rig=createRig(person,level);
-      const glb=exportGlb(rig,buildModel(rig),Object.keys(MOTIONS),60,{},destination??'in-place');
-      fs.writeFileSync(path.join(out,person+'-'+level+'.glb'),glb,{flag:'wx'});
-      console.log(person,level,rig.joints.length,'joints',Object.keys(MOTIONS).length,'clips',glb.length,'bytes');
+      const glb=ref?exportReferenceGlb(rig,buildModel(rig)):
+        exportGlb(rig,buildModel(rig),Object.keys(MOTIONS),60,{},destination??'in-place');
+      fs.writeFileSync(path.join(out,person+'-'+level+(ref?'-T':'')+'.glb'),glb,{flag:'wx'});
+      console.log(person,level,rig.joints.length,'joints',ref?0:Object.keys(MOTIONS).length,'clips',glb.length,'bytes');
     }
     break;
   }
   default:
-    console.error('catalog | check <file> | split <file> <new-folder> | join <folder> <new-file> | models [new-folder] [in-place|travel] | movement [new-folder] [in-place|travel] [basic|full]');
+    console.error('catalog | check <file> | split <file> <new-folder> | join <folder> <new-file> | reference [new-folder] | bundle [new-folder] [studio|heng|xiu] [basic|full] [in-place|travel] | models [new-folder] [in-place|travel] | movement [new-folder] [in-place|travel] [basic|full]');
     process.exitCode=1;
 }

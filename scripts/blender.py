@@ -1,7 +1,7 @@
 """Build a 30 fps Blender 4.5 audition timeline from an exported all-clips GLB.
 
 Run with blender -b --factory-startup --python-exit-code 1 -P scripts/blender.py
--- <models directory> <new output directory>. Uses only the 4 generated GLBs.
+-- <models directory or bundle GLB> <new output directory>.
 """
 import json
 import math
@@ -58,7 +58,62 @@ def check_movement(scene, arm, name, info):
         assert abs(point('hips').z - launch) < .001
 
 
-def camera_rig(scene, arm, movements):
+def frame_bundle(scene, arm, model, order, aim):
+    """Fit each take to the deformed surface, including hair and fingers."""
+    import numpy as np
+    graph = bpy.context.evaluated_depsgraph_get()
+    coords = np.empty(len(model.data.vertices)*3, dtype=np.float32)
+    camera = scene.camera
+    for name in order:
+        strip = arm.animation_data.nla_tracks[name].strips[0]
+        direction = (-2.6, -5.4, .74)
+        if name.startswith(('walk', 'jump', 'run', 'm-running', 'q-jog', 'q-walk', 'q-sprint')):
+            direction = (-5., -3.4, .76)
+        if name in ('m-push-ups', 'm-crawling', 'q-roll', 'm-sit-ups'):
+            direction = (-5.4, -2.6, 1.35)
+        aim(camera, direction, (0, 0, 0))
+        rotation = camera.rotation_euler.copy()
+        axes = np.array(rotation.to_matrix())
+        low, high = np.full(3, np.inf), np.full(3, -np.inf)
+        for f in range(round(strip.frame_start), math.floor(strip.frame_end)+1):
+            scene.frame_set(f)
+            evaluated = model.evaluated_get(graph)
+            evaluated.data.vertices.foreach_get('co', coords)
+            transform = np.array(evaluated.matrix_world)
+            local = coords.reshape(-1, 3)
+            points = local @ (transform[:3, :3].T @ axes) + transform[:3, 3] @ axes
+            low = np.minimum(low, points.min(axis=0))
+            high = np.maximum(high, points.max(axis=0))
+        assert np.isfinite(low).all() and np.isfinite(high).all(), name
+        extent = high-low
+        optical_center = axes @ ((low+high)/2)
+        # Evaluating frames also evaluates previously authored camera keys.
+        # Restore the same orientation that was used for the projected bounds.
+        camera.rotation_euler = rotation
+        camera.location = Vector(optical_center) + Vector(direction)
+        camera.data.ortho_scale = max(1.72, extent[0]*1.19/.8, extent[1]*1.19)
+        for data, field in [(camera, 'location'), (camera, 'rotation_euler'), (camera.data, 'ortho_scale')]:
+            data.keyframe_insert(field, frame=strip.frame_start)
+    hold_camera(camera)
+
+
+def hold_camera(camera):
+    # In 4.5 the camera object and its lens can occupy separate slots in
+    # one action. Legacy action.fcurves only exposes its first slot.
+    for owner in (camera, camera.data):
+        animation = owner.animation_data
+        for layer in animation.action.layers:
+            for strip in layer.strips:
+                bag = strip.channelbag(animation.action_slot)
+                if bag is None:
+                    continue
+                for curve in bag.fcurves:
+                    for key in curve.keyframe_points:
+                        key.interpolation = 'CONSTANT'
+                    curve.update()
+
+
+def camera_rig(scene, arm, movements, model, order):
     def aim(obj, xyz, point=(0, 0, 1)):
         obj.location = xyz
         obj.rotation_euler = (Vector(point) - obj.location).to_track_quat('-Z', 'Y').to_euler()
@@ -92,6 +147,14 @@ def camera_rig(scene, arm, movements):
     scene.collection.objects.link(scene.camera)
     # Track strides in full. Keep most of the horizontal jump in frame while
     # easing the side margins for the longer arms during load and landing.
+    if len(order) > len(ORDER):
+        frame_bundle(scene, arm, model, order, aim)
+    else:
+        frame_local(scene, arm, movements, aim)
+    configure_render(scene)
+
+
+def frame_local(scene, arm, movements, aim):
     for name, info in movements.items():
         strip = arm.animation_data.nla_tracks[name].strips[0]
         span = info['distanceMeters'] if info['mode'] == 'travel' else 0
@@ -110,6 +173,9 @@ def camera_rig(scene, arm, movements):
     for curve in scene.camera.animation_data.action.fcurves:
         for key in curve.keyframe_points:
             key.interpolation = 'LINEAR'
+
+
+def configure_render(scene):
     scene.render.engine = 'CYCLES'
     scene.cycles.samples = 16
     scene.cycles.use_denoising = True
@@ -138,15 +204,16 @@ def prepare(source, destination, full):
     assert len(arm.data.bones) == (53 if full else 23)
     assert len(keys.key_blocks) == 17 if full else keys is None
     assert all(abs(sum(g.weight for g in v.groups) - 1) < 1e-5 for v in obj.data.vertices)
-    assert set(bpy.data.actions.keys()) == set(ORDER)
+    order = ORDER + [name for name in movements if name not in ORDER]
+    assert set(bpy.data.actions.keys()) == set(order)
     layers = [arm.animation_data] + ([keys.animation_data] if keys else [])
     # The importer keeps the first action active and the rest muted. Move both
     # the armature and matching shape-key strip to the same timeline interval.
     for layer in layers:
         layer.action = None
-        assert set(layer.nla_tracks.keys()) == set(ORDER)
+        assert set(layer.nla_tracks.keys()) == set(order)
     frame = 1
-    for name in ORDER:
+    for name in order:
         scene.timeline_markers.new(name, frame=frame)
         for layer in layers:
             track = layer.nla_tracks[name]
@@ -157,7 +224,7 @@ def prepare(source, destination, full):
             strip.extrapolation = 'NOTHING'
             strip.blend_type = 'REPLACE'
             track.mute = False
-        frame = round(strip.frame_end + .501)
+        frame = math.floor(strip.frame_end) + 1
     scene.frame_start, scene.frame_end = 1, frame - 1
     wave = scene.timeline_markers['wave'].frame
     scene.frame_set(wave)
@@ -173,9 +240,9 @@ def prepare(source, destination, full):
         scene.frame_set(at + 2)
         assert arm.pose.bones['head'].head.z > .75
         check_movement(scene, arm, name, movements[name])
-    print('Verified', source.name, len(arm.data.bones), 'bones,', len(ORDER), 'actions')
+    print('Verified', source.name, len(arm.data.bones), 'bones,', len(order), 'actions')
     if full:
-        camera_rig(scene, arm, movements)
+        camera_rig(scene, arm, movements, obj, order)
         scene.frame_set(1)
         bpy.ops.wm.save_as_mainfile(filepath=str(destination), compress=True)
 
@@ -185,6 +252,12 @@ if __name__ == '__main__':
         raise RuntimeError('Background mode only')
     model_dir, output_dir = [Path(p).resolve() for p in sys.argv[sys.argv.index('--')+1:]]
     output_dir.mkdir(parents=True, exist_ok=False)
-    for person in ('heng', 'xiu'):
-        for quality in ('basic', 'full'):
-            prepare(model_dir / f'{person}-{quality}.glb', output_dir / f'{person}.blend', quality == 'full')
+    if model_dir.is_file():
+        # Pass the full bundle. All clips keep their original IDs on the timeline.
+        prepare(model_dir, output_dir / f'{model_dir.stem}.blend', True)
+    else:
+        for person in ('studio', 'heng', 'xiu'):
+            if person == 'studio' and not (model_dir/'studio-full.glb').exists():
+                continue
+            for quality in ('basic', 'full'):
+                prepare(model_dir / f'{person}-{quality}.glb', output_dir / f'{person}.blend', quality == 'full')

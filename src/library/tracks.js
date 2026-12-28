@@ -5,7 +5,8 @@ import { sha256Hex, stableStringify } from '../core/hash.js';
 import { FACE } from '../performer/face.js';
 import { OPTIONAL, fingerSlot, muscleSlot, selectLayers } from './layers.js';
 import { travelAt } from '../performer/locomotion.js';
-import { MOTIONS, sampleMotion, movementInfo } from './compose.js';
+import { pathAt, provenance } from './community.js';
+import { motionSpec, sampleMotion, movementInfo } from './compose.js';
 
 export const LAYER_FORMAT='motion.layers/1';
 
@@ -53,6 +54,12 @@ function validateBody(body) {
   if (info!==undefined) {
     check(['in-place','travel'].includes(info?.mode)&&Number.isFinite(info.distanceMeters)&&
       info.distanceMeters>=0&&Number.isFinite(info.yawDegrees)&&Array.isArray(info.markers),'位移信息无效');
+    if (info.pathXZ!==undefined) {
+      check(Array.isArray(info.pathXZ)&&info.pathXZ.length>=2&&info.pathXZ.length<=100001&&
+        info.pathXZ.every(v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite))&&
+        info.pathXZ[0].every(v=>v===0)&&Math.abs(Math.hypot(...info.pathXZ.at(-1))-info.distanceMeters)<1e-6,
+        '水平轨迹无效');
+    }
     let last=-1;
     for (const mark of info.markers) {
       check(Number.isFinite(mark?.at)&&mark.at>=0&&mark.at<=body.durationSec&&mark.at>=last&&
@@ -114,8 +121,7 @@ export function joinMotion({body,...layers}) {
 // End points are exclusive for loops, inclusive for one-shots.
 export function bakeMotion(rig,id,fps=30,overrides={},mode='in-place') {
   check(Number.isFinite(fps)&&fps>=1&&fps<=120,'采样率无效');
-  check(Object.hasOwn(MOTIONS,id),'未知动作');
-  const clip=MOTIONS[id], movement=movementInfo(clip,mode);
+  const clip=motionSpec(id), movement=movementInfo(clip,mode);
   const intervals=Math.max(2,Math.round(clip.duration*fps)), count=intervals+(clip.loop?0:1);
   const frames=Array.from({length:count},(_,i)=>sampleMotion(rig,id,
     i/intervals*clip.duration,overrides,mode));
@@ -127,6 +133,7 @@ export function bakeMotion(rig,id,fps=30,overrides={},mode='in-place') {
     format:MOTION_FORMAT,standard:HUMANOID_RIG,bodyType:'humanoid',units:'m',upAxis:'Y',rotationUnits:'degrees',
     fps:intervals/clip.duration,frameCount:count,durationSec:clip.duration,loop:!!clip.loop,
     ...(!clip.loop?{lastFrameAtEnd:true}:{}),movement,
+    ...(clip.community?{source:provenance(clip,{layers:{}})}:{}),
     skeleton:{root:'hips',jointCount:core.length,joints:core},samples:samples.map(row=>row.slice(0,stride)),
   };
   if (clip.stride&&mode==='in-place') body.cycle={translationMeters:[0,0,clip.stride]};
@@ -136,7 +143,23 @@ export function bakeMotion(rig,id,fps=30,overrides={},mode='in-place') {
     const names=Object.keys(frames[0].shapes).filter(n=>muscleSlot(n)===(layer==='muscles'));
     if (names.length) parts[layer]={names,samples:frames.map(f=>names.map(n=>roundNumber(f.shapes[n])))};
   }
+  if (clip.community) {
+    const info=provenance(clip,rig,overrides);
+    for(const name of OPTIONAL) if (parts[name]) {
+      parts[name].source={id:clip.id,processing:info[name==='hands'?'fingers':name]};
+    }
+  }
   return joinMotion(parts);
+}
+
+// Add this signed X/Z vector to an exported frame, including completed cycles.
+export function externalDisplacement(body,seconds) {
+  check(Number.isFinite(seconds)&&seconds>=0,'时间无效');
+  const info=body.movement;
+  if (!info?.pathXZ) return [0,externalTravel(body,seconds)];
+  const cycles=seconds/body.durationSec;
+  const t=info.mode==='travel'?(body.loop?Math.floor(cycles):0):cycles;
+  return pathAt(info.pathXZ,t,body.loop);
 }
 
 // Horizontal displacement to add to the sampled frame, in local +Z metres.
@@ -144,6 +167,7 @@ export function bakeMotion(rig,id,fps=30,overrides={},mode='in-place') {
 export function externalTravel(body,seconds) {
   check(Number.isFinite(seconds)&&seconds>=0,'时间无效');
   const info=body.movement;
+  if (info?.pathXZ) return externalDisplacement(body,seconds)[1];
   if (!info) return 0; // Earlier v1 packs define their own root conventions.
   if (info.mode==='travel') {
     return body.loop?Math.floor(seconds/body.durationSec+1e-9)*info.distanceMeters:0;
@@ -177,9 +201,9 @@ export async function fingerprints(data) {
   // root travel and frame rate: a new take of a similar gesture needs human review.
   const {fps,loop,samples,cycle,skeleton}=body;
   const joints=skeleton.joints.map(({name,parent,channels,rest})=>({name,parent,channels,rest}));
-  const key=await sha256Hex(stableStringify({fps,loop:!!loop,samples,joints,travel:cycle?.translationMeters??null}));
+  const key=await sha256Hex(stableStringify({fps,loop:!!loop,samples,joints,travel:body.movement?.pathXZ??cycle?.translationMeters??null}));
   const result={body:key};
-  for (const [name,track] of Object.entries(layers)) result[name]=await sha256Hex(stableStringify(track));
+  for (const [name,{source,...track}] of Object.entries(layers)) result[name]=await sha256Hex(stableStringify(track));
   return result;
 }
 

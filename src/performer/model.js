@@ -1,3 +1,4 @@
+import { studioModel } from './standard.js';
 import { SOLE } from './feet.js';
 import { DIGITS, SIDES, clamp } from './rig.js';
 import { surface } from './surface.js';
@@ -88,7 +89,7 @@ function arm(mesh,rig,p,side) {
     // A single silhouette bound solely to the v1 wrist. No hidden finger bones.
     loft(hand,p.skin,[[-.178,.016,.009,-.016],[-.16,.032,.013,-.008],
       [-.123,.038,.014,-.004],[-.086,.039,.014],[-.06,.038,.014]],{n:12});
-    mesh.oval(hand,p.skin,[side==='left'?-.037:.037,-.067,-.018],[.016,.043,.015]);
+    mesh.oval(hand,p.skin,[side==='left'?-.037:.037,-.067,-.011],[.016,.043,.015]);
     return;
   }
   DIGITS.forEach((digit,i)=>{
@@ -106,6 +107,7 @@ function arm(mesh,rig,p,side) {
 
 export function buildModel(rig) {
   const mesh=surface(rig), palette=palettes[rig.id];
+  if (rig.id==='studio') return studioModel(mesh,rig);
   jacket(mesh,rig,palette);
   for (const side of SIDES) {
     leg(mesh,rig,palette,side);

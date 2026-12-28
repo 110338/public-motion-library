@@ -1,0 +1,29 @@
+{
+  "quaternius": {
+    "title": "Universal Animation Library · Standard",
+    "author": "Quaternius",
+    "url": "https://quaternius.itch.io/universal-animation-library",
+    "archive": "Universal Animation Library[Standard].zip",
+    "sha256": "cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724",
+    "license": "CC0-1.0",
+    "licenseFile": "Universal Animation Library[Standard]/License.txt"
+  },
+  "kaykit": {
+    "title": "KayKit Character Animations · Free 1.1",
+    "author": "Kay Lousberg",
+    "url": "https://kaylousberg.itch.io/kaykit-character-animations",
+    "archive": "KayKit_Character_Animations_1.1.zip",
+    "sha256": "65882f31f905ad2e953819648a59287cdeab8f623908d5ef701971d3758be20f",
+    "license": "CC0-1.0",
+    "licenseFile": "KayKit_Character_Animations_1.1/License.txt"
+  },
+  "kinemiq": {
+    "title": "Free Game Animations · GLB v1.0",
+    "author": "Quaternius / KinemIQ",
+    "url": "https://github.com/Kinemiq/free-game-animations/releases/tag/v1.0",
+    "archive": "KinemIQ_Free_Animations_CC0_GLB.zip",
+    "sha256": "64ca5ab4a92c9da079c5e88ca509391b0a58a24ccf2a1307b16e2f0fc6b23ffc",
+    "license": "CC0-1.0",
+    "licenseFile": "README.txt"
+  }
+}

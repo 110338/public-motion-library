@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { catalog } from './catalog.mjs';
+import { files } from './community/read.mjs';
 
 const modules=new Map();
 function visit(file) {
@@ -23,6 +24,9 @@ function visit(file) {
 }
 visit('viewer/studio.js');
 const index=JSON.stringify(await catalog()).replaceAll('<','\\u003c');
-const bundle='"use strict";\nconst libraryIndex='+index+';\n'+Array.from(modules.values(),m=>m.body).join('\n');
-const html=fs.readFileSync('viewer/studio.html','utf8').replace('/*__BUNDLE__*/',()=>bundle);
+const assets=files();
+const community='const communityIndex='+JSON.stringify(assets.index).replaceAll('<','\\u003c')+
+  ';\nconst communityBytes=Uint8Array.from(atob("'+assets.bytes.toString('base64')+'"),v=>v.charCodeAt(0));\n';
+const bundle='"use strict";\nconst libraryIndex='+index+';\n'+community+Array.from(modules.values(),m=>m.body).join('\n');
+const html=fs.readFileSync('viewer/studio.html','utf8').replace('/*__STYLE__*/',()=>fs.readFileSync('viewer/studio.css','utf8')).replace('/*__BUNDLE__*/',()=>bundle);
 fs.writeFileSync(process.argv[2]??'studio.html',html);
