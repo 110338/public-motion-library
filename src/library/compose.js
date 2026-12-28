@@ -1,12 +1,13 @@
 import { CLIPS, sampleControls } from '../performer/clips.js';
-import { solvePose } from '../performer/body.js';
+import { motionMarkers, travelAt } from '../performer/locomotion.js';
+import { placeControls, solvePose } from '../performer/body.js';
 import { clamp } from '../performer/rig.js';
 
 // A recipe picks existing channels. No copied keyframes, no game logic.
 // Body is a reference pose including the root and foot targets. Parts override it.
 export const PARTS=['head','leftArm','rightArm','face','leftFingers','rightFingers'];
 export const RECIPES={
-  'walk-wave': {title:'边走边招手',duration:2.32,loop:true,stride:2.04,
+  'walk-wave': {title:'边走边招手',duration:2*CLIPS.walk.duration,loop:true,stride:2*CLIPS.walk.stride,stance:CLIPS.walk.stance,
     body:'walk',rightArm:'wave',rightFingers:'wave',head:'wave',face:'wave',cycles:2},
   'nod-smile': {title:'微笑点头',duration:2.1,body:'nod',face:'smile'},
   'look-stop': {title:'转头举掌',duration:2.25,body:'glance',leftArm:'stop',leftFingers:'stop',face:'stop'},
@@ -45,4 +46,38 @@ export function composeControls(id,seconds,overrides) {
   return c;
 }
 
-export const sampleMotion=(rig,id,time,overrides)=>solvePose(rig,composeControls(id,time,overrides));
+export function movementInfo(clip,mode='in-place') {
+  if (!['in-place','travel'].includes(mode)) throw new RangeError('Invalid movement mode');
+  return {
+    mode, distanceMeters:travelAt(clip,clip.duration), yawDegrees:clip.turnDegrees??0,
+    ...(clip.flight?{flight:{...clip.flight}}:{}), markers:motionMarkers(clip),
+  };
+}
+
+// Rotation is always animated. Travel controls whether horizontal motion
+// lives in the animation or is applied by the caller's character controller.
+export function sampleMotion(rig,id,time,overrides,mode='in-place') {
+  const c=composeControls(id,time,overrides);
+  if (mode==='in-place') return solvePose(rig,c);
+  if (mode!=='travel') throw new RangeError('Invalid movement mode');
+  return solvePose(rig,placeControls(c,[0,0,travelAt(MOTIONS[id],time)]));
+}
+
+// Return each marker exactly once over (previous, current], even across a wrap.
+// Pass -1 as previous on the first tick to receive contacts at time zero.
+export function markersBetween(id,previous,current) {
+  if (!Object.hasOwn(MOTIONS,id) || !Number.isFinite(previous) || !Number.isFinite(current) ||
+      current<0 || previous>current) throw new RangeError('Invalid clip or time range');
+  const spec=MOTIONS[id], result=[], markers=motionMarkers(spec);
+  if (!markers.length) return result;
+  const start=spec.loop?Math.max(0,Math.floor(previous/spec.duration)):0;
+  const end=spec.loop?Math.floor((current+1e-9)/spec.duration):0;
+  if (!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||end-start>10000) {
+    throw new RangeError('Split long intervals into smaller chunks');
+  }
+  for (let i=start;i<=end;i++) for (const marker of markers) {
+    const at=i*spec.duration+marker.at;
+    if (at>previous+1e-9 && at<=current+1e-9) result.push({...marker,at});
+  }
+  return result;
+}

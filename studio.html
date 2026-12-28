@@ -83,20 +83,81 @@ dialog::backdrop{background:#15282075;backdrop-filter:blur(5px)}
 dialog .row{flex-wrap:wrap}dialog p{margin:12px 0}#file{max-width:100%;padding:12px;background:#e8ede8}#status{white-space:pre-line;overflow-wrap:anywhere}#dialogClose{padding:5px 11px}
 #checkFile{font-size:13px;background:none;border-color:#98b4aa}
 @media(max-width:675px){header{flex-wrap:wrap}header h1{font-size:16px}.logo{width:30px;height:30px}#people button,#checkFile{padding:5px 7px;font-size:12px}header .row{gap:3px}header h1{gap:6px}}
+#markers{display:flex;justify-content:flex-start;align-items:center;gap:5px;overflow:auto;padding:9px 14px 0;white-space:nowrap}
+#markers:empty{display:none}
+#markers button{flex:none;border-radius:6px;padding:4px 9px;font-size:12px;color:#40635e;background:#edf0e9;border:1px solid transparent}
+#markers button.past{color:#994721;background:#ffebdc;border-color:#e8c2a6}
+#markers button:hover{border-color:#379684}
+#phase{color:var(--teal);font-weight:600;font-size:13px}
+#modeRow{padding:5px 0 0;font-size:12px;margin:0}
+#mode{font-size:12px;padding:5px 8px}
+#list h3{margin:11px 0 4px}
+#list button{padding:6px 0}
+#list .combo button{padding:6px 10px}
+#list section{gap:3px}
+#note{margin-top:6px}
+.bar{padding:12px 16px}
+.side-control{display:flex;gap:5px}
+#prev,#next{border:0;background:transparent;font-size:15px;color:var(--ink);min-width:19px}
+#prev:hover,#next:hover{background:#edf0e9}
+@media(min-width:891px){
+  .layout{height:clamp(660px,calc(100svh - 130px),870px);min-height:0}
+  aside{overflow-y:auto;padding:17px 16px;scrollbar-width:thin}
+  .center{min-height:0}#viewport{min-height:0}
+  .option{padding:9px 0}#combo{padding:12px 0}#stats{padding:9px 12px}
+  .actions{margin-top:11px}.right .tabs{margin-top:10px}
+}
+@media(max-height:860px) and (min-width:891px){
+  #list h3{margin:8px 0 3px}
+  #list button,#list .combo button{padding-top:4px;padding-bottom:4px}
+  .option{padding:7px 0}#combo{padding:8px 0}.actions button{padding:7px}
+}
+@media(max-width:890px){#viewport{min-height:380px}.bar{padding:10px 8px;gap:5px}#list button{padding:7px 9px}}
+@media(max-width:675px){#markers{padding:8px 8px 0}#markers button{padding:4px 7px}.heading small#phase{display:block;font-size:11px}#viewport{max-height:520px}#list .combo button{padding:7px}#list section{gap:4px}#list h3{margin:11px 0 4px}}
+#tryEvents{background:#e3f0e8;border-color:#a2c9b8;color:var(--teal);font-weight:600;font-size:13px}
+#tryEvents.active{color:white;background:var(--teal)}
+#trial,#trialHelp,#keysTrial,.trying .stageFoot,.trying #keysClip,.trying .bar,.trying #markers,.trying #modeRow,.trying #combo,.trying .actions,.trying #note{display:none}
+.trying #keysTrial{display:block}
+.trying #trial{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:13px}
+.trying #trialHelp{display:block;color:var(--soft);font-size:13px;margin-top:12px}
+.trying #stats{margin-top:14px}
+#trial button{font-size:13px;padding:6px 10px}
+#trial button.queued{color:#934625;background:#ffebdc;border-color:#e8c2a6}
+#trial #leave,#trial #restart{background:none;color:var(--teal)}
+@media(min-width:891px){#trial #leave{display:none}}
+@media(max-width:675px){
+  header{row-gap:8px}header>div:last-child{flex:1;justify-content:flex-end}#tryEvents{font-size:12px;padding:5px 7px}
+  .trying #trial{padding:8px;gap:4px}#trial button{font-size:12px;padding:6px}
+}
+@media(max-width:500px){
+  header{display:grid;grid-template-columns:1fr auto;padding:10px 3px;row-gap:6px}
+  header>div:last-child{display:contents}
+  #people{grid-area:1/2}
+  #tryEvents,#checkFile{white-space:nowrap}
+  #list h3{margin:12px 0 5px}
+  .heading .mono{letter-spacing:0}
+}
 </style></head>
 <body><main>
 <header><div class="row"><h1><svg class="logo" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M5 22l9-9 11 6M14 13l4 12m-4-12L8 8m6 5 11-8"/><circle cx="15" cy="5" r="2" fill="currentColor"/></svg>公共动作库</h1><small>　人物工作台</small></div>
-<div class="row"><button id="checkFile">整理投稿</button><nav id="people" class="tabs"><button data-id="heng">衡 · 标准体</button><button data-id="xiu">岫 · 长臂体</button></nav></div></header>
+<div class="row"><button id="tryEvents" aria-pressed="false">连续试走</button><button id="checkFile">整理投稿</button><nav id="people" class="tabs"><button data-id="heng">衡 · 标准体</button><button data-id="xiu">岫 · 长臂体</button></nav></div></header>
 <div class="layout">
 <aside class="left"><div class="row"><h2>选择动作</h2><span class="badge" id="total"></span></div><div id="list"></div></aside>
 <div class="center">
 <div id="viewport">
   <canvas id="bg"></canvas><canvas id="gl"></canvas><canvas id="bones" aria-label="拖动旋转人物，滚轮缩放"></canvas>
-  <div class="heading"><span class="mono" id="slug"></span><h2 id="title"></h2><small id="subtitle"></small></div>
-  <div class="floatTools"><button id="skeleton">骨骼</button><button id="reset">复位</button></div>
+  <div class="heading"><span class="mono" id="slug"></span><h2 id="title"></h2><small id="subtitle"></small><small id="phase"></small></div>
+  <div class="floatTools"><button id="skeleton">骨骼</button><button id="front">正面</button><button id="profile">侧面</button><button id="reset">复位</button></div>
   <div class="stageFoot"><nav id="camera" class="tabs"><button data-id="full">全身</button><button data-id="chest">半身</button><button data-id="face">面部</button><button data-id="right">右手</button><button data-id="left">左手</button></nav></div>
 </div>
-<div class="bar"><button id="toggle" aria-label="播放或暂停">Ⅱ</button><input type="range" min="0" max="1000" step="1" value="0" id="seek" aria-label="时间轴"><span class="mono" id="time"></span><select id="speed" aria-label="播放速度"><option value=".25">0.25 ×</option><option value=".5">0.5 ×</option><option value="1" selected>1 ×</option><option value="1.5">1.5 ×</option></select></div>
+<nav id="trial" aria-label="连续试走">
+  <button data-id="walk">行走</button><button data-id="run">跑步</button><button data-id="rest">停步</button>
+  <button data-id="jump">原地跳</button><button data-id="jumpForward">向前跳</button>
+  <button data-id="turnLeft">左转 90°</button><button data-id="turnRight">右转 90°</button>
+  <button data-id="turnBack">掉头</button><button data-id="pass">边走边招手</button>
+  <button id="restart">回到起点</button><button id="leave">退出试走</button>
+</nav>
+<nav id="markers" aria-label="动作阶段"></nav><div class="bar"><div class="side-control"><button id="prev" aria-label="前一帧">‹</button><button id="toggle" aria-label="播放或暂停">Ⅱ</button><button id="next" aria-label="后一帧">›</button></div><input type="range" min="0" max="1000" step="1" value="0" id="seek" aria-label="时间轴"><span class="mono" id="time"></span><select id="speed" aria-label="播放速度"><option value=".25">0.25 ×</option><option value=".5">0.5 ×</option><option value="1" selected>1 ×</option><option value="1.5">1.5 ×</option></select></div>
 </div>
 <aside class="right">
 <div class="row"><h2>角色分层</h2><span class="badge" id="count"></span></div>
@@ -106,11 +167,13 @@ dialog .row{flex-wrap:wrap}dialog p{margin:12px 0}#file{max-width:100%;padding:1
 <label class="option"><div><b>面部神态</b><small>视线、眉眼、嘴型与眨眼</small></div><input id="face" type="checkbox" checked></label>
 <label class="option"><div><b>双手与手指</b><small>十指独立弯曲与张开</small></div><input id="hands" type="checkbox" checked></label>
 <div id="combo"><label class="row">面部动作<select id="faceSource"></select></label><label class="row">右手指法<select id="handSource"></select></label></div>
-<div id="stats"><div class="row"><span>脚底接触</span><span id="contact"></span></div><div class="row"><span>右肘弯曲</span><span id="bend"></span></div><div class="row"><span>关节范围</span><span id="limits"></span></div></div>
+<div id="stats"><div class="row"><span>脚底接触</span><span id="contact"></span></div><div class="row"><span id="metric">右肘弯曲</span><span id="bend"></span></div><div class="row"><span>关节范围</span><span id="limits"></span></div></div>
+<label id="modeRow" class="row">水平位移<select id="mode"><option value="in-place">原地 · 引擎控制</option><option value="travel">带位移 · 写入动画</option></select></label>
 <div class="actions"><button id="save" class="primary">下载当前动作 · GLB</button><button id="all">下载全部动作 · GLB</button><button id="json">导出分层数据 · JSON</button></div>
 <p id="note" role="status"></p>
+<p id="trialHelp">点动作让角色连续移动，轨迹留在地面。转身和跳跃时可以提前点下一个动作，最后一次选择生效。换人物或分层会回到起点。</p>
 </aside></div>
-<footer><span>拖动旋转 · 滚轮缩放 · 空格暂停 · 预览自动重播</span><span>离线运行　/　实验版　·　关节范围仅按本骨架检查</span></footer>
+<footer><span id="keysTrial">↑ 行走 · R 跑步 · ↓ 停步 · ← → 转身 · J 向前跳 · 橙色表示排队</span><span id="keysClip">拖动旋转 · 滚轮缩放 · 空格暂停 · 方向键逐帧 · 点阶段定位</span><span>离线运行　/　实验版　·　关节范围仅按本骨架检查</span></footer>
 </main>
 <dialog id="intake"><div class="row"><h2>整理投稿</h2><button id="dialogClose">关闭</button></div>
 <p>选择 BVH、基础 motion.json 或分层 JSON，查看文件与当前库是否重复，也可以单独取出需要的部分。</p>
@@ -120,7 +183,7 @@ dialog .row{flex-wrap:wrap}dialog p{margin:12px 0}#file{max-width:100%;padding:1
 <p><small>查重范围为本版目录中的相同采样，不含待审核投稿。相似动作仍需人工确认。BVH 只提取标准身体关节，请保留原件和来源许可。补层会保留原有动作，外部人物可能需要调整手腕朝向。</small></p>
 </dialog>
 <script>"use strict";
-const libraryIndex=[{"id":"heng/idle","title":"呼吸待机","keys":{"body":"c90a6f3d0388ac2781047cc1144f848483ab8352385aae2a5dee81cc5b432533","hands":"1c18e5359ea03c9d4ae2e33adbe0772728a42c9c68b07b4288a96361a8eb2bd2","face":"48f9b928f3d655e17cc4f89ad0fec88a55ea3c84cb2faa695726b932ec73d161","muscles":"aaad37d4bd5b520f74f7bc329bf4aa36a0a4869f0b53e143d5a44bffa2568850"}},{"id":"heng/walk","title":"自然行走","keys":{"body":"050ee9eea2cb221d8027fde61ccb900afeec22895b6d854157f30ed46e08ba24","hands":"729ce695d146e0337fb59d2b3c13d6ed4823657367169a6979b48192c6da7bc9","face":"2437137e83be93609666666642fb6f24e9c980acd478781ae9fc2816f671c25d","muscles":"20dc48530dc67f799404dc36f763bce00abcbc1849a262d4cabd69d63babb76a"}},{"id":"heng/squat","title":"屈膝下蹲","keys":{"body":"dae760fa0a0372247c7ce6c1b719a1cbda5982797ce15dfeb110c42b2f243b42","hands":"738d2c93558f100881b6711f4e860ff3381cda7c6bf78560eb3cf7a31b3219de","face":"83f628ab74e28c50ba7839f9b54bf0965d3e36cc538c212fbbb69339d9fb4a38","muscles":"f6fe397c41e4e38c2cc84879f105d1ef30e984dcf5d313a46e7a9e4e2ad36bed"}},{"id":"heng/bow","title":"俯身致意","keys":{"body":"7932071fac2a2e08fca998327dc2ba831d9e4fb4a7d413b5e3c2ec421af23ae9","hands":"bc2d69f15906ad674580e81846c9181274269eb7e0b75ed636676bac48531dec","face":"87a67d9707861e3531c4c14b88ab75068cb7df1f540ca614cb8f9fb8c2108ae5","muscles":"0cf552230e2d2b4506bb3d9a1ce8d38fbb3a61c352dd37ff8bc18d2be0971c29"}},{"id":"heng/nod","title":"点头回应","keys":{"body":"d3ee008eaf55bb741a4682d7efe9b1f2b063c005581a1a3eb7a6bdc97c10a521","hands":"858497cbbb4dec5fc8aacef75b0ce7b74899f6d660b2c7bb39996c3903b5d4b7","face":"e4db92b97149ec4211e4a3ae2e546cbc3dd09418590799e66bbed0e5ba38f6c9","muscles":"154f800cfc672f2417cf87178d37d10f12929e6fe83bf5705e77346e18732f63"}},{"id":"heng/shake","title":"摇头婉拒","keys":{"body":"dc90469cb2a5070857a508822a71f5f4e71841ededc952fe13bb1a3cef2e6ed4","hands":"bae8ea7c1998cafebcfe122869d34c1a47954a2274127501899ec629b7eda9ee","face":"57a641600d3096163d513b5bdb9be751d0caeff35c14d8a9a4f480c7255efdfe","muscles":"bdd740993581e11b5bffc8a871b00d18ef146b1ff773af9cc8cd6249f83c06e9"}},{"id":"heng/glance","title":"侧目回看","keys":{"body":"cccc6c0e8762a13f7f301ef10b744bc1aa609f63ad43f3b7f70c15ff865cb5aa","hands":"2bf1d554df96807b9f9c5dd4584a0b54c3f6b7e56d3e8411624a065e4f2c8399","face":"0c2219d69bdd61bc7d1b0e1579caf70cccdc5008b72afdd59fc08aa38655dff3","muscles":"0cc18e83387d7caac59d4b5df4d822b6ecaf1a1a302ebde41b354d7126f6bb3a"}},{"id":"heng/startle","title":"惊讶后仰","keys":{"body":"98efb1905bdd4ccb7a046f5617f526e8da9bccf33af89c19ff81830f033d0054","hands":"e9e841da109ad9c80ab0560b4cfdc9504b0aaea5e6d02b7b3df9247f4fe9cb73","face":"ac82da03c8554139f44e68c14d9afd4e5823e8efc4dd98d5a8530635af934973","muscles":"9aa3a4707fd0b8df7d78994f32fedfccf10aef7c34a8bb9c1e302d5e29ac3760"}},{"id":"heng/smile","title":"抬眼微笑","keys":{"body":"5b48ccbf8b387c131b5bfda67f5b7e30d73d18c529ed230eacdee905b775bd4b","hands":"6e0d9dcfad1026ecfa8e09c285563cb02c68e5930f1bc8b2c9d10bd587050e7a","face":"53a2cd3add6c09587cfd9da9d8d9093c890d67182783b25345c70352e9c826a4","muscles":"e25815bf0882adbd111784ffd1eb5ee8734c4fdc7d4902cb831d0574a6dc67d8"}},{"id":"heng/wave","title":"抬手招呼","keys":{"body":"49df77e1522c41dda7dd33fb8a21ad218c4b5677aa4f944bcf36e5e4fec9c849","hands":"9e24b6c63a9c0035097b9ac7d5226a5a11131f44667d609d50eb40676384d9db","face":"942e663d2a210e1f583dc53de8b5895ace4d105e3fbfb58a40bee08801397449","muscles":"fcb15e88e39ebca89f517d3e54a2ce7f45d01cc541ea87f94f4f57a1142f34af"}},{"id":"heng/point","title":"伸手指向","keys":{"body":"8f97c0ffea5e006f4cb71d130db303ebb9c6d19d757f10f1ab8a606eac0537db","hands":"ced58b5d706f2d13acdcfafccd9245f11e958d5510e589ff8d6ecbf12d23da44","face":"5a4cf7ac46fcd5115a5d3a1bdcf3aa66093cb272fd8c52b9b1f93340a8bf098b","muscles":"10ddc5aac2e3aadb27e20cb53a9d90b04b85108fc07fd2b4d6a9ebc10e235c4d"}},{"id":"heng/stop","title":"举掌示停","keys":{"body":"959e0082d27654793e0a9c0d1708e3a4ad841eab5233faa447504c7aedd154c1","hands":"000ad2a5c9ce3797e4a265ebab471628ccffdaa4857b78f4ceeb2d8bc111f95a","face":"4284c121a8dce9cf747cd924eddcab7e627b2b9793acf75fb87cc67089ac717a","muscles":"72977972ad7c003cfddd509efe0533446019356940c9fc2ce312abd2356f8a3b"}},{"id":"heng/offer","title":"双手递出","keys":{"body":"0fb5f67068bbc4dc8ca568e5382cc7d9e5316f6f5e3d612a16f82aa5e215d884","hands":"6fa94987267863967c57091decf0c32262d3f66509e2bf8c3b11b46ae9c85c26","face":"919dc43ef08b053b2b4558521f2533eaf84d0379126f907a20baa784e29a0934","muscles":"41e3d1086f5d8bcd2038cd157a822696d0b85349162284ad2b5d1ece4a5dc1aa"}},{"id":"heng/grip","title":"伸手抓握","keys":{"body":"cbc51eb0a81034d2a42aec0ce2c29b2e54a62b747f7cd1084a28fa2700f7e17b","hands":"886c2feb0ddcb1852989da884949a2c3d3952483035bdb7556c48076e04c554a","face":"3f6b333cd257edaf46fb6441240188d621b505dde2f54a58eefff91a9d902d5b","muscles":"8bdfca483b931ecbf547881c18231ece8b858856e293b278206e852471d240cb"}},{"id":"heng/fist","title":"握拳松开","keys":{"body":"b446427dbdd047ec443e67d7a3c8ceee24358cbe8aabefbfdc4938c6b0918247","hands":"4f70d903ca1e4eda7206e53441495db4061045a3c460b6e6ed9aa4c5c3b0f294","face":"103c02334aab7607026bf5f49c3475cb1dcdb01929669a0d27a4fccbc14aa5bf","muscles":"2fb65da3e6493a20b7e739368e71607ba5504cd8e9dea7a39c55c0eb759aa8e1"}},{"id":"heng/count","title":"依次展指","keys":{"body":"634a5f40a6ca15f1d0a3a8cc473ace355b477411f16356503b51dcfa61ed01a9","hands":"1006a14958ff295f866b458a4e902035cc979d8121b98ee4691b3a44d01bbeb2","face":"46b7a455e883b9b593b7b1647545eebc2a18c24a9922da810061f140b779d06a","muscles":"30c7161f3c74749739647c3e50b02c9ffc78524a7b49fb40ffe580e1b3123160"}},{"id":"heng/walk-wave","title":"边走边招手","keys":{"body":"4a568f868d284c169f47d5b555f2cd7613f8797e4337f430363acd7af763a547","hands":"feace6ec122620727122b7fb9175c9a2aace6c96b37dbde8e5a5dcdfa8fbb81f","face":"2ed9091ddd3355a0d64018fcaf02196e8424d4b031add29b3064c4197a12cc28","muscles":"22fda99ffea1e65816a5c1cb54610a0d2a8b06e1e66b118b2d26359f2a52d9e0"}},{"id":"heng/nod-smile","title":"微笑点头","keys":{"body":"e5d8da739917c2c06ae02216883ae658ed57237fb24556416c8370c2d1f144b1","hands":"2db1e19f8a11847c84cf290e0a63052d60eb40eb0d5ab52e0bdcda19d41578f5","face":"4c75abe639b05df5e4875bd91cfc003a2e6f9038f1db76d0be87e1ff5ed26c46","muscles":"8c48c7917dff6622735c7d28f51588314e9a242aaa34f8e5a2891b224cf93ff6"}},{"id":"heng/look-stop","title":"转头举掌","keys":{"body":"8a9658229b1ec932e5678a6c5177d4dc57fad85c2e68523e0471b431f1d71147","hands":"3d31ee63fcfad19fb2c858baa6e2f9ab628c93c0f97867c381cbbde23bf18410","face":"e68f730402e47aaa2f9a69ed9393d3ec994a1d31ec861085e668fada95bfb065","muscles":"bd504f39110fa9d6128a82d5d9e3e30f22fac4abcb39bcfa3420847fba8e7da7"}},{"id":"xiu/idle","title":"呼吸待机","keys":{"body":"58331d6cdf8c2409af929c0ddd41a68d6006105657a32537c3b5d772f405df62","hands":"1c18e5359ea03c9d4ae2e33adbe0772728a42c9c68b07b4288a96361a8eb2bd2","face":"48f9b928f3d655e17cc4f89ad0fec88a55ea3c84cb2faa695726b932ec73d161","muscles":"7446cec97cbb8688be0dbe64fc47270a3ad2d1bd56a75d382201a99c5e16704e"}},{"id":"xiu/walk","title":"自然行走","keys":{"body":"48cc77db8c4bd0212916804342a92bec28d5ade484fee171bd9d1ea8792d724f","hands":"729ce695d146e0337fb59d2b3c13d6ed4823657367169a6979b48192c6da7bc9","face":"2437137e83be93609666666642fb6f24e9c980acd478781ae9fc2816f671c25d","muscles":"0de76ec76680a0585490d999c49763c2cb380eb0c53c1d75a96d7c53b70f0415"}},{"id":"xiu/squat","title":"屈膝下蹲","keys":{"body":"00fd6953be2caeb73cb5326523cc55b507ac440f5d6bb7296b8f9776a1fcd232","hands":"738d2c93558f100881b6711f4e860ff3381cda7c6bf78560eb3cf7a31b3219de","face":"83f628ab74e28c50ba7839f9b54bf0965d3e36cc538c212fbbb69339d9fb4a38","muscles":"5b6006ee2a1dbb0b4effa9642564b0775eac2d38c11f961f9c77b47412826443"}},{"id":"xiu/bow","title":"俯身致意","keys":{"body":"9c2ebaf210e4d0f1e1aeda247ddf9e0fecd93071380b7e2c746dde6e03d00e55","hands":"bc2d69f15906ad674580e81846c9181274269eb7e0b75ed636676bac48531dec","face":"87a67d9707861e3531c4c14b88ab75068cb7df1f540ca614cb8f9fb8c2108ae5","muscles":"e1ce6e1bbaf35ee56d8cd1430153484ce1372dd8fe48758b2d47476cb043d775"}},{"id":"xiu/nod","title":"点头回应","keys":{"body":"232659a3b6b7012ecbcdb7765b97d78fb95d551bab4398aaa0d6895f4d8f21aa","hands":"858497cbbb4dec5fc8aacef75b0ce7b74899f6d660b2c7bb39996c3903b5d4b7","face":"e4db92b97149ec4211e4a3ae2e546cbc3dd09418590799e66bbed0e5ba38f6c9","muscles":"2618983f45988cc715e5a293bacdfa4e9adbe582122fe7e1ce1f5e8340949ab8"}},{"id":"xiu/shake","title":"摇头婉拒","keys":{"body":"0ed349c4b495549d37c52296ccad170701a932a4516c44046ef03db16e27228c","hands":"bae8ea7c1998cafebcfe122869d34c1a47954a2274127501899ec629b7eda9ee","face":"57a641600d3096163d513b5bdb9be751d0caeff35c14d8a9a4f480c7255efdfe","muscles":"8e7d9b283c6873e84d27c75bed4343cb368d4304ffd70e4c84cfaef3852c996c"}},{"id":"xiu/glance","title":"侧目回看","keys":{"body":"c67f6f9c3903370a667fdc0920e692bae7c3c5b88ec858bc35bdc00f26ec82d1","hands":"2bf1d554df96807b9f9c5dd4584a0b54c3f6b7e56d3e8411624a065e4f2c8399","face":"0c2219d69bdd61bc7d1b0e1579caf70cccdc5008b72afdd59fc08aa38655dff3","muscles":"8b85a94839fd37844a140b88781b88e13226101e27d818e6c48130e6c0a311c0"}},{"id":"xiu/startle","title":"惊讶后仰","keys":{"body":"c38fb5ad34e037afb95085d024367a3aa6ea89675e59c8c7457de7a70ccf95a7","hands":"e9e841da109ad9c80ab0560b4cfdc9504b0aaea5e6d02b7b3df9247f4fe9cb73","face":"ac82da03c8554139f44e68c14d9afd4e5823e8efc4dd98d5a8530635af934973","muscles":"d51146a7b4c6a0eaa7b7bbb21debed09013ab726e8f1fc0f9947e4904720c088"}},{"id":"xiu/smile","title":"抬眼微笑","keys":{"body":"2a064cc6338e9bfc1db2812371a7e93cf8e9ee9b35f0cd72f30db8e724cd3942","hands":"6e0d9dcfad1026ecfa8e09c285563cb02c68e5930f1bc8b2c9d10bd587050e7a","face":"53a2cd3add6c09587cfd9da9d8d9093c890d67182783b25345c70352e9c826a4","muscles":"fc8a75b1abcee8dca988c5200d9683410267465c36f58436b925f3c46fe4a282"}},{"id":"xiu/wave","title":"抬手招呼","keys":{"body":"825331c05ad384759d29f059c8e04152eb7744c0ce46f5e184c914e242ec5a81","hands":"9e24b6c63a9c0035097b9ac7d5226a5a11131f44667d609d50eb40676384d9db","face":"942e663d2a210e1f583dc53de8b5895ace4d105e3fbfb58a40bee08801397449","muscles":"1e9bf1ae7638f6338bab8ad4abd4fc99dd320319a7e207018e10cd8b7d0f871f"}},{"id":"xiu/point","title":"伸手指向","keys":{"body":"95b64b517fb9bd21651b5b72384c78a55ac5f44f79a27724ca90c8a33d5700d3","hands":"ced58b5d706f2d13acdcfafccd9245f11e958d5510e589ff8d6ecbf12d23da44","face":"5a4cf7ac46fcd5115a5d3a1bdcf3aa66093cb272fd8c52b9b1f93340a8bf098b","muscles":"f3c839a0ecb4b0a251e3203af1a0c0528724a3347cc0914be1f2e0c218ca1561"}},{"id":"xiu/stop","title":"举掌示停","keys":{"body":"f61bcbeb5604b9b6f8927d9556035e35af76ab56f822f8004e4dac99601f2b27","hands":"000ad2a5c9ce3797e4a265ebab471628ccffdaa4857b78f4ceeb2d8bc111f95a","face":"4284c121a8dce9cf747cd924eddcab7e627b2b9793acf75fb87cc67089ac717a","muscles":"65c23657b5abdda55a0565bad16a94b06437a551c7bb398fb300ecfdc92256ff"}},{"id":"xiu/offer","title":"双手递出","keys":{"body":"6e4fde7d49d9347a662898494a898d34e62e64cc1387a98cc827416c2ceb1161","hands":"6fa94987267863967c57091decf0c32262d3f66509e2bf8c3b11b46ae9c85c26","face":"919dc43ef08b053b2b4558521f2533eaf84d0379126f907a20baa784e29a0934","muscles":"c42ea58c1e9b1def93782a8f9b0fcf1396305aef7f4b4606dee25d4d9557902e"}},{"id":"xiu/grip","title":"伸手抓握","keys":{"body":"c7f94cc9d574396a1f6c312437a54a4858b40856bbd9b45ca370e15137c2dd6c","hands":"886c2feb0ddcb1852989da884949a2c3d3952483035bdb7556c48076e04c554a","face":"3f6b333cd257edaf46fb6441240188d621b505dde2f54a58eefff91a9d902d5b","muscles":"7ab642a4b7b64ff39e9d7eacc135943cf043ffbaa4c40c8c424033e25fa862b6"}},{"id":"xiu/fist","title":"握拳松开","keys":{"body":"587c4297f3b0b1533f7ba03f73d18a634bf86cac35647311ce65f718249fe507","hands":"4f70d903ca1e4eda7206e53441495db4061045a3c460b6e6ed9aa4c5c3b0f294","face":"103c02334aab7607026bf5f49c3475cb1dcdb01929669a0d27a4fccbc14aa5bf","muscles":"d8fcc4fe0e06f9c69fa4c999a33e7f4a1f1e78d8d54eb2cfd6856aa0e16792c3"}},{"id":"xiu/count","title":"依次展指","keys":{"body":"0075ad1d593575d189cd9ea420854be480dbdc17cd2303cd34d9abc6e6de427b","hands":"1006a14958ff295f866b458a4e902035cc979d8121b98ee4691b3a44d01bbeb2","face":"46b7a455e883b9b593b7b1647545eebc2a18c24a9922da810061f140b779d06a","muscles":"7e18ec88a883cde0eade1c7a87446220b20046743463c4f7787e44dea4745c32"}},{"id":"xiu/walk-wave","title":"边走边招手","keys":{"body":"f58bb08bdd60c95e57c6296e448d73301df169da4eae28dfb472069d150bb451","hands":"feace6ec122620727122b7fb9175c9a2aace6c96b37dbde8e5a5dcdfa8fbb81f","face":"2ed9091ddd3355a0d64018fcaf02196e8424d4b031add29b3064c4197a12cc28","muscles":"ef137574b53b837d53d16ceb5fd8552c2b076904fc742eb235260f62543cd9b3"}},{"id":"xiu/nod-smile","title":"微笑点头","keys":{"body":"189b0eecc78095af642efa4e74b9cfa6dc0caba9699345bc5c8763707d638ae4","hands":"2db1e19f8a11847c84cf290e0a63052d60eb40eb0d5ab52e0bdcda19d41578f5","face":"4c75abe639b05df5e4875bd91cfc003a2e6f9038f1db76d0be87e1ff5ed26c46","muscles":"58fc3a3ed5df4742e8e0157f1e2a1ec24b8b0f2812c7e89d7a6813dc7914bc64"}},{"id":"xiu/look-stop","title":"转头举掌","keys":{"body":"28a3b7b3eb78e8ba6f965f903664bb873dacdc0b3cbb0c22487cfe13f2c70cd1","hands":"3d31ee63fcfad19fb2c858baa6e2f9ab628c93c0f97867c381cbbde23bf18410","face":"e68f730402e47aaa2f9a69ed9393d3ec994a1d31ec861085e668fada95bfb065","muscles":"e7b3fbff9e8e9901ab61a5ec21d8d8a40644466d1fa77fbcda935464c21f9484"}}];
+const libraryIndex=[{"id":"heng/idle","title":"呼吸待机","keys":{"body":"06b5a9bdbf3b5c9b7c480ef6d65202fa9239065cdfb2e406b1e8b1273df8b8c0","muscles":"5a2841712cd2a1d5a3736cce7dc3bf0461dac5fd093064f02fb3195e22d83c3f","face":"beba085ca0307f9ddcab6d8f57ef0ea2624ac4869d10b7d416b84eddff8c34b4","hands":"fa0ec5548199b7b34938ffeed5ea025541b77553d9150b35a920d3f00827a44a"},"variants":[{"body":"c90a6f3d0388ac2781047cc1144f848483ab8352385aae2a5dee81cc5b432533","muscles":"aaad37d4bd5b520f74f7bc329bf4aa36a0a4869f0b53e143d5a44bffa2568850","face":"48f9b928f3d655e17cc4f89ad0fec88a55ea3c84cb2faa695726b932ec73d161","hands":"1c18e5359ea03c9d4ae2e33adbe0772728a42c9c68b07b4288a96361a8eb2bd2"}]},{"id":"heng/walk","title":"自然行走","keys":{"body":"c54e194cfe6d7cc6cc34a5082798abe3f419960c814927edf9302f0b25f3972c","muscles":"e92a044c158167ac03b53eb70ec268764aebc5f16fafd623fd8c0bae99ee382b","face":"14e66b37e3479a43c3bdf90cc626202c68dd49e664034ba94bc4aaa9f4772962","hands":"709313432fe7353aa7d951aecf990a19dadac617e3fb1e1b33042131a005ad9a"},"variants":[{"body":"a1d015fb00f220ea04994d7d1274a17856f828d920ce140e6d7d6ead138bd478","muscles":"e92a044c158167ac03b53eb70ec268764aebc5f16fafd623fd8c0bae99ee382b","face":"14e66b37e3479a43c3bdf90cc626202c68dd49e664034ba94bc4aaa9f4772962","hands":"709313432fe7353aa7d951aecf990a19dadac617e3fb1e1b33042131a005ad9a"},{"body":"377f5dfab5d72aea9e5fed63dca107d544364559f15f24b47725873f6875cabe","muscles":"854535bed397bd64e811adbc58d8884b31ab86397c797649829703c0e799721f","face":"2437137e83be93609666666642fb6f24e9c980acd478781ae9fc2816f671c25d","hands":"729ce695d146e0337fb59d2b3c13d6ed4823657367169a6979b48192c6da7bc9"},{"body":"42a7c495b6ca275a4a4bfea53fd0e52a65e6d219ad3b82c4f7edbebd9d58e0d9","muscles":"854535bed397bd64e811adbc58d8884b31ab86397c797649829703c0e799721f","face":"2437137e83be93609666666642fb6f24e9c980acd478781ae9fc2816f671c25d","hands":"729ce695d146e0337fb59d2b3c13d6ed4823657367169a6979b48192c6da7bc9"}]},{"id":"heng/run","title":"跑步","keys":{"body":"99999a02a970a10947b472a0d12c1c7af225ffe5bf85f7d32548d53ed227c795","muscles":"7d2beacaea7106ec1052f788c95e8c4d643bed79d7ce26a4d7e26f473d9b205c","face":"5d83137c4eb86b59d04b3fc84728ba5097074ca457056e37c15165d5b353c45a","hands":"761e12654e6602c385bc27b258c72013e8e41700df6be0aef8556570914e1b33"},"variants":[{"body":"e9f116882695ee42cac7991c528241e38064017f5040c13aea457d525542c95b","muscles":"7d2beacaea7106ec1052f788c95e8c4d643bed79d7ce26a4d7e26f473d9b205c","face":"5d83137c4eb86b59d04b3fc84728ba5097074ca457056e37c15165d5b353c45a","hands":"761e12654e6602c385bc27b258c72013e8e41700df6be0aef8556570914e1b33"},{"body":"63452c7c1b3dca06e7ec84f465756fafc8a5643e30bec536fb6b96ee21d469ef","muscles":"e38eddd45e45a4bf846b3977c67e8d4af29c6df7fff745ac0b41cc15bccfdc63","face":"393f004dd9f16e205dccc49c155bc2b73c40bdd71fb249999aa9e763789408c8","hands":"bef8a5c4fd63673b8f6058078275ab447dff0b4e134d17bdc6741079d7eafa20"},{"body":"4f443c64c1365af931bd04f9330bec9f5f1274069b366567149db24c49ef5889","muscles":"e38eddd45e45a4bf846b3977c67e8d4af29c6df7fff745ac0b41cc15bccfdc63","face":"393f004dd9f16e205dccc49c155bc2b73c40bdd71fb249999aa9e763789408c8","hands":"bef8a5c4fd63673b8f6058078275ab447dff0b4e134d17bdc6741079d7eafa20"}]},{"id":"heng/jump","title":"原地跳","keys":{"body":"0eee13e2a8f217ebccee9e2993088faf29c2049a27ec01de0eb12ced3fab7df4","muscles":"f90c2b29f2fe7423a0d42e36f401d9aed93d3c92d8cf55a2384ee47bd32684ee","face":"fdb0fc84a7d623b729470b60c40ec0e93a7685b601be6c355596a6b8365e0cc7","hands":"f856a76eff78e4bc217bf48257103b1683b07648640c3f711c0c554b48e4fe1e"},"variants":[{"body":"3e37a354a8eede93b1566887aec9ff7ca70a77b5ad2240a5bb2aa1b4c43348a9","muscles":"dd90a2e77cb041fb2ce09425e5546960f5eb7bab9f3bdeb7bcc349a0511ce1b6","face":"7e5414432e345ef8edfab0bf7fbbbc24247ab092a34183477752fb57e78450cb","hands":"2ed730a01a9c6c96422de5b3f41730dcc011d4ad04378cd8a283cbb292b57344"}]},{"id":"heng/jump-forward","title":"向前跳","keys":{"body":"c45afd5c08e23ceeb71d265c53ec90a0ac4595ee299182b11e4616fa25fe9050","muscles":"69f678121381fc7901d4ce6a0e1ee124e717255f7997ff3ba308b23ee53bfc56","face":"fdb0fc84a7d623b729470b60c40ec0e93a7685b601be6c355596a6b8365e0cc7","hands":"f856a76eff78e4bc217bf48257103b1683b07648640c3f711c0c554b48e4fe1e"},"variants":[{"body":"5cc122c25c437e0d18b9ad5e57131bb46d8d227f0585f24ca0f258882f2bd73a","muscles":"69f678121381fc7901d4ce6a0e1ee124e717255f7997ff3ba308b23ee53bfc56","face":"fdb0fc84a7d623b729470b60c40ec0e93a7685b601be6c355596a6b8365e0cc7","hands":"f856a76eff78e4bc217bf48257103b1683b07648640c3f711c0c554b48e4fe1e"},{"body":"c4d86c4cc1a0d3d578fa28cd21480def13086c75b0da61fa25cd24e1b8caadd2","muscles":"045696c06853a3a4b25fab62231ca0b670c3038b308e2e8d7eeeae21ae953560","face":"7e5414432e345ef8edfab0bf7fbbbc24247ab092a34183477752fb57e78450cb","hands":"2ed730a01a9c6c96422de5b3f41730dcc011d4ad04378cd8a283cbb292b57344"},{"body":"388e94e218015a79ee049110c2a3b6dc3617c21fd54077ef0cd884dd175ba0c5","muscles":"045696c06853a3a4b25fab62231ca0b670c3038b308e2e8d7eeeae21ae953560","face":"7e5414432e345ef8edfab0bf7fbbbc24247ab092a34183477752fb57e78450cb","hands":"2ed730a01a9c6c96422de5b3f41730dcc011d4ad04378cd8a283cbb292b57344"}]},{"id":"heng/turn-left-90","title":"左转90°","keys":{"body":"df48cec560fbac929006adabacd930148b4c3016a4c6bee111c251fda4639daa","muscles":"b5ee241c9928921b90fafb04b81c9bc2dd36fec3b0c30fb569e7ae9d39de610f","face":"3ca2201f3caa85e8ccc5456e4f017016ac37746aa2d9db44e78c907813f5f42e","hands":"e5b0bd20e3a39387c2c5630e17a574dfb31c529bcb0994917942a3bab2b73ca6"},"variants":[{"body":"c1f29c0ec879cf76b0725265cb10046d3ab1c21bf71de8926aed2998822fd952","muscles":"b77940c961229be1f8c72156fb65e3b5ca2359f5f20d75dbe9d4b7fcd6bfc992","face":"b58163b8f9dfb1b1999ade3cffa4849c68c51afc3dca88fbcffc2a5974d19fa9","hands":"a168190e2934bd99134ae69c573155c93611aa033637fade3411a9e1b45f7de0"}]},{"id":"heng/turn-right-90","title":"右转90°","keys":{"body":"954870ddab427c3bf3ad1827539f7549b4d0e81513bb3cb8e4569a526c354f76","muscles":"35e1b6ad0ae48611b9a2cea7c555774979564d8bef8c37ae4516cccc1f38c9bb","face":"2048872e351464c3ae020c5aa7c1e8ae052b5e4aea7f130d18eda91a21488b3a","hands":"e5b0bd20e3a39387c2c5630e17a574dfb31c529bcb0994917942a3bab2b73ca6"},"variants":[{"body":"29d18290c662e73540e9095a47d420826eb0e6755539ce20b25072dd06299370","muscles":"99b7fd11f65c5c65c95b321a62db44dfd91b47881cfdbb17dad77b1059d57027","face":"3d4091c3357d407015ab067b7ce7f166c4c7e4f21e5e8f82531103c8d6031d36","hands":"a168190e2934bd99134ae69c573155c93611aa033637fade3411a9e1b45f7de0"}]},{"id":"heng/turn-left-180","title":"左转180°","keys":{"body":"63c10ce5e79a1015ca3c14eb36125836fa76756b86af99f344fee69ac8836525","muscles":"e08ec6ec5fe60266aed47c9c6c52b1da6755e44283526dfefb2d60974d3498c8","face":"ae8e7b45e0c2fd68fc02342fa97e2d35939553eb20f56a1a06d16c286f1fae6b","hands":"92e75bccaac2aec5edf5c335278a09f08c17aee9f5a845ba2d0f51d4c9cf23a0"},"variants":[{"body":"d0163e5a736092f21705835b075fc8729bbbe0f25427855263e2d08f1eb77d50","muscles":"1eeaaaeb3c1f8ef7f38f41b1c9ee8b38502a3d3b63b446f29df558f3e5ae295d","face":"fc95e0c601d793b3d974c05302655e3b049a04a8940a8e9c7fd3e1717adc6afd","hands":"178b22fb4856e3dffd7220c985f8960d2feeb62e874f0f5e8014f39c887851e8"}]},{"id":"heng/turn-right-180","title":"右转180°","keys":{"body":"796a6314cc6e58d4e7f04bfa287436701ad4b0f507a3433eddc2191a2ea7c593","muscles":"d8349e384466ff9599bb967c3e99310c2fbe6e6b6d50d969202b579827ac8c19","face":"52a1e166d05b53008671020addbc8c2287decd8ec9dcd1488dc16cf0c6c7d55a","hands":"92e75bccaac2aec5edf5c335278a09f08c17aee9f5a845ba2d0f51d4c9cf23a0"},"variants":[{"body":"ab82ac83f54c53c2ac8d03bfad33cefd125c6d46c88f5de86893df0adaec6409","muscles":"eb70a2d848af8e8397f1789e38f2eb71e2f239a3b9556c238a5a0004e227974d","face":"93dc8fe244f64e2532fb9b086c83df9232793a9cac200ea5d63b9d56926c7f4d","hands":"178b22fb4856e3dffd7220c985f8960d2feeb62e874f0f5e8014f39c887851e8"}]},{"id":"heng/squat","title":"屈膝下蹲","keys":{"body":"0efab39bb08bb0277d1d0a7ebe62d3359356000c119f55a05e03acb44adb9685","muscles":"0000da9f1d7c242f072f133a549f95d7af24e973e2a0b77895de319a6b9db7ca","face":"d42d36aea4ec317c8a219577c6c2c1c5a62cbd7a540d03ab9202abe8144134fe","hands":"6cff0a34ae18fd69a5384c19abe0605436e5ede9191db0b954e3b9c300f5ec3f"},"variants":[{"body":"74c8e2c1017a48546010962d0cc14a37f0f6fc984b83de2d336bfc0445fcb3b9","muscles":"3e20adae528c3217e2e6ae037732091c2962134dff7a05be18daec0c9550b475","face":"b6ed262b060f3568aa27eb0e9ce02ae9389d4939af7ef18eac01ebb89145e81b","hands":"4908a9d0e18391390f95e2952e08f46aab954fa667a4d1ef7060fbf2c68595e1"}]},{"id":"heng/bow","title":"俯身致意","keys":{"body":"15bf08f04353d4e7b3c289a0339e73866b08e9575bc87d2262f0eaddc212954f","muscles":"6c98f36b02e95f2771d223a46430b0e014b20a042c20ae5d3415e2042527a804","face":"6364c8e551dfeb54478404d684f4e74d9fa714f3f168e1d3237721350b27e5fb","hands":"c09493c45e8b5793010acfa40e24273fdd1d3745ebad3b77849554ff40ecda5e"},"variants":[{"body":"68eaa17ca7a085c1f74526668a7a0f86f81a43aa60bc3d2286ba5bb2ea3cc990","muscles":"b05c6fd6e962033ae6bd0d8fb6961fc9857c01afe0ab46347f6cc06b10e8ccd9","face":"a8c76daaf4f654161592437645e220ff4390aed81893b2271dbb990eebd6f7f3","hands":"4f6a2209a11799c382dea6d21a784d95228244f012f7c506bc8552dec3cb9612"}]},{"id":"heng/nod","title":"点头回应","keys":{"body":"6ad33dda6ec3af9b380e3d356f2d8634967b01a2f84dc6bbc12aa3fdb2f8ff78","muscles":"6a7f61aa713472b8f1eff3af22e893f2ca91c6aab718a862df9bdd2652796553","face":"f44387df1b4c2c78900f8f30a88e6a90f0a9e4c351169f2e85740d21458f790f","hands":"72b145c6ddd4137ab2fdee5c400175833b660bb194e327a39a2d34a36f82dce2"},"variants":[{"body":"bf11928260f148fce429789502cc0917b7c6459663597e5e5cbc081979b43ddd","muscles":"18ea9f982d0634aca76ffa782455458bd5b903f69a75baa39f9c3b7bbdd2437e","face":"fb34beeeba839a0d6ea16143550f958270b1ae447c29d0dab79a127d5ecb5d87","hands":"766abcfe8aef568d97ef092e4e2121a92efe5f335e34bee4db2f18606fd5295c"}]},{"id":"heng/shake","title":"摇头婉拒","keys":{"body":"992f196faca03fb4d056932661b1d397fd9b291de59d03f9159592261f93a9e7","muscles":"d25a3a05d439452e9f0d701b3570edff62302dcc6eb7c33277f77ad2d5e08dd2","face":"e3b2cf1dc73cd9e0577ad6dccf20139d6996962983575d711237f14ef0c68296","hands":"42419ff9515a6d1d581e2b5bb0a44c01896c0e9bda33e7dffe66107382437e34"},"variants":[{"body":"4cd12636ec61de82bb6d6416a3edae1b78af280de69e75144ee4df10e5aa9b78","muscles":"93fc4d320509f34123bed4d700312faece9477564caea7553d9344924f63bef7","face":"99b42db258d67ce1bc94ce4649a4897f5e1fa5d560fe95ad84e73fe025b69d0b","hands":"614fe6fa5c9ed4da36aad92450f4067d9797b851214cf9061464d66f62ff62b6"}]},{"id":"heng/glance","title":"侧目回看","keys":{"body":"744dae156451eb4dc49099a633293fb6bc51c4918c15856f00e4bb85ca49d176","muscles":"1820479fb713aff9d34b733e91139010d7782bd80096e948af7d656f0b33e5b2","face":"da7dbcccc15570971d9da5e247a067bc0277850e0637d8f870feed447a5c7bc3","hands":"300628729fd45e1fa535a23c003ed9c225c83150ca6af52384ad5ebf5de32e91"},"variants":[{"body":"4eff6103308490094086e1473970c7d767b7269eb08cb4519c6be9c24a1ad038","muscles":"87b2b6c114d124a3c3bca50a29f9d9fdb90fa9b0fdfb36d618e099b99ff2bc11","face":"fb4e2dc093b403fb4d79613c727d5b6c64717b60558a7fdec528870cc426ead3","hands":"05150444a7e19eb39a96629250d18bd31cc0a200801d8790322df9f558381b99"}]},{"id":"heng/startle","title":"惊讶后仰","keys":{"body":"a6f7f21cf35c4e74d18543aa1f68913d8becfb74cf3cfce62fadc316da6a4808","muscles":"4a6073c8d34723ff327b971586005d6f731af1627cc8936816ebecd50567e019","face":"6645903f0228bc5a1188dd1a3bcfdd590f824c300bdf184b7339e9e61bdba57a","hands":"10073b63376b9d5e95d6f6b4393f3fa4d8425c182dfc30d5eb12766ed6529536"},"variants":[{"body":"9201bbf5299c31d729867446f90c3001eef02f7834b5d03de7f7c285db1efbdf","muscles":"05cd84feeca4cf1cd2b4f0c8ac9dc978e249ea83b7bcc41bc89b44d17f6d5d40","face":"811bcc2ae72e9559462fb2edf0a1f1f730e1b0ba4b9256b5b24c9c5c5f13412b","hands":"cfd798d57daf23933ea43128909c96f66ae0c1c42614345e55fc32d0e3d9ddbf"}]},{"id":"heng/smile","title":"抬眼微笑","keys":{"body":"b85ff186388a2614e6f19c33bcd101bb3459f4f2d701223a25eedf4ed9e1c528","muscles":"7c7540cf7b3b44e47a76cbdfadcd2c41a1a88f740df201014542455ba683bb95","face":"cbe27c0bf16309e9334557f06f6cf58d6ecd13dc393e21c0cb5e5104b554b824","hands":"0ae34047ce8b0100bccea6ea7da45b19a7a1f1a21b4923b105c5ad93ba6ed436"},"variants":[{"body":"5120e49bac2584c0f43086dcd836262d89e5729472d16a8d89b650e03d2658eb","muscles":"051421df51cd1e5f79daf91a9f4c3ce617709ed0f1bbfdef895d4715dd466e05","face":"f0800f9d494e365c09f7923a75e10723a1d699587bc6d7a7bffb17c993755811","hands":"f7e272154ad195fc3c6ae6d8f32a9791d222715302055634dce847ac99b94137"}]},{"id":"heng/wave","title":"抬手招呼","keys":{"body":"333435074cfc0f2c1372b72ffd9f633deb19e8d3695f6edcf76e7e6bffc9dd2f","muscles":"ab06ed8f1e4ce4c90070e4bfc3f649f82d11cce11a8a6dc7933f9e1ba711ad1a","face":"508dcda599e526a99caa6920b794c1402b51aafcac8e3859e7e105f67c80f9a2","hands":"2175cf383949d21c2ae103e0b00b3659045adc896e57cbaf8500f63607ea09ad"},"variants":[{"body":"6458f53fe77ae4eecd623d7fe1d86eff2198b87ede4d5394dc5dd6a53f3fb090","muscles":"7a680da056074e37f704110499a07702dc4479615f0700d344d3d130083b3332","face":"ec4f6abdf3bc33147167822b2b919efba48d4a66a4e5804008ecc0961f895d27","hands":"511e25d561b890cfd896901d211d964ee26951d31f7f379007ab0c6022f81c55"}]},{"id":"heng/point","title":"伸手指向","keys":{"body":"620aca8d2125f43a83c52d887429d6d9c29f7a30d1fdaae5bcf436dac3e28727","muscles":"c5915d148d0af351fba9509b12338ec7c2fc199443acdf6eee7618dac60973c6","face":"9079199c21975faf4bddd85df1e6c9799c1c7e4ab350f8267e943af7826c4e25","hands":"453178bedf173bbc04503455cc959bcefbc8707d1106535ef6d1d892ed96b2e8"},"variants":[{"body":"91a08d82e99217b8e27287ba2f94a65432b62fa8d0faa416fbd8d33a073b35a7","muscles":"3d0df561d3351ba209838c8dee6fe19c1c70d0e1ed1fc1bbb609ec7bed8c26d8","face":"45715b05ecd1d512a4baf437ab299ef5715003c509a3683d86488e84bf7738ec","hands":"e48fcb422cce95bc6a62a180fb66a4ea20564fe63a4f4fd22a7c1d7d459fc98a"}]},{"id":"heng/stop","title":"举掌示停","keys":{"body":"a873852833e807d743750bcc1949663b679c8c8ff8c30312341d5fe8aa29877c","muscles":"77cf5b6556332d2ea01a1233c294a5b805cf9a01bb1f9ab62bfef304ffdd8165","face":"e40f046f35e7445e5630b116ee37634987c90f43836e490c080b1304fd48b570","hands":"9c18c8d2a80bbb745ac32939ce2ea11f42b1ad733841d86ffa7ba0f02f1a2536"},"variants":[{"body":"75b9d3a31b0fc73072e32bf155d49bebabb370e5d4b7f2f0a554c8746a995404","muscles":"2f82af4ec73131e0f86d2332c30459d8971eea4ad31c496ad5c61f2c907961ef","face":"ebcae65938150f17fe122f8a972e4f242b3d83530d21090d7d42054e41ac7ed7","hands":"e694e7083276d2efe65f60698ea26014c0e899d3101e2c5e60f8803e2ce92f2d"}]},{"id":"heng/offer","title":"双手递出","keys":{"body":"9d9e666d9ff7f0c58d07f3d26293c4c91bf1bb70f9b13c2c5e2e1b220e1eb89b","muscles":"cf7dd219ed3f8ee59a21de8c1f998c55827493c9834c3d27fd18eaa9dca4f79e","face":"0553066f82f48f6f9843955b45237ec3d75d051ddd25a9eacb2883d003ea2002","hands":"d89dae1c692a45ed421b5995b212b4f4f6274649f02c16487837d81504d55577"},"variants":[{"body":"03e1c7464d857433386dfb2e10730b40773eba1b35e699e82dbc1adbb567822b","muscles":"ad7374814180ebe802abb775d1a095db40d6d2af217ce8a7df31d852fd7971cd","face":"4d83332d2df80845816b6077339f8b1a92747daa3b22638416085cb975f0a4e9","hands":"515b380c583315e594eca243c2c5178aefca01120134d844e117098c5818158e"}]},{"id":"heng/grip","title":"伸手抓握","keys":{"body":"888c899b231963f43816016b5ccbf87260d308a49ae8efc9be8b573770682b3f","muscles":"7689efcb86a77f30f148a8cc4e591e51b3414513f810c0243aad7187fd34996d","face":"89aed252bcffb2f04dc314fa443c98fd241540fabb33bdfc28fef94d8086b04f","hands":"7333ee410924fd76302e17e165a370a187b7c939c56c6e73046115d32616ec38"},"variants":[{"body":"0eaf5cc930f2eb373002edcec19588b3c25896645aa4f52ba336564770ee0ddf","muscles":"172626bb98751cc38fb030fb3649f3d2883c06509297fee80e9fd8b39c0a4c60","face":"bc42978aa256baef225128d5c05e8ae1aab8f4d833d45ccc44db9d6b2e5ca405","hands":"3dea61b94a34046a12f43ca6867d746ef36049ea318ed8bca53a5aebdc54789f"}]},{"id":"heng/fist","title":"握拳松开","keys":{"body":"dd3bcb4c65013744665f2d70466c4207b6c81fdaff85e9dbeba15eb20bb3c90e","muscles":"51dfdc4747e380ad3f9945c6c84436513bd682731d224ac987658e46fabc3c20","face":"0dec17b1edc24fad13c8b5d558a0bee1689ffdd6dab51f8599cde34121747e9e","hands":"251b54c51b63689ddc548303507f76dec7a5d663ec3bf372ea84fa41df260208"},"variants":[{"body":"a3ebb4549e9bd423fb0132f33ec26206f7d0b34b7de6ed446dfe6ac0dbb1181a","muscles":"0a97dc383f0a06836ccbccb30b147658558c72585a803811d7f9ce7dc4e68867","face":"a97551ebf715f072128dd1fc03dfeb33feb523552f8cc37a5b41a8ed44910e67","hands":"137e4aa326332d8ca0eb1b286534d2cd94410359b90bfbe4a46ccc4d4c7c0ec9"}]},{"id":"heng/count","title":"依次展指","keys":{"body":"46c5a02a8eb176e2c4ab105e5741a10b8b3bd78388a032cc082b87fdb48995c5","muscles":"71729ca961527621c77b353f46ade3d8754dc251428660e75d67caf78f8343dc","face":"cc907795fc9ff488253819524d856b082277162c4db096834a6437820e55be50","hands":"9374074e57bc2a93502059bf062aa9895254fde0733cab1c9ba74ce86e3d9009"},"variants":[{"body":"a603998c6be5911d07dd8f7e2347d7aeccf590c509f8e56016fd24718b7c2f7c","muscles":"6b8485d32ffa0aff5bf731f723c8727428a5b88b269399345ba0dd57660f5ec1","face":"980ada54b87366184944d109226d824f40cbe8a1691830ede5944cfdf3f90062","hands":"43a8b222d7aa234e143b8244f2b705dc43c78abb3c88566efdb2da1197945c4a"}]},{"id":"heng/walk-wave","title":"边走边招手","keys":{"body":"7684c24642a88dfefe9aecec3590206f70a4c4e96a844854a6f520652b085cdc","muscles":"d94919599d9a5060baf741797bf3a317fba0f974d97154806f408b0ca9cf14c8","face":"be5a0b26df196ad8bb8ac01b8246c849204d05ea4d2d29ce28f15cf8f483f6fe","hands":"91c55f8ff92e059fdcc1a2ea9262270deefdd507e7e180217a176a040f922bac"},"variants":[{"body":"b309a661cc645611d5e2b2cb4d94380f47b0ef1df33a92b5e65f4f69243212f2","muscles":"d94919599d9a5060baf741797bf3a317fba0f974d97154806f408b0ca9cf14c8","face":"be5a0b26df196ad8bb8ac01b8246c849204d05ea4d2d29ce28f15cf8f483f6fe","hands":"91c55f8ff92e059fdcc1a2ea9262270deefdd507e7e180217a176a040f922bac"},{"body":"acfeea85148b2bf4fbc5fd9d8df3abe25640e9260b1b71ba5b0812944676bbbb","muscles":"856936b26f91cb431502367b085778b68c153e467df7fdce91fc53bc96eb07c9","face":"2ed9091ddd3355a0d64018fcaf02196e8424d4b031add29b3064c4197a12cc28","hands":"feace6ec122620727122b7fb9175c9a2aace6c96b37dbde8e5a5dcdfa8fbb81f"},{"body":"22cff11af09e1a1c1644e16dd00e961d1941ebb51e10e7ac18c551e5deae7232","muscles":"856936b26f91cb431502367b085778b68c153e467df7fdce91fc53bc96eb07c9","face":"2ed9091ddd3355a0d64018fcaf02196e8424d4b031add29b3064c4197a12cc28","hands":"feace6ec122620727122b7fb9175c9a2aace6c96b37dbde8e5a5dcdfa8fbb81f"}]},{"id":"heng/nod-smile","title":"微笑点头","keys":{"body":"cb16c845c04adc2372e56b55466fd8ddfd5e275054a2d413ee801589742c90c4","muscles":"b5c8832b9fdad2a59ada7e381eba12ab41879affb0d70fec449bc27027520844","face":"a1b721e6686bd667dd6d7b29df3bffc687c29cf15ab8f5befb2f1946d6e43132","hands":"309d9c36e04b26d4bc3c27d1715ccdb47c2f38d32029fc3c13540a672c15e48e"},"variants":[{"body":"6110fec7b9af69489aef04971f7ba26abe09d59f92821106b6f1ab9c8ca74189","muscles":"c45331943882fcc9809f1065488cb3e23f0b0d71d51f9cfd70d3179901423693","face":"85b8c38529173a8be041dd71c80691a614b23c9edcae5fce6b7f36983290c1a7","hands":"b73fee7936c98171c3fd9213175e3a91a32ff51c306146673fb63896ab3f31d0"}]},{"id":"heng/look-stop","title":"转头举掌","keys":{"body":"910e2290ee490fe6a4a7ba2c5d0dddaf1eda2c67ecfd4040bd17d17e11593cbb","muscles":"0489586bd59d397c81b5f77875fe40b26c9b292608f517d08104a60c811ec027","face":"065286c9c9b3c035ca5c3eea438b473dca8476b40e8e83ae700868813f0209c7","hands":"38ca808e50b021412d903bd754dd2d176134c388b5502b6a9a98d731c71c7fd2"},"variants":[{"body":"73ea5777a0f0a7a6eaf267e549feede621de78e1f2cd51204418d1df05dae41d","muscles":"988512bf168fd584b491f39fd32cb21b8fb290d717e16cf39325ce708c174465","face":"38efe635b2367526ac6651fc3746b42c14aeaf09df10e61c3a100305f86d8d88","hands":"05c1cd4a7626ae5258fe66b0c7ace26a2212bb018065cbaf06cf7800be927636"}]},{"id":"xiu/idle","title":"呼吸待机","keys":{"body":"a7a9f5140d93ff71e7fb117e3d962f3558618585e64e4620a4deca519abd0925","muscles":"6bda013d973759cedd59bd5960ce831be4b2980d23c16d773db774ae2758c223","face":"beba085ca0307f9ddcab6d8f57ef0ea2624ac4869d10b7d416b84eddff8c34b4","hands":"fa0ec5548199b7b34938ffeed5ea025541b77553d9150b35a920d3f00827a44a"},"variants":[{"body":"58331d6cdf8c2409af929c0ddd41a68d6006105657a32537c3b5d772f405df62","muscles":"7446cec97cbb8688be0dbe64fc47270a3ad2d1bd56a75d382201a99c5e16704e","face":"48f9b928f3d655e17cc4f89ad0fec88a55ea3c84cb2faa695726b932ec73d161","hands":"1c18e5359ea03c9d4ae2e33adbe0772728a42c9c68b07b4288a96361a8eb2bd2"}]},{"id":"xiu/walk","title":"自然行走","keys":{"body":"0e66dcfb212783070d728dbac49e120d01423d0b54d800128fa2a2861fb29ccd","muscles":"387794078370af239558219cc130d4853cab56120e443429577d87362a5bd924","face":"14e66b37e3479a43c3bdf90cc626202c68dd49e664034ba94bc4aaa9f4772962","hands":"709313432fe7353aa7d951aecf990a19dadac617e3fb1e1b33042131a005ad9a"},"variants":[{"body":"a9cfb6c921b24d9ac96bc7252786ec69ada9ae6da20b22478af387973bb531a8","muscles":"387794078370af239558219cc130d4853cab56120e443429577d87362a5bd924","face":"14e66b37e3479a43c3bdf90cc626202c68dd49e664034ba94bc4aaa9f4772962","hands":"709313432fe7353aa7d951aecf990a19dadac617e3fb1e1b33042131a005ad9a"},{"body":"8d1e8149c911e73da93dfb66f4e58f05d716653c02bad935f8bf6fe161136078","muscles":"072d5ec44b7e40e20af65c840d344c27b1f1a43ea936a8830310559137958c8c","face":"2437137e83be93609666666642fb6f24e9c980acd478781ae9fc2816f671c25d","hands":"729ce695d146e0337fb59d2b3c13d6ed4823657367169a6979b48192c6da7bc9"},{"body":"eba217290800721e78c1c67c08722e09575f5b967a1d134cf929e7b45186220f","muscles":"072d5ec44b7e40e20af65c840d344c27b1f1a43ea936a8830310559137958c8c","face":"2437137e83be93609666666642fb6f24e9c980acd478781ae9fc2816f671c25d","hands":"729ce695d146e0337fb59d2b3c13d6ed4823657367169a6979b48192c6da7bc9"}]},{"id":"xiu/run","title":"跑步","keys":{"body":"fac3616443fbd47e9721b22314664fe7e330a716430b74b298855a6ee4ba27c3","muscles":"dd620d2f42932c315a78f085a266abe99963a3a447ce0d4e0514d4caa60bd0fd","face":"5d83137c4eb86b59d04b3fc84728ba5097074ca457056e37c15165d5b353c45a","hands":"761e12654e6602c385bc27b258c72013e8e41700df6be0aef8556570914e1b33"},"variants":[{"body":"11d77b26509fcfa5b1b1569b4ec90cf03ac0017490f7ec43555eab010403b706","muscles":"dd620d2f42932c315a78f085a266abe99963a3a447ce0d4e0514d4caa60bd0fd","face":"5d83137c4eb86b59d04b3fc84728ba5097074ca457056e37c15165d5b353c45a","hands":"761e12654e6602c385bc27b258c72013e8e41700df6be0aef8556570914e1b33"},{"body":"e34c47cd1250437c4fdcf5fb52182e6396617c009bae078cf6dfd0341cdcef1a","muscles":"c1851a10745d563a9e68e788481559528cdc5e92018d1fdd48503adf478f60c3","face":"393f004dd9f16e205dccc49c155bc2b73c40bdd71fb249999aa9e763789408c8","hands":"bef8a5c4fd63673b8f6058078275ab447dff0b4e134d17bdc6741079d7eafa20"},{"body":"edbfdeaa9e648da1ed262e2f6e95dae443511771dfa99d6d1cdfd3f142c97c99","muscles":"c1851a10745d563a9e68e788481559528cdc5e92018d1fdd48503adf478f60c3","face":"393f004dd9f16e205dccc49c155bc2b73c40bdd71fb249999aa9e763789408c8","hands":"bef8a5c4fd63673b8f6058078275ab447dff0b4e134d17bdc6741079d7eafa20"}]},{"id":"xiu/jump","title":"原地跳","keys":{"body":"110bc1cc10b755445947875e982faf750bcdcec9e91db08bae3c93625dec0642","muscles":"95a62279cf675f9073a5c3cf60c95586a99aad2c5b1eafd9fece9d7c49a43638","face":"fdb0fc84a7d623b729470b60c40ec0e93a7685b601be6c355596a6b8365e0cc7","hands":"f856a76eff78e4bc217bf48257103b1683b07648640c3f711c0c554b48e4fe1e"},"variants":[{"body":"c1707b946596aeb1ab05734c09ffeff99ea82c263a6048ec8d371ac68cb45879","muscles":"ba522bd80f2f961538d51e6972d66ca18a2f5c5ed82c66f85578fa23d6004a99","face":"7e5414432e345ef8edfab0bf7fbbbc24247ab092a34183477752fb57e78450cb","hands":"2ed730a01a9c6c96422de5b3f41730dcc011d4ad04378cd8a283cbb292b57344"}]},{"id":"xiu/jump-forward","title":"向前跳","keys":{"body":"70896ab4102d14db1415fdec4a4cceda636afb18da991495bd12452e64672e02","muscles":"2c417a4ddaecc9991799aa340d6f430285751914f7012da324e406589f936d47","face":"fdb0fc84a7d623b729470b60c40ec0e93a7685b601be6c355596a6b8365e0cc7","hands":"f856a76eff78e4bc217bf48257103b1683b07648640c3f711c0c554b48e4fe1e"},"variants":[{"body":"90635747dc098809205ff50d4d8cbab76a8f24807ce0542516b41bdcba549242","muscles":"2c417a4ddaecc9991799aa340d6f430285751914f7012da324e406589f936d47","face":"fdb0fc84a7d623b729470b60c40ec0e93a7685b601be6c355596a6b8365e0cc7","hands":"f856a76eff78e4bc217bf48257103b1683b07648640c3f711c0c554b48e4fe1e"},{"body":"adcae540220d8a19a92e9b3562893b0d8ab26728d5bc49120025d63c736c0381","muscles":"8a17b0cc909c2abeafead47350eedef56929d19bbe7be885ea2406f7f78e5920","face":"7e5414432e345ef8edfab0bf7fbbbc24247ab092a34183477752fb57e78450cb","hands":"2ed730a01a9c6c96422de5b3f41730dcc011d4ad04378cd8a283cbb292b57344"},{"body":"7b248dd20780687414e4884c92ebe7133f2f9050db0fd564c0557aa4624ee8ef","muscles":"8a17b0cc909c2abeafead47350eedef56929d19bbe7be885ea2406f7f78e5920","face":"7e5414432e345ef8edfab0bf7fbbbc24247ab092a34183477752fb57e78450cb","hands":"2ed730a01a9c6c96422de5b3f41730dcc011d4ad04378cd8a283cbb292b57344"}]},{"id":"xiu/turn-left-90","title":"左转90°","keys":{"body":"fc3755951c32de61c1133e64d25646d4433ca26236456901ef4d7f7ed22e52be","muscles":"3cfe478b9b175bc3501a67051498f5514ee6d789b12edd436adcb3f24085be5c","face":"3ca2201f3caa85e8ccc5456e4f017016ac37746aa2d9db44e78c907813f5f42e","hands":"e5b0bd20e3a39387c2c5630e17a574dfb31c529bcb0994917942a3bab2b73ca6"},"variants":[{"body":"88da88c3f6993df5865f5433f0add77d8d621ba875729060f155f2b87c87d2f2","muscles":"138c270b93b39d5fc76f688bbe0b616dca0de6888750f41525bba2fbcc236466","face":"b58163b8f9dfb1b1999ade3cffa4849c68c51afc3dca88fbcffc2a5974d19fa9","hands":"a168190e2934bd99134ae69c573155c93611aa033637fade3411a9e1b45f7de0"}]},{"id":"xiu/turn-right-90","title":"右转90°","keys":{"body":"d06c504d6888ed1c850ad40cff65422032e25b6020917e502df8038c3471a82b","muscles":"18d9035940d95d0d0f33f39d0d7c0c2f6255406b83e30f60d79b038e30e86de2","face":"2048872e351464c3ae020c5aa7c1e8ae052b5e4aea7f130d18eda91a21488b3a","hands":"e5b0bd20e3a39387c2c5630e17a574dfb31c529bcb0994917942a3bab2b73ca6"},"variants":[{"body":"b0bb7b0d636ef0503ffd5a362f60b47ddf4ae0893c70a6ff5f5fd976b3107dc2","muscles":"9a3bef2c82cb4edd0867e4d6f7e443a24fc3647b07577b2faa55b811fdc83b87","face":"3d4091c3357d407015ab067b7ce7f166c4c7e4f21e5e8f82531103c8d6031d36","hands":"a168190e2934bd99134ae69c573155c93611aa033637fade3411a9e1b45f7de0"}]},{"id":"xiu/turn-left-180","title":"左转180°","keys":{"body":"e4d0075fb7668e9225f53cc4e1644be1d9167b9ee3525118584a0fa30d94a9aa","muscles":"f0811c7899ab529b58bbfa34f215d27200f1fe322232541471e3a59ab1bcd510","face":"ae8e7b45e0c2fd68fc02342fa97e2d35939553eb20f56a1a06d16c286f1fae6b","hands":"92e75bccaac2aec5edf5c335278a09f08c17aee9f5a845ba2d0f51d4c9cf23a0"},"variants":[{"body":"134cecde7e08508311be52d6afdb1c57fdf92487e5b408df8e1c1e9e86e014e1","muscles":"9b5df752ee7e8b1fab053f9518806cfca19c588ff460c55d3825fc0f4627af96","face":"fc95e0c601d793b3d974c05302655e3b049a04a8940a8e9c7fd3e1717adc6afd","hands":"178b22fb4856e3dffd7220c985f8960d2feeb62e874f0f5e8014f39c887851e8"}]},{"id":"xiu/turn-right-180","title":"右转180°","keys":{"body":"0911cf2e6cdc1d64cf0be2c6a85c9b33b1a67dd7d55bbd768f90c733b1cf4852","muscles":"1276d6e1aa0bbbe7a9de2e81994e310c976cc9f62bbdb5eca3e208fbe420ff99","face":"52a1e166d05b53008671020addbc8c2287decd8ec9dcd1488dc16cf0c6c7d55a","hands":"92e75bccaac2aec5edf5c335278a09f08c17aee9f5a845ba2d0f51d4c9cf23a0"},"variants":[{"body":"82ab379c85440f5e24598856fc8a4193348d0cdb3d34756415265b0b2ab83423","muscles":"757c96eac6b5a5f12dd6fb2598155aa8235a926e765b17f521750f44ccdf6113","face":"93dc8fe244f64e2532fb9b086c83df9232793a9cac200ea5d63b9d56926c7f4d","hands":"178b22fb4856e3dffd7220c985f8960d2feeb62e874f0f5e8014f39c887851e8"}]},{"id":"xiu/squat","title":"屈膝下蹲","keys":{"body":"eeba50dcb25d2cfe73be8afdbd787aa51956fe854cf57a12880615505bc4d2c9","muscles":"aef901aed2d980b3c3026712fa1e14bc0ff00b66418bd79fde7cc6137d3da713","face":"d42d36aea4ec317c8a219577c6c2c1c5a62cbd7a540d03ab9202abe8144134fe","hands":"6cff0a34ae18fd69a5384c19abe0605436e5ede9191db0b954e3b9c300f5ec3f"},"variants":[{"body":"e6d4dc0238902d2f5f2383079d1f42f72be1714e0c3c184835c681ec5e737e6d","muscles":"74f6f27f2be00ebb11f577afbc498ad9f1d8b2550426d8a3722898b39c8d365f","face":"b6ed262b060f3568aa27eb0e9ce02ae9389d4939af7ef18eac01ebb89145e81b","hands":"4908a9d0e18391390f95e2952e08f46aab954fa667a4d1ef7060fbf2c68595e1"}]},{"id":"xiu/bow","title":"俯身致意","keys":{"body":"f9628be8af2b07e195d6f1934de8a61399c20aba42d5de6e2e0e525b636b99f0","muscles":"4379aa52575cbae18d04192997f84f6b96e8ff663817e3d0b21f8a56f7bb89d7","face":"6364c8e551dfeb54478404d684f4e74d9fa714f3f168e1d3237721350b27e5fb","hands":"c09493c45e8b5793010acfa40e24273fdd1d3745ebad3b77849554ff40ecda5e"},"variants":[{"body":"2f35611eabe29e44b974344fc1ce2b3f519ede9c024fead25bccbe7f597a37f9","muscles":"73cee9ed44a98605f86ce935f18092e78e7621e94d2993cbe88c3acdaf408520","face":"a8c76daaf4f654161592437645e220ff4390aed81893b2271dbb990eebd6f7f3","hands":"4f6a2209a11799c382dea6d21a784d95228244f012f7c506bc8552dec3cb9612"}]},{"id":"xiu/nod","title":"点头回应","keys":{"body":"61f7678a42f5331e00af278e1867b2b5c8aa135a7ddd5ed7a3d233f7106d3db7","muscles":"1b1ee18dc92ccefdc3a38bad4df22d5f79261adef9b65d57d32fac4cd03652c4","face":"f44387df1b4c2c78900f8f30a88e6a90f0a9e4c351169f2e85740d21458f790f","hands":"72b145c6ddd4137ab2fdee5c400175833b660bb194e327a39a2d34a36f82dce2"},"variants":[{"body":"3875510c6a782b812a724ac226305923e107fae99eb125ed6c52b1f088acd2ea","muscles":"b1a47eb87c7665877c204910ad0038a05c6e11ec0f2836d3e5c91a212f5b4f44","face":"fb34beeeba839a0d6ea16143550f958270b1ae447c29d0dab79a127d5ecb5d87","hands":"766abcfe8aef568d97ef092e4e2121a92efe5f335e34bee4db2f18606fd5295c"}]},{"id":"xiu/shake","title":"摇头婉拒","keys":{"body":"ce7e717c5e95293ca7dae729bcdc2bc3d55e930cf3c6329f37bb956c5a9c515a","muscles":"636210a7e1f8697e02ea51e682ee2b8eee84111f7ec37c9e0602138d2b4603a4","face":"e3b2cf1dc73cd9e0577ad6dccf20139d6996962983575d711237f14ef0c68296","hands":"42419ff9515a6d1d581e2b5bb0a44c01896c0e9bda33e7dffe66107382437e34"},"variants":[{"body":"debc9c26580d16f58e4020602549939284896727dd2cf52579611d242fe44eb1","muscles":"5de39d15768e9b90ff7597088a4af415e6aa5d93d7d73ccc3547a0cd5609af51","face":"99b42db258d67ce1bc94ce4649a4897f5e1fa5d560fe95ad84e73fe025b69d0b","hands":"614fe6fa5c9ed4da36aad92450f4067d9797b851214cf9061464d66f62ff62b6"}]},{"id":"xiu/glance","title":"侧目回看","keys":{"body":"9f139b08d7f4d690b5893d8ee31d73e4d4971bc7320f0f4968c7e8d88efa2af4","muscles":"feb2aeaac8faf4238ac8d4d994f4228956decbb45397d2676bc7cacfff8d464b","face":"da7dbcccc15570971d9da5e247a067bc0277850e0637d8f870feed447a5c7bc3","hands":"300628729fd45e1fa535a23c003ed9c225c83150ca6af52384ad5ebf5de32e91"},"variants":[{"body":"ad6ce2741d581515bc517c31c244051e182c4cb94ca9607be4032b523681cece","muscles":"b62034db19c99546b69f6882a820c63b66fe47a8b71d1cb1a5e9c5665cb83ebe","face":"fb4e2dc093b403fb4d79613c727d5b6c64717b60558a7fdec528870cc426ead3","hands":"05150444a7e19eb39a96629250d18bd31cc0a200801d8790322df9f558381b99"}]},{"id":"xiu/startle","title":"惊讶后仰","keys":{"body":"9ccad2ef57aa21c8ccbc346fa70242bd07896b048b2a628d785520d7b962cbe4","muscles":"d530111257ba34ecb2d78d4cb262de9b816db53fde9106d2e9dfea9733ede3f7","face":"6645903f0228bc5a1188dd1a3bcfdd590f824c300bdf184b7339e9e61bdba57a","hands":"10073b63376b9d5e95d6f6b4393f3fa4d8425c182dfc30d5eb12766ed6529536"},"variants":[{"body":"e1f238c1a3f14e230c4f9d238838777628bfa1c2dc40d61a9f5ef515449e3ff8","muscles":"ce68faf0af6b34b97f824c671d003de41d58907bacc975bf5993c2f220e1af14","face":"811bcc2ae72e9559462fb2edf0a1f1f730e1b0ba4b9256b5b24c9c5c5f13412b","hands":"cfd798d57daf23933ea43128909c96f66ae0c1c42614345e55fc32d0e3d9ddbf"}]},{"id":"xiu/smile","title":"抬眼微笑","keys":{"body":"3bd4aa8ced2b69f4dfa421395eb76db4158d6967786369638a3f81f13de0eb11","muscles":"a353cfb1eafaba8e070f8cc75866849a8331afddf1a3df332475c561283305af","face":"cbe27c0bf16309e9334557f06f6cf58d6ecd13dc393e21c0cb5e5104b554b824","hands":"0ae34047ce8b0100bccea6ea7da45b19a7a1f1a21b4923b105c5ad93ba6ed436"},"variants":[{"body":"6b4e63247cf431337d8438452cf12510500878f290bc0935ca37e263da86ed8c","muscles":"53e36356aba6feb6c712966bcf6d4d857ba90e492570a4a98a13d86444db8b99","face":"f0800f9d494e365c09f7923a75e10723a1d699587bc6d7a7bffb17c993755811","hands":"f7e272154ad195fc3c6ae6d8f32a9791d222715302055634dce847ac99b94137"}]},{"id":"xiu/wave","title":"抬手招呼","keys":{"body":"a51a65d2478a4b04d463743949a1e07d473dc5fce73924c518f3f591b7880d01","muscles":"68c63190294c5b3fe75be24fa0c38ff0436df148a8c107485d7d457639b04714","face":"508dcda599e526a99caa6920b794c1402b51aafcac8e3859e7e105f67c80f9a2","hands":"2175cf383949d21c2ae103e0b00b3659045adc896e57cbaf8500f63607ea09ad"},"variants":[{"body":"e7679b8d716359de649fe5c6feb52bf97338c48623cf4d35b6327d33ad43dd16","muscles":"335bac394affa69267123664505abb9fcdd7b880ccda15791b6c57aa0393455f","face":"ec4f6abdf3bc33147167822b2b919efba48d4a66a4e5804008ecc0961f895d27","hands":"511e25d561b890cfd896901d211d964ee26951d31f7f379007ab0c6022f81c55"}]},{"id":"xiu/point","title":"伸手指向","keys":{"body":"b0eb04ba4d0bb22ae1a0d6b3889e3c9473cd37840c9b63f6ba5a0c7aa97bddfe","muscles":"bf88788520c3dd16dbcdb0f9dab5290832c1a69e4af2c24548ce0b0b40e6780a","face":"9079199c21975faf4bddd85df1e6c9799c1c7e4ab350f8267e943af7826c4e25","hands":"453178bedf173bbc04503455cc959bcefbc8707d1106535ef6d1d892ed96b2e8"},"variants":[{"body":"cce9141c31da3df7afffc9ccc48a480ae9daa2a5370feb470ca651e0629f7a5a","muscles":"228cc97008b645aadbaf6a00d5b73d8a240cc4aea73f2afa5c3a033be72e27f8","face":"45715b05ecd1d512a4baf437ab299ef5715003c509a3683d86488e84bf7738ec","hands":"e48fcb422cce95bc6a62a180fb66a4ea20564fe63a4f4fd22a7c1d7d459fc98a"}]},{"id":"xiu/stop","title":"举掌示停","keys":{"body":"3fcc9a3ea0e95aa16d1184e26366c355431dfbbaf8d94ac93f9535a98380d228","muscles":"f87130948ae20cc80672edf09a8bde242491c71b27dcb47c4e350a31dcacf79e","face":"e40f046f35e7445e5630b116ee37634987c90f43836e490c080b1304fd48b570","hands":"9c18c8d2a80bbb745ac32939ce2ea11f42b1ad733841d86ffa7ba0f02f1a2536"},"variants":[{"body":"8cf4598dd763af93772b42fbe363fb6a14b34dcec8e3779daaaa0b16bc31b3b1","muscles":"89ab4ffbed11708e22566c307e0baa2ef99fede59e8542640ea20cce334c432f","face":"ebcae65938150f17fe122f8a972e4f242b3d83530d21090d7d42054e41ac7ed7","hands":"e694e7083276d2efe65f60698ea26014c0e899d3101e2c5e60f8803e2ce92f2d"}]},{"id":"xiu/offer","title":"双手递出","keys":{"body":"0ba5230c5cf4fd4cc69edbf9cfbe4f5f4176ddf864cbe7ca4cdb5f9cc4edc7b8","muscles":"99ee7098740826c4a495728d53b2d7633e18462d0eabf522c4482ba379fc113a","face":"0553066f82f48f6f9843955b45237ec3d75d051ddd25a9eacb2883d003ea2002","hands":"d89dae1c692a45ed421b5995b212b4f4f6274649f02c16487837d81504d55577"},"variants":[{"body":"ce0cb41b4a85cca7bf651f30049cc123a624da5e7daee6bfbae7d0eb39943846","muscles":"87585f00c36ff9b26fabe803e08e4e108df1b6e6e52308726a3710a776ee5322","face":"4d83332d2df80845816b6077339f8b1a92747daa3b22638416085cb975f0a4e9","hands":"515b380c583315e594eca243c2c5178aefca01120134d844e117098c5818158e"}]},{"id":"xiu/grip","title":"伸手抓握","keys":{"body":"8b4185482a32df1060645aa170af347a98b5c01b442cca889c6b904b63fe63f7","muscles":"e87d73503438503d5c1ca3fff95e18a6f6a90a2bcb91957c9633d8517dc7d86a","face":"89aed252bcffb2f04dc314fa443c98fd241540fabb33bdfc28fef94d8086b04f","hands":"7333ee410924fd76302e17e165a370a187b7c939c56c6e73046115d32616ec38"},"variants":[{"body":"89b6ba4940d6042888e6919d2a0f0f37302db5a5d6c34352acd6a1f45aff085c","muscles":"0660378bcf969ff4b355695b9704bad8a97d0625c4cde2ab878ce06aaf58ab80","face":"bc42978aa256baef225128d5c05e8ae1aab8f4d833d45ccc44db9d6b2e5ca405","hands":"3dea61b94a34046a12f43ca6867d746ef36049ea318ed8bca53a5aebdc54789f"}]},{"id":"xiu/fist","title":"握拳松开","keys":{"body":"1803c78ef6b3e4f752a93926fbe04518f47458c9c1fa87f0aa15724fccda06b7","muscles":"36fdaf7fcffb0e56563062927e7d481330864e07708908a88357734c3eff69a6","face":"0dec17b1edc24fad13c8b5d558a0bee1689ffdd6dab51f8599cde34121747e9e","hands":"251b54c51b63689ddc548303507f76dec7a5d663ec3bf372ea84fa41df260208"},"variants":[{"body":"b27369feac7254161513c06b94e99f1d4233c8c7dc795c0e279389d4d012b0f0","muscles":"fb127cf214045431ed35f40938830035e4e87e66e7e56809ed6d30ee3e5626b7","face":"a97551ebf715f072128dd1fc03dfeb33feb523552f8cc37a5b41a8ed44910e67","hands":"137e4aa326332d8ca0eb1b286534d2cd94410359b90bfbe4a46ccc4d4c7c0ec9"}]},{"id":"xiu/count","title":"依次展指","keys":{"body":"ad998ee5a6f204414bd422919ed89af3173fbf0cd6f988d0c514c80cf6cce298","muscles":"c9ac1713286fd55b06bc52926205bae04a625596d34021c361b43f41e680fb32","face":"cc907795fc9ff488253819524d856b082277162c4db096834a6437820e55be50","hands":"9374074e57bc2a93502059bf062aa9895254fde0733cab1c9ba74ce86e3d9009"},"variants":[{"body":"36b4f7db77c1aa24e325cca2c93d01151242a6753f60eb3ffd72c519bef4c1bb","muscles":"b0c935059d9fa2571a228cc2edcbef5563574eaba207c6a1c41763b28c2926f6","face":"980ada54b87366184944d109226d824f40cbe8a1691830ede5944cfdf3f90062","hands":"43a8b222d7aa234e143b8244f2b705dc43c78abb3c88566efdb2da1197945c4a"}]},{"id":"xiu/walk-wave","title":"边走边招手","keys":{"body":"1a4b3b3e07ecc43bde74e53dbd7ea38218df932d9c071703c7927fdf4fb92b19","muscles":"d56c3bae8337baea8fec7543e58b84724a14db49e561374049525a1799cd221c","face":"be5a0b26df196ad8bb8ac01b8246c849204d05ea4d2d29ce28f15cf8f483f6fe","hands":"91c55f8ff92e059fdcc1a2ea9262270deefdd507e7e180217a176a040f922bac"},"variants":[{"body":"c4c4dd846f18b93842b852df4132ef5677eeece13668d47bb6037d2d393da142","muscles":"d56c3bae8337baea8fec7543e58b84724a14db49e561374049525a1799cd221c","face":"be5a0b26df196ad8bb8ac01b8246c849204d05ea4d2d29ce28f15cf8f483f6fe","hands":"91c55f8ff92e059fdcc1a2ea9262270deefdd507e7e180217a176a040f922bac"},{"body":"81a4cd773fb4f04e2a161bd73480d42c3f93526e63952b2e83561de6ea9ea04d","muscles":"3af1d969230f3460e2842582c1b2745047495165c2a922df548e4d59cfb123f5","face":"2ed9091ddd3355a0d64018fcaf02196e8424d4b031add29b3064c4197a12cc28","hands":"feace6ec122620727122b7fb9175c9a2aace6c96b37dbde8e5a5dcdfa8fbb81f"},{"body":"9a3017f76c235f4b3c5fdc48db6750ca8b410ff6d61a09deb74d435dfbcba76d","muscles":"3af1d969230f3460e2842582c1b2745047495165c2a922df548e4d59cfb123f5","face":"2ed9091ddd3355a0d64018fcaf02196e8424d4b031add29b3064c4197a12cc28","hands":"feace6ec122620727122b7fb9175c9a2aace6c96b37dbde8e5a5dcdfa8fbb81f"}]},{"id":"xiu/nod-smile","title":"微笑点头","keys":{"body":"ac32075ecfef923f2ac2c043bca814594b04a6c1592edbb23d8ed719cbf18fba","muscles":"e1e9dfd5780896d5b769a30b4c2772c99c9b4d14e15ccb6aace7f1221d98e24f","face":"a1b721e6686bd667dd6d7b29df3bffc687c29cf15ab8f5befb2f1946d6e43132","hands":"309d9c36e04b26d4bc3c27d1715ccdb47c2f38d32029fc3c13540a672c15e48e"},"variants":[{"body":"21f76fe3e3402fca9688341a8dbb7d3d175f0b519a5576cb2701b13226b1a0dd","muscles":"363a08cfb5aee892cc3b78d66f18ae5b90be78f4d7437188be7fe390014ffe20","face":"85b8c38529173a8be041dd71c80691a614b23c9edcae5fce6b7f36983290c1a7","hands":"b73fee7936c98171c3fd9213175e3a91a32ff51c306146673fb63896ab3f31d0"}]},{"id":"xiu/look-stop","title":"转头举掌","keys":{"body":"a1a2b6ee3231889a4ab07955bbdade2090bd59c6f80f156efe544272020b4f50","muscles":"6680eab0527265c4dcab37fb5a0749a80e1baf903985eb39bcf8e1a26a98090b","face":"065286c9c9b3c035ca5c3eea438b473dca8476b40e8e83ae700868813f0209c7","hands":"38ca808e50b021412d903bd754dd2d176134c388b5502b6a9a98d731c71c7fd2"},"variants":[{"body":"301e9026ffcefab35f04e1c1ed285568fa286044c20e3883b23281a1a0fe779f","muscles":"e745797fb6d74eab8b4dfa4b8eb9e8ea48eebdd38c142e094ee70b3a8f0313ac","face":"38efe635b2367526ac6651fc3746b42c14aeaf09df10e61c3a100305f86d8d88","hands":"05c1cd4a7626ae5258fe66b0c7ace26a2212bb018065cbaf06cf7800be927636"}]}];
 const unit0=(()=>{
 // All four flags describe output capabilities. Body motion is always present.
 // Hands means finger articulation, not loss of the two v1 wrist slots.
@@ -893,12 +956,78 @@ function createRig(id='heng', options='basic') {
   const rig=compileRig(joints);
   const rest=solveFrame(rig,new Float64Array(rig.frameStride));
   const bind=Object.fromEntries(joints.map(({name},i)=>[name,rest.positions[i]]));
-  const height=.08-bind.leftFoot[1]-.012;
-  return Object.assign(rig,{id,layers,character,offsets,ends,bind,height});
+  // Straight legs in the bind pose. Animated neutral keeps the knees soft.
+  const bindHeight=.08-bind.leftFoot[1];
+  const height=bindHeight-.012;
+  return Object.assign(rig,{id,layers,character,offsets,ends,bind,bindHeight,height});
 }
 
 return {SIDES,DIGITS,signOf,clamp,add,sub,times,mix,smooth,createRig};})();
 const unit5=(()=>{
+const { DEG2RAD, axisRotation, multiply3, multiplyVec3 }=unit2;
+const { add, sub, clamp, signOf }=unit4;
+
+// Measured from the ankle. The same profile defines the bind mesh and IK contacts.
+const SOLE = { height:.08, center:.059, radius:.130, width:.064 };
+const HEEL = [0,-SOLE.height,SOLE.center-SOLE.radius];
+const TOE = [0,-SOLE.height,SOLE.center+SOLE.radius];
+
+function yawVector(v,degrees) {
+  return multiplyVec3(axisRotation('Y',degrees*DEG2RAD),v);
+}
+
+// Step gives the neutral sole position and minimum ground clearance. While
+// rolling, pivot the rigid boot about its heel or toe without moving the pivot.
+function ankleTarget(rig,side,foot) {
+  const width=rig.offsets[side+'UpperLeg'][0]+signOf(side)*.014;
+  const pivot=foot.pitch>=0?TOE:HEEL;
+  const offset=sub(pivot,multiplyVec3(axisRotation('X',foot.pitch*DEG2RAD),pivot));
+  // While airborne, blend through a level foot. The heel/toe minimum alone
+  // has a cusp at zero pitch, which creates a visible kink in the knee path.
+  const sine=Math.sin(foot.pitch*DEG2RAD);
+  const blend=Math.min(.092,Math.max(0,foot.step[1])*2.5);
+  offset[1]+=SOLE.radius*(Math.hypot(sine,blend)-Math.abs(sine));
+  return add(foot.step,yawVector(add([width,SOLE.height,0],offset),foot.heading));
+}
+
+// Solve in the foot's sagittal plane so the knee follows the foot around a
+// turn. Re-express the rotations in the established v1 ZXY and XZY channels.
+function plant(rig,side,root,target,bodyYaw,foot,turn) {
+  const hip=add(root,yawVector(rig.offsets[side+'UpperLeg'],bodyYaw));
+  const [dx,dy,dz]=yawVector(sub(target,hip),-foot.heading);
+  const upper=-rig.offsets[side+'LowerLeg'][1], lower=-rig.offsets[side+'Foot'][1];
+  const d2=dx*dx+dy*dy+dz*dz;
+  const knee=Math.acos(clamp((d2-upper**2-lower**2)/(2*upper*lower),-1,1));
+  const roll=Math.atan2(dx,-dy);
+  const pitch=-Math.atan2(dz,Math.hypot(dx,dy))-Math.atan2(lower*Math.sin(knee),upper+lower*Math.cos(knee));
+  const swivel=(foot.heading-bodyYaw)*DEG2RAD;
+  if (swivel===0) {
+    turn(side+'UpperLeg',pitch/DEG2RAD,0,roll/DEG2RAD);
+  } else {
+    const m=multiply3(axisRotation('Y',swivel),multiply3(axisRotation('Z',roll),axisRotation('X',pitch)));
+    turn(side+'UpperLeg',Math.asin(clamp(m[7],-1,1))/DEG2RAD,
+      Math.atan2(-m[6],m[8])/DEG2RAD,Math.atan2(-m[1],m[4])/DEG2RAD);
+  }
+  turn(side+'LowerLeg',knee/DEG2RAD);
+  if (!foot.pitch) {
+    turn(side+'Foot',-(pitch+knee)/DEG2RAD,0,-roll/DEG2RAD);
+  } else {
+    const m=multiply3(axisRotation('X',-pitch-knee),
+      multiply3(axisRotation('Z',-roll),axisRotation('X',foot.pitch*DEG2RAD)));
+    turn(side+'Foot',Math.atan2(m[7],m[4])/DEG2RAD,Math.atan2(m[2],m[0])/DEG2RAD,
+      Math.asin(clamp(-m[1],-1,1))/DEG2RAD);
+  }
+}
+
+function solePoints(rig,pose,side) {
+  const i=rig.nameToIndex.get(side+'Foot');
+  const at=p=>add(pose.positions[i],multiplyVec3(pose.rotations[i],p));
+  const heel=at(HEEL), toe=at(TOE);
+  return {heel,toe,height:Math.min(heel[1],toe[1])};
+}
+
+return {SOLE,HEEL,TOE,yawVector,ankleTarget,plant,solePoints};})();
+const unit6=(()=>{
 const { clamp, smooth }=unit4;
 
 const FACE = [
@@ -921,9 +1050,9 @@ function blink(t,at) {
 }
 
 return {FACE,expression,blink};})();
-const unit6=(()=>{
+const unit7=(()=>{
 const { add, sub, times }=unit4;
-const { FACE }=unit5;
+const { FACE }=unit6;
 
 // Shared indexed surface for the browser and glTF. All vertices in bind space.
 // A row is [y, xRadius, zRadius, zCenter?, xCenter?, skin?], bottom to top.
@@ -939,7 +1068,7 @@ function surface(rig) {
     for (const n of [16,8,0]) colors.push((((hex>>n)&255)/255)**2.2);
     const [a,b,t]=typeof skin==='string'?[skin,skin,0]:skin;
     if (!rig.nameToIndex.has(a)||!rig.nameToIndex.has(b)) throw new Error('Missing weight '+a+' '+b);
-    joints.push(rig.nameToIndex.get(a),rig.nameToIndex.get(b),0,0);
+    joints.push(t===1?0:rig.nameToIndex.get(a),t===0?0:rig.nameToIndex.get(b),0,0);
     weights.push(1-t,t,0,0);
     for (const [key,d] of Object.entries(targets)) if (deltas[key] && d.some(Boolean)) deltas[key].push([index,...d]);
   }
@@ -989,7 +1118,7 @@ function surface(rig) {
 }
 
 return {surface};})();
-const unit7=(()=>{
+const unit8=(()=>{
 const { SIDES, signOf, clamp }=unit4;
 
 // Local coordinates relative to head. The same deltas drive face closeups and GLB shape keys.
@@ -1084,12 +1213,13 @@ function portrait(mesh,rig,palette) {
 }
 
 return {portrait};})();
-const unit8=(()=>{
+const unit9=(()=>{
+const { SOLE }=unit5;
 const { DIGITS, SIDES, clamp }=unit4;
-const { surface }=unit6;
-const { portrait }=unit7;
+const { surface }=unit7;
+const { portrait }=unit8;
 
-const INK='#213240', BOOT='#322e34', SOLE='#171f27', BELT='#673e31', IVORY='#ffe5b7';
+const INK='#213240', BOOT='#322e34', OUTSOLE='#171f27', BELT='#673e31', IVORY='#ffe5b7';
 const palettes={
   heng:{cloth:'#18716f', hem:'#104c51', light:'#318d80', accent:'#ee9147', metal:'#f5bc60',
     skin:'#eeb085',shadow:'#bc7151', hair:'#292635',lock:'#383141'},
@@ -1145,7 +1275,7 @@ function leg(mesh,rig,p,side) {
   loft(shin,p.metal,[[heel+.182,.073,.078],[heel+.189,.073,.078]]);
   loft(ankle,BOOT,[[-.065,.063,.13,.059],[-.04,.065,.132,.058],[-.015,.062,.122,.052],
     [.006,.057,.099,.03],[.041,.052,.06],[.064,.048,.054]],{n:24});
-  loft(ankle,SOLE,[[-.08,.064,.13,.059],[-.075,.067,.135,.059],[-.058,.067,.135,.059]],{n:24});
+  loft(ankle,OUTSOLE,[[-SOLE.height,SOLE.width,SOLE.radius,SOLE.center],[-.075,.067,.135,.059],[-.058,.067,.135,.059]],{n:24});
   loft(ankle,BELT,[[-.061,.068,.135,.059],[-.055,.067,.135,.059]],{n:24});
 }
 
@@ -1202,7 +1332,7 @@ function buildModel(rig) {
 }
 
 return {buildModel};})();
-const unit9=(()=>{
+const unit10=(()=>{
 const { DIGITS, signOf, mix, clamp }=unit4;
 
 // Curl per digit, thumb opposition, fan. Values are controls in [0,1].
@@ -1237,27 +1367,28 @@ function articulateHand(side, hand, turn) {
 }
 
 return {HANDS,articulateHand};})();
-const unit10=(()=>{
-const { solveFrame, DEG2RAD, multiplyVec3, distance3 }=unit2;
+const unit11=(()=>{
+const { ankleTarget, plant, solePoints, yawVector }=unit5;
+const { solveFrame, multiplyVec3, distance3 }=unit2;
 const { SIDES, signOf, clamp, add, sub, times, mix }=unit4;
-const { HANDS, articulateHand }=unit9;
-const { expression }=unit5;
+const { HANDS, articulateHand }=unit10;
+const { expression }=unit6;
 
 // Animation design ranges for this rig, in degrees. These are not clinical limits.
 const LIMITS = {
   UpperArm:[[-132,47],[-82,82],[-120,120]], LowerArm:[[-149,0],[-90,90],[0,0]],
-  Hand:[[-65,65],[-62,62],[-34,34]], UpperLeg:[[-112,42],[0,0],[-38,38]],
+  Hand:[[-65,65],[-62,62],[-34,34]], UpperLeg:[[-112,42],[-65,65],[-38,38]],
   LowerLeg:[[0,143],[0,0],[0,0]], Foot:[[-54,51],[-22,22],[-32,32]],
   head:[[-30,35],[-44,44],[-24,24]],
 };
 
 function neutral() {
   return {
-    shift:0, drop:0, back:0, lean:0, tilt:0, twist:0, nod:0, turn:0, bank:0, breath:0,
+    yaw:0, shift:0, drop:0, back:0, lean:0, tilt:0, twist:0, nod:0, turn:0, bank:0, breath:0,
     blink:0, brow:0, knit:0, smile:0, frown:0, jaw:0, look:0, lift:0,
     ...Object.fromEntries(SIDES.map(side=>[side,{
       // lift, flexion, abduction, humeral rotation, elbow, forearm roll, wrist bend, deviation
-      arm:[0,-4,6,0,13,76,0,0], fingers:[...HANDS.relax], step:[0,0,0],
+      arm:[0,-4,6,0,13,76,0,0], fingers:[...HANDS.relax], step:[0,0,0], heading:0, pitch:0,
     }])),
   };
 }
@@ -1268,19 +1399,16 @@ function blend(a,b,u) {
   return Object.fromEntries(Object.keys(a).map(k=>[k,blend(a[k],b[k],u)]));
 }
 
-// Solve a planted/swinging ankle in a plane tilted towards its target.
-// Keep both heel and toe level by cancelling the hip and knee rotations in reverse.
-function plant(rig, side, root, target, turn) {
-  const hip=add(root,rig.offsets[side+'UpperLeg']);
-  const [dx,dy,dz]=sub(target,hip);
-  const upper=-rig.offsets[side+'LowerLeg'][1], lower=-rig.offsets[side+'Foot'][1];
-  const d2=dx*dx+dy*dy+dz*dz;
-  const knee=Math.acos(clamp((d2-upper**2-lower**2)/(2*upper*lower),-1,1));
-  const roll=Math.atan2(dx,-dy);
-  const pitch=-Math.atan2(dz,Math.hypot(dx,dy))-Math.atan2(lower*Math.sin(knee), upper+lower*Math.cos(knee));
-  turn(side+'UpperLeg',pitch/DEG2RAD,0,roll/DEG2RAD);
-  turn(side+'LowerLeg',knee/DEG2RAD);
-  turn(side+'Foot',-(pitch+knee)/DEG2RAD,0,-roll/DEG2RAD);
+// Rotate and translate both the root and the foot anchors, then solve IK.
+// Keeping the same local space for the body and contacts avoids double travel.
+function placeControls(c,origin,heading=0) {
+  const root=add(origin,yawVector([c.shift,0,-c.back],heading));
+  const placed={...c,shift:root[0],back:-root[2],yaw:c.yaw+heading};
+  for (const side of SIDES) {
+    const foot=c[side];
+    placed[side]={...foot,heading:foot.heading+heading,step:add(origin,yawVector(foot.step,heading))};
+  }
+  return placed;
 }
 
 function solvePose(rig,c) {
@@ -1303,8 +1431,8 @@ function solvePose(rig,c) {
   }
   const root=[c.shift,rig.height-c.drop,-c.back];
   for (const side of SIDES) {
-    const offset=rig.offsets[side+'UpperLeg'];
-    const target=add([offset[0]+signOf(side)*.014,.08,0],c[side].step);
+    const offset=yawVector(rig.offsets[side+'UpperLeg'],c.yaw);
+    const target=ankleTarget(rig,side,c[side]);
     targets[side]=target;
     // Only lower the pelvis if needed. A normal step must never lengthen a bone.
     const reach=-rig.offsets[side+'LowerLeg'][1]-rig.offsets[side+'Foot'][1]-.002;
@@ -1313,7 +1441,7 @@ function solvePose(rig,c) {
     root[1]=Math.min(root[1],maxY);
   }
   values.set(root);
-  turn('hips',0);
+  turn('hips',0,c.yaw);
   for (const [bone,w] of [['spine',.50],['chest',.32],['upperChest',.18]]) {
     turn(bone,c.lean*w-(bone==='chest'?c.breath*1.45:0),c.twist*w,c.tilt*w);
   }
@@ -1328,7 +1456,7 @@ function solvePose(rig,c) {
     turn(side+'LowerArm',-elbow,s*roll*.68);
     turn(side+'Hand',bend,s*roll*.32,s*deviate);
     if (rig.layers.hands) articulateHand(side,c[side].fingers,turn);
-    plant(rig,side,root,targets[side],turn);
+    plant(rig,side,root,targets[side],c.yaw,c[side],turn);
     // Corrective volume from actual joint angles. No muscle force estimate.
     if (!rig.layers.muscles) continue;
     shapes[side+'Biceps']=clamp((-angles[side+'LowerArm'][0]-12)/110);
@@ -1344,7 +1472,7 @@ function solvePose(rig,c) {
 
 function inspectPose(rig,p) {
   let lengthError=0, ankleError=0, floor=Infinity;
-  const support=[];
+  const support=[],soles={};
   const center=add(times(p.root,.42),times(p.points.chest,.22));
   for (const [i,{name,parentIndex,rest}] of rig.joints.entries()) {
     if (parentIndex<0) continue;
@@ -1354,8 +1482,10 @@ function inspectPose(rig,p) {
   for (const side of SIDES) {
     const ankle=p.points[side+'Foot'];
     ankleError=Math.max(ankleError,distance3(ankle,p.targets[side]));
-    floor=Math.min(floor,ankle[1]-.08);
-    if (ankle[1]<.081) support.push(side);
+    const contact=solePoints(rig,p,side);
+    soles[side]=contact;
+    floor=Math.min(floor,contact.height);
+    if (contact.height<.00001) support.push(side);
     for (const [name,w] of [['LowerArm',.04],['Hand',.02],['LowerLeg',.12]]) {
       p.points[side+name].forEach((x,i)=>center[i]+=x*w);
     }
@@ -1365,20 +1495,241 @@ function inspectPose(rig,p) {
     const x=support.map(side=>p.points[side+'Foot'][axis]);
     return center[axis]>=Math.min(...x)-[.058,.078][i] && center[axis]<=Math.max(...x)+[.058,.19][i];
   });
-  return {lengthError,ankleError,floor,support,center,inside,limits:p.limits};
+  return {lengthError,ankleError,floor,support,soles,center,inside,limits:p.limits};
 }
 
-return {LIMITS,neutral,blend,solvePose,inspectPose};})();
-const unit11=(()=>{
-const { SIDES, clamp, mix, smooth, signOf }=unit4;
-const { neutral, blend, solvePose }=unit10;
-const { HANDS }=unit9;
-const { blink }=unit5;
+return {LIMITS,neutral,blend,placeControls,solvePose,inspectPose};})();
+const unit12=(()=>{
+const { SIDES, signOf, clamp, smooth, mix }=unit4;
+const { yawVector }=unit5;
+const { blink }=unit6;
+const { HANDS }=unit10;
+
+const GRAVITY=9.81;
+const TAU=2*Math.PI;
+
+function gait(title,duration,stride,stance) {
+  return {title,group:'走与跑',duration,loop:true,stride,stance};
+}
+function jump(title,distance) {
+  return {title,group:'跳跃',duration:1.6,flight:{takeoff:.60,land:1.04,ramp:.11,distance}};
+}
+function pivot(degrees) {
+  return {title:(degrees>0?'左转':'右转')+Math.abs(degrees)+'°',group:'转身',
+    duration:Math.abs(degrees)===90?1.24:2.04,turnDegrees:degrees};
+}
+
+const LOCOMOTION={
+  walk:gait('自然行走',1.16,1.02,.58),
+  run:gait('跑步',.72,1.90,.33),
+  jump:jump('原地跳',0),
+  'jump-forward':jump('向前跳',.84),
+  'turn-left-90':pivot(90), 'turn-right-90':pivot(-90),
+  'turn-left-180':pivot(180), 'turn-right-180':pivot(-180),
+};
+
+const ease=(t,a,b)=>smooth((t-a)/(b-a));
+const hold=(t,a,b,c,d)=>ease(t,a,b)*(1-ease(t,c,d));
+const bell=t=>Math.sin(Math.PI*clamp(t))**2;
+
+// Hermite endpoints specify velocity in metres per second.
+function hermite(t,duration,a,b,va,vb) {
+  const u=clamp(t/duration);
+  return mix(a,b,smooth(u))+duration*u*(1-u)*((1-u)*va-u*vb);
+}
+
+// The game may apply this distance externally, or have it baked into the hips.
+// During the flight the horizontal velocity is constant. Takeoff and braking
+// ramps preserve the position and velocity at both boundaries.
+function travelAt(spec,seconds) {
+  const t=Math.max(0,seconds);
+  if (spec.stride) return spec.stride*t/spec.duration;
+  if (!spec.flight) return 0;
+  const {takeoff,land,ramp,distance}=spec.flight;
+  const v=distance/(land-takeoff+ramp);
+  if(t<takeoff) return v*Math.max(0,t-takeoff+ramp)**2/(2*ramp);
+  if(t<land) return v*(t-takeoff+ramp/2);
+  return distance-v*Math.max(0,land+ramp-t)**2/(2*ramp);
+}
+
+// A quarter turn is two steps. A U-turn has a second pair without a reset.
+function pivotSteps(spec) {
+  const quarters=Math.abs(spec.turnDegrees)/90, dir=Math.sign(spec.turnDegrees);
+  const first=dir>0?'left':'right';
+  const step=(spec.duration-.32)/ (2*quarters);
+  return Array.from({length:2*quarters},(_,i)=>({
+    side:i%2===0?first:(first==='left'?'right':'left'),
+    start:.16+i*step+.05, end:.16+(i+1)*step-.05,
+    from:Math.floor(i/2)*dir*90, delta:dir*90,
+  }));
+}
+
+// Timestamps are relative to the clip, in seconds. Loop endpoints are excluded.
+function motionMarkers(spec) {
+  const events=[];
+  const push=(at,type,side)=>events.push({at:Math.round(at*1e6)/1e6,type,...(side?{side}:{})});
+  if(spec.stride) {
+    const cycles=spec.cycles??1;
+    for(let i=0;i<cycles;i++) {
+      SIDES.forEach((side,index)=>{
+        const phase=index*.5;
+        push((i+phase)*spec.duration/cycles,'contact',side);
+        push((i+(phase+spec.stance)%1)*spec.duration/cycles,'lift',side);
+      });
+    }
+  }
+  if(spec.flight) {
+    const {takeoff,land}=spec.flight;
+    push(.35,'load');push(takeoff,'takeoff');push((takeoff+land)/2,'apex');push(land,'land');push(1.25,'absorb');
+  }
+  if(spec.turnDegrees) {
+    for(const move of pivotSteps(spec)) {
+      push(move.start,'lift',move.side);
+      push(move.end,'contact',move.side);
+    }
+    push(spec.duration,'settled');
+  }
+  return events.sort((a,b)=>a.at-b.at);
+}
+
+function stridePose(c,spec,phase) {
+  const running=spec===LOCOMOTION.run;
+  const {stance,stride,duration}=spec;
+  const swing=Math.cos(TAU*(phase-(running?.028:.035)));
+  c.yaw=-(running?5.8:3.6)*swing;
+  c.twist=(running?14:9.5)*Math.cos(TAU*(phase-.055));
+  c.turn=-(c.yaw+c.twist)*.82;
+  c.blink=0;
+  c.lean=running?12:4;
+  c.nod=running?-9:-3;
+  c.shift=(running?.024:.037)*Math.sin(TAU*(phase-(running?-.065:.04)));
+  c.tilt=-(running?4:2.5)*Math.sin(TAU*(phase-.01));
+  if(running) {
+    const t=phase%.5*duration, ground=stance*duration, air=duration*.5-ground;
+    const rise=t<ground ? -GRAVITY*air*ground/(2*Math.PI)*Math.sin(Math.PI*t/ground)
+      : GRAVITY*(t-ground)*(ground+air-t)/2;
+    c.drop=.040-rise;
+    c.jaw=.13+.04*Math.sin(TAU*phase);
+    c.knit=.17;
+  } else {
+    c.drop=.013+.016*Math.cos(2*TAU*(phase-.045));
+  }
+  for(const side of SIDES) {
+    const s=signOf(side), f=(phase+(s<0?.5:0))%1;
+    const part=c[side], u=clamp((f-stance)/(1-stance));
+    const liftPhase=running?u+.132*Math.sin(Math.PI*u):u;
+    const zPhase=running?u-.025*Math.sin(Math.PI*u):u;
+    const heel=running?5:12, toe=running?32:24;
+    if(f<stance) {
+      part.pitch=-heel*(1-ease(f,0,running?.076:.108))+toe*ease(f,running?.185:.405,stance);
+    } else {
+      part.pitch=toe+(running?15:5)*ease(u,0,.16)
+        -(toe+(running?15:5)+heel)*ease(u,.16,running?.88:.82);
+    }
+    part.step=[
+      s*((running?-.039:-.022)+.018*bell(u)),
+      (running?.205:.052)*bell(liftPhase),
+      stride*((running?.10:.27)-f+smooth(zPhase)),
+    ];
+    part.arm=running?
+      [2,-5-36*s*swing,12,-7,88-6*s*swing,70,1,1]:
+      [0,-8-18*s*swing,9,-2,23-7*s*swing,74,2,2*s*swing];
+    if(running) part.fingers=HANDS.grip.map((x,i)=>mix(HANDS.relax[i],x,.48));
+  }
+}
+
+function jumpPose(c,spec,t) {
+  const {takeoff,land,distance}=spec.flight;
+  const air=land-takeoff, elapsed=t-takeoff, u=clamp(elapsed/air);
+  const speed=GRAVITY*air/2, rise=GRAVITY*air**2*u*(1-u)/2;
+  const coil=hold(t,.035,.35,.35,takeoff), absorb=hold(t,land,1.25,1.25,1.6);
+  // Join push-off and impact at the actual ballistic velocity, not zero.
+  const launchHeight=.007;
+  let h;
+  if(t<.35) h=-.201*coil;
+  else if(t<takeoff) h=hermite(t-.35,takeoff-.35,-.201,launchHeight,0,speed);
+  else if(t<land) h=launchHeight+rise;
+  else if(t<1.25) h=hermite(t-land,1.25-land,launchHeight,-.185,-speed,0);
+  else h=-.185*absorb;
+  c.drop=-h;
+  c.back=.103*coil+.094*absorb;
+  c.lean=28*coil+25*absorb+(distance?15:3)*hold(t,.38,.59,.90,1.23);
+  c.nod=-.68*c.lean+6*bell(u);
+  c.lift=.32*hold(t,.08,.34,.55,.83)-.44*hold(t,.78,.96,1.09,1.37);
+  c.knit=.55*coil+.37*absorb;
+  c.blink=blink(t,1.042);
+  const reach=hold(t,.29,.689,.733,1.25);
+  // Roll through the toes. Match the pitch rate at release and landing, and
+  // let ankle clearance catch up with the moving hips over a few frames.
+  const edge=Math.min(t-takeoff,land-t);
+  const roll=edge<0?20*clamp(1+edge/.16)**2:
+    20+8*(1-clamp(1-edge/.064)**2)-14*bell(u);
+  const clearance=rise+.094*bell(u)-speed*Math.max(0,edge)*clamp(1-edge/.08)**2;
+  const footZ=distance*smooth(u)-travelAt(spec,t);
+  for(const side of SIDES) {
+    const part=c[side];
+    part.pitch=roll;
+    const s=signOf(side), tuck=bell(u);
+    part.step=[s*.009*tuck,clearance+(.013+s*.009)*tuck,
+      footZ+((distance?.039:-.063)+s*.039)*tuck];
+    part.arm=[11*reach,-4-25*coil+(distance?117:131)*reach+46*absorb+s*2.5*tuck,
+      6+18*reach+20*absorb+12*tuck,-5*reach,
+      13+11*reach+8*absorb+8*tuck,76-46*reach,3*reach,0];
+    part.fingers=HANDS.relax.map((x,i)=>mix(x,HANDS.open[i],.75*reach));
+  }
+}
+
+function pivotPose(c,spec,t) {
+  const moves=pivotSteps(spec);
+  const dir=Math.sign(spec.turnDegrees);
+  let yaw=0,transfer=0;
+  for(const move of moves) {
+    const {side,start,end,from,delta}=move, s=signOf(side);
+    const u=clamp((t-start)/(end-start));
+    const foot=c[side];
+    if (t>=start) foot.heading=from+delta*smooth(u);
+    const arc=bell(u);
+    foot.step[1]+=.084*arc;
+    const out=yawVector([s*.039*arc,0,.023*arc],from+delta*smooth(u));
+    foot.step[0]+=out[0];foot.step[2]+=out[2];
+    yaw+=delta*.5*ease(t,start-.104,end+.104);
+    const weight=hold(t,start-.18,start+.045,end-.045,end+.18);
+    const support=yawVector([-s*.076*weight,0,.009*weight],side===moves[0].side?from:from+delta);
+    c.shift+=support[0];c.back-=support[2];transfer-=s*weight;
+  }
+  const follow=hold(t,.025,.30,spec.duration-.37,spec.duration-.04);
+  const weight=hold(t,.055,.246,spec.duration-.245,spec.duration);
+  c.yaw=yaw;
+  c.drop=.028*weight+.012*Math.abs(transfer);
+  c.lean=4*weight; c.tilt=-2.7*transfer;
+  c.twist=dir*13*follow; c.turn=dir*24*hold(t,0,.244,spec.duration-.59,spec.duration-.13);
+  c.look=dir*.9*hold(t,0,.11,spec.duration-.61,spec.duration-.35);
+  c.nod=-2.5*follow; c.blink=blink(t,.128);
+  for(const side of SIDES) {
+    const s=signOf(side);
+    c[side].arm=[0,-4+11*s*dir*follow+5*s*transfer,6+8*follow,0,
+      13+12*follow+4*s*dir*follow,76,0,0];
+  }
+}
+
+function locomotion(c,spec,phase) {
+  if(spec.stride) stridePose(c,spec,phase);
+  else if(spec.flight) jumpPose(c,spec,phase*spec.duration);
+  else pivotPose(c,spec,phase*spec.duration);
+}
+
+return {LOCOMOTION,travelAt,motionMarkers,locomotion};})();
+const unit13=(()=>{
+const { LOCOMOTION, locomotion }=unit12;
+const { SIDES, clamp, mix, smooth }=unit4;
+const { neutral, blend, solvePose }=unit11;
+const { HANDS }=unit10;
+const { blink }=unit6;
 
 // One canonical time in seconds for real-time playback, keyframe export and the viewer.
 const CLIPS = {
   idle:    {title:'呼吸待机', group:'全身', duration:4.2, loop:true},
-  walk:    {title:'自然行走', group:'全身', duration:1.16, loop:true, stride:1.02},
+  ...LOCOMOTION,
   squat:   {title:'屈膝下蹲', group:'全身', duration:2.6},
   bow:     {title:'俯身致意', group:'全身', duration:2.2},
   nod:     {title:'点头回应', group:'神态', duration:1.55},
@@ -1399,28 +1750,10 @@ const tau=2*Math.PI;
 const arc=(t,a,b,c,d)=>smooth((t-a)/(b-a))*(1-smooth((t-c)/(d-c)));
 const curl=(part,hand,u)=>{ part.fingers=blend(part.fingers,HANDS[hand],u); };
 
-function walking(c,phase,stride) {
-  c.lean=4;
-  c.nod=-3;
-  c.shift=.034*Math.sin(tau*(phase-.04));
-  c.drop=.025+.027*Math.cos(2*tau*(phase-.02));
-  c.tilt=2*Math.sin(tau*(phase-.12));
-  const swing=Math.cos(tau*(phase-.035));
-  c.twist=-6.5*swing;
-  c.turn=-c.twist*.72;
-  for (const side of SIDES) {
-    const s=signOf(side), f=(phase+(s<0?.5:0))%1;
-    const u=clamp((f-.54)/.46);
-    // In-place. Adding stride*phase outside the clip gives zero slip during stance.
-    c[side].step=[s*.012*Math.sin(Math.PI*u)**2,.094*Math.sin(Math.PI*u)**1.55,stride*(.27-f+smooth(u))];
-    c[side].arm=[0,-8-20*s*swing,10,0,24-7*s*swing,74,2,2*s*swing];
-  }
-}
-
 function sampleControls(id,time) {
   if (!Object.hasOwn(CLIPS,id)) throw new RangeError('Unknown clip '+id);
   if (!Number.isFinite(time)) throw new RangeError('Expected seconds');
-  const {duration,loop,stride}=CLIPS[id];
+  const {duration,loop}=CLIPS[id];
   const t=clamp(time/duration,0,Number.MAX_VALUE);
   const u=loop?t%1:clamp(t);
   const sec=u*duration;
@@ -1435,15 +1768,15 @@ function sampleControls(id,time) {
   };
   c.breath=.5-.5*Math.cos(tau*u);
   c.blink=blink(sec,id==='idle'?2.1:.16);
+  if (Object.hasOwn(LOCOMOTION,id)) {
+    locomotion(c,LOCOMOTION[id],u);
+    return c;
+  }
   switch(id) {
     case 'idle':
       c.shift=.013*Math.sin(tau*u); c.tilt=1.2*Math.sin(tau*u);
       c.turn=4*Math.sin(tau*u); c.look=.24*Math.sin(tau*u);
       c.nod=1.2*c.breath; c.smile=.12*c.breath;
-      break;
-    case 'walk':
-      c.blink=0;
-      walking(c,u,stride);
       break;
     case 'squat':
       c.drop=.327*body; c.back=.182*body; c.lean=35*body; c.nod=-21*head;
@@ -1535,16 +1868,17 @@ function sampleControls(id,time) {
 const sampleClip=(rig,id,time)=>solvePose(rig,sampleControls(id,time));
 
 return {CLIPS,sampleControls,sampleClip};})();
-const unit12=(()=>{
-const { CLIPS, sampleControls }=unit11;
-const { solvePose }=unit10;
+const unit14=(()=>{
+const { CLIPS, sampleControls }=unit13;
+const { motionMarkers, travelAt }=unit12;
+const { placeControls, solvePose }=unit11;
 const { clamp }=unit4;
 
 // A recipe picks existing channels. No copied keyframes, no game logic.
 // Body is a reference pose including the root and foot targets. Parts override it.
 const PARTS=['head','leftArm','rightArm','face','leftFingers','rightFingers'];
 const RECIPES={
-  'walk-wave': {title:'边走边招手',duration:2.32,loop:true,stride:2.04,
+  'walk-wave': {title:'边走边招手',duration:2*CLIPS.walk.duration,loop:true,stride:2*CLIPS.walk.stride,stance:CLIPS.walk.stance,
     body:'walk',rightArm:'wave',rightFingers:'wave',head:'wave',face:'wave',cycles:2},
   'nod-smile': {title:'微笑点头',duration:2.1,body:'nod',face:'smile'},
   'look-stop': {title:'转头举掌',duration:2.25,body:'glance',leftArm:'stop',leftFingers:'stop',face:'stop'},
@@ -1583,11 +1917,45 @@ function composeControls(id,seconds,overrides) {
   return c;
 }
 
-const sampleMotion=(rig,id,time,overrides)=>solvePose(rig,composeControls(id,time,overrides));
+function movementInfo(clip,mode='in-place') {
+  if (!['in-place','travel'].includes(mode)) throw new RangeError('Invalid movement mode');
+  return {
+    mode, distanceMeters:travelAt(clip,clip.duration), yawDegrees:clip.turnDegrees??0,
+    ...(clip.flight?{flight:{...clip.flight}}:{}), markers:motionMarkers(clip),
+  };
+}
 
-return {PARTS,RECIPES,MOTIONS,recipeFor,composeControls,sampleMotion};})();
-const unit13=(()=>{
-const { MOTIONS, sampleMotion }=unit12;
+// Rotation is always animated. Travel controls whether horizontal motion
+// lives in the animation or is applied by the caller's character controller.
+function sampleMotion(rig,id,time,overrides,mode='in-place') {
+  const c=composeControls(id,time,overrides);
+  if (mode==='in-place') return solvePose(rig,c);
+  if (mode!=='travel') throw new RangeError('Invalid movement mode');
+  return solvePose(rig,placeControls(c,[0,0,travelAt(MOTIONS[id],time)]));
+}
+
+// Return each marker exactly once over (previous, current], even across a wrap.
+// Pass -1 as previous on the first tick to receive contacts at time zero.
+function markersBetween(id,previous,current) {
+  if (!Object.hasOwn(MOTIONS,id) || !Number.isFinite(previous) || !Number.isFinite(current) ||
+      current<0 || previous>current) throw new RangeError('Invalid clip or time range');
+  const spec=MOTIONS[id], result=[], markers=motionMarkers(spec);
+  if (!markers.length) return result;
+  const start=spec.loop?Math.max(0,Math.floor(previous/spec.duration)):0;
+  const end=spec.loop?Math.floor((current+1e-9)/spec.duration):0;
+  if (!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||end-start>10000) {
+    throw new RangeError('Split long intervals into smaller chunks');
+  }
+  for (let i=start;i<=end;i++) for (const marker of markers) {
+    const at=i*spec.duration+marker.at;
+    if (at>previous+1e-9 && at<=current+1e-9) result.push({...marker,at});
+  }
+  return result;
+}
+
+return {PARTS,RECIPES,MOTIONS,recipeFor,composeControls,movementInfo,sampleMotion,markersBetween};})();
+const unit15=(()=>{
+const { MOTIONS, sampleMotion, movementInfo }=unit14;
 const { DEG2RAD }=unit2;
 
 function quaternion(joint,values) {
@@ -1614,8 +1982,9 @@ function bounds(data,n,zero=false) {
 
 // glTF 2.0, one armature, vertex colors, sparse morphs and named animation clips.
 // Returns the exact same format in a browser download and in the Node CLI.
-function exportGlb(rig,mesh,ids=Object.keys(MOTIONS),fps=30,overrides={}) {
+function exportGlb(rig,mesh,ids=Object.keys(MOTIONS),fps=60,overrides={},mode='in-place') {
   if (!Number.isFinite(fps)||fps<1||fps>120) throw new RangeError('Invalid sample rate');
+  if (!Array.isArray(ids)||!ids.length||ids.some(id=>!Object.hasOwn(MOTIONS,id))) throw new RangeError('Invalid motion selection');
   const shapeKeys=Object.keys(mesh.deltas);
   const jointCount=rig.joints.length, vertexCount=mesh.vertices.length/3;
   const doc={
@@ -1639,7 +2008,7 @@ function exportGlb(rig,mesh,ids=Object.keys(MOTIONS),fps=30,overrides={}) {
       ...(measure?bounds(data,n):{})})-1;
   }
   const vertices=mesh.vertices.slice();
-  for(let i=1;i<vertices.length;i+=3) vertices[i]+=rig.height;
+  for(let i=1;i<vertices.length;i+=3) vertices[i]+=rig.bindHeight;
   const attributes={
     POSITION:field(vertices,'VEC3',34962,true), NORMAL:field(mesh.normals,'VEC3',34962),
     COLOR_0:field(mesh.colors,'VEC3',34962), JOINTS_0:field(mesh.joints,'VEC4',34962),
@@ -1660,20 +2029,36 @@ function exportGlb(rig,mesh,ids=Object.keys(MOTIONS),fps=30,overrides={}) {
     ...(shapeKeys.length?{weights:shapeKeys.map(()=>0),extras:{targetNames:shapeKeys}}:{})});
   const matrices=[];
   rig.joints.forEach(({name,parentIndex,rest},i)=>{
-    doc.nodes.push({name,translation:parentIndex<0?[0,rig.height,0]:rest});
+    doc.nodes.push({name,translation:parentIndex<0?[0,rig.bindHeight,0]:rest});
     if (parentIndex>=0) (doc.nodes[parentIndex].children??=[]).push(i);
     const [x,y,z]=rig.bind[name];
-    matrices.push(1,0,0,0,0,1,0,0,0,0,1,0,-x,-y-rig.height,-z,1);
+    matrices.push(1,0,0,0,0,1,0,0,0,0,1,0,-x,-y-rig.bindHeight,-z,1);
   });
   doc.nodes.push({name:rig.id,mesh:0,skin:0});
   doc.skins.push({joints:rig.joints.map((_,i)=>i),skeleton:0,inverseBindMatrices:field(floats(matrices),'MAT4')});
 
   for (const id of ids) {
-    const clip=MOTIONS[id], steps=Math.ceil(clip.duration*fps);
-    const times=Array.from({length:steps+1},(_,i)=>i/steps*clip.duration);
-    const frames=times.map(t=>sampleMotion(rig,id,t,overrides));
+    const clip=MOTIONS[id], movement=movementInfo(clip,mode);
+    const steps=Math.ceil(clip.duration*fps);
+    const intervals=Array.from({length:steps+1},(_,i)=>i/steps*clip.duration);
+    // Preserve the actual instant of impact. Subdivide the fastest parts of
+    // the path to limit interpolation drift between the ankle and the floor.
+    for (const {at} of movement.markers) if (!intervals.some(t=>Math.abs(t-at)<1e-6)) intervals.push(at);
+    intervals.sort((a,b)=>a-b);
+    const times=[0];
+    const liftTimes=movement.markers.filter(m=>m.type==='lift').map(m=>m.at);
+    for (let i=1;i<intervals.length;i++) {
+      const a=intervals[i-1],b=intervals[i];
+      const impact=clip.flight&&[clip.flight.takeoff,clip.flight.land].some(t=>a<t+.12&&b>t-.12);
+      const lift=clip.stride&&liftTimes.some(t=>a<t+.065&&b>t-.015);
+      const rate=impact?180:id==='run'||lift?120:0;
+      const n=Math.max(1,Math.ceil((b-a)*rate-1e-6));
+      for(let j=1;j<n;j++) times.push(a+(b-a)*j/n);
+      times.push(b);
+    }
+    const frames=times.map(t=>sampleMotion(rig,id,t,overrides,mode));
     const input=field(floats(times),'SCALAR',undefined,true);
-    const anim={name:id,samplers:[],channels:[],extras:{loop:!!clip.loop,strideMeters:clip.stride??0}};
+    const anim={name:id,samplers:[],channels:[],extras:{loop:!!clip.loop,strideMeters:clip.stride??0,movement}};
     function track(node,path,data,type) {
       const output=field(floats(data),type);
       const sampler=anim.samplers.push({input,output,interpolation:'LINEAR'})-1;
@@ -1683,7 +2068,7 @@ function exportGlb(rig,mesh,ids=Object.keys(MOTIONS),fps=30,overrides={}) {
     rig.joints.forEach((joint,i)=>{
       const data=frames.flatMap(p=>quaternion(joint,p.values));
       // Keep static non-identity poses, e.g. relaxed fingers after a fist clip.
-      if (data.some((v,k)=>Math.abs(v-(k%4===3?1:0))>1e-8)) track(i,'rotation',data,'VEC4');
+      if (i===0 || data.some((v,k)=>Math.abs(v-(k%4===3?1:0))>1e-8)) track(i,'rotation',data,'VEC4');
     });
     if (shapeKeys.length) track(jointCount,'weights',frames.flatMap(p=>shapeKeys.map(k=>p.shapes[k])),'SCALAR');
     doc.animations.push(anim);
@@ -1702,7 +2087,7 @@ function exportGlb(rig,mesh,ids=Object.keys(MOTIONS),fps=30,overrides={}) {
 }
 
 return {exportGlb};})();
-const unit14=(()=>{
+const unit16=(()=>{
 /**
  * 自包含的 BVH 解析器。无第三方依赖，浏览器与 Node 共用。
  * 支持 ROOT / JOINT / End Site / OFFSET / CHANNELS / MOTION。
@@ -1959,8 +2344,8 @@ function parseBvh(text) {
 }
 
 return {BvhParseError,parseBvh};})();
-const unit15=(()=>{
-const { parseBvh }=unit14;
+const unit17=(()=>{
+const { parseBvh }=unit16;
 const {
   HUMANOID_RIG, HUMANOID_SLOTS, REQUIRED_SLOTS, OPTIONAL_SLOTS,
   mapBvhToHumanoid, collectSlotChannels,
@@ -2311,7 +2696,7 @@ function motionSignature(motion) {
 }
 
 return {PACK_FORMAT,MOTION_FORMAT,COMPAT_FORMAT,VALIDATION_FORMAT,PACK_VERSION,PACK_LICENSE,TERMS_VERSION,STANDARD_HEIGHT_M,SOURCE_LICENSES,CompatibilityError,makePackId,suggestPackId,buildCompatibility,buildPackFromBvh,applyAuthorization,motionSignature};})();
-const unit16=(()=>{
+const unit18=(()=>{
 const encoder = new TextEncoder();
 
 function bytesFrom(input) {
@@ -2358,14 +2743,15 @@ function parseChecksums(text) {
 }
 
 return {bytesFrom,textFrom,sha256Hex,stableStringify,prettyJson,parseChecksums};})();
-const unit17=(()=>{
-const { MOTION_FORMAT }=unit15;
+const unit19=(()=>{
+const { MOTION_FORMAT }=unit17;
 const { HUMANOID_RIG, REQUIRED_SLOTS, SLOT_BY_NAME }=unit1;
 const { compileMotion, solveFrame, roundNumber }=unit2;
-const { sha256Hex, stableStringify }=unit16;
-const { FACE }=unit5;
+const { sha256Hex, stableStringify }=unit18;
+const { FACE }=unit6;
 const { OPTIONAL, fingerSlot, muscleSlot, selectLayers }=unit0;
-const { MOTIONS, sampleMotion }=unit12;
+const { travelAt }=unit12;
+const { MOTIONS, sampleMotion, movementInfo }=unit14;
 
 const LAYER_FORMAT='motion.layers/1';
 
@@ -2403,10 +2789,30 @@ function validateBody(body) {
   check(body?.format===MOTION_FORMAT&&body.standard===HUMANOID_RIG&&body.units==='m'&&
     body.upAxis==='Y'&&body.bodyType==='humanoid'&&body.rotationUnits==='degrees'&&body.skeleton?.root==='hips','无法识别的身体动作');
   check(Number.isInteger(body.frameCount)&&body.frameCount>=2&&body.frameCount<=100000&&
-    Number.isFinite(body.durationSec)&&typeof body.loop==='boolean'&&Number.isFinite(body.fps)&&body.fps>=1&&body.fps<=240&&
-    Math.abs(body.durationSec-body.frameCount/body.fps)<.05,'采样或时长无效');
+    Number.isFinite(body.durationSec)&&body.durationSec>0&&typeof body.loop==='boolean'&&Number.isFinite(body.fps)&&body.fps>=1&&body.fps<=240&&
+    Math.abs(body.durationSec-(body.frameCount-(body.lastFrameAtEnd===true?1:0))/body.fps)<.05,'采样或时长无效');
   check(body.skeleton.jointCount===body.skeleton.joints?.length&&body.skeleton.joints[0]?.name==='hips','骨架数量或根关节无效');
   check(body.skeleton.joints[0].channels.some(c=>c.endsWith('position')),'缺少根位移');
+  if (body.lastFrameAtEnd!==undefined) check(!body.loop&&body.lastFrameAtEnd===true&&
+    Math.abs(body.durationSec-(body.frameCount-1)/body.fps)<1e-6,'末帧时刻标记无效');
+  const info=body.movement;
+  if (info!==undefined) {
+    check(['in-place','travel'].includes(info?.mode)&&Number.isFinite(info.distanceMeters)&&
+      info.distanceMeters>=0&&Number.isFinite(info.yawDegrees)&&Array.isArray(info.markers),'位移信息无效');
+    let last=-1;
+    for (const mark of info.markers) {
+      check(Number.isFinite(mark?.at)&&mark.at>=0&&mark.at<=body.durationSec&&mark.at>=last&&
+        ['contact','lift','load','takeoff','apex','land','absorb','settled'].includes(mark.type)&&
+        (!['contact','lift'].includes(mark.type)||['left','right'].includes(mark.side)),'动作标记无效');
+      last=mark.at;
+    }
+    if (info.flight!==undefined) {
+      check(!body.loop&&!!info.flight,'腾空范围无效');
+      const {takeoff,land,ramp,distance}=info.flight;
+      check([takeoff,land,ramp,distance].every(Number.isFinite)&&takeoff>=ramp&&
+        ramp>0&&land>takeoff&&land+ramp<=body.durationSec&&distance===info.distanceMeters,'腾空范围无效');
+    }
+  }
   checkJoints(body.skeleton.joints);
   const compiled=compileMotion(body);
   checkRows(body.samples,body.frameCount,compiled.frameStride);
@@ -2443,28 +2849,33 @@ function splitMotion(data) {
 }
 
 function joinMotion({body,...layers}) {
-  const bundle={format:LAYER_FORMAT,scope:'motion-only',worldRules:null,body,layers};
+  // Keep the same layer order when JSON is split and rejoined by the CLI.
+  const entries=Object.entries(layers).sort(([a],[b])=>OPTIONAL.indexOf(a)-OPTIONAL.indexOf(b));
+  const bundle={format:LAYER_FORMAT,scope:'motion-only',worldRules:null,body,layers:Object.fromEntries(entries)};
   splitMotion(bundle);
   return Object.keys(layers).length?bundle:body;
 }
 
 // Bake the same controls as the live character. One frame clock for every layer.
 // End points are exclusive for loops, inclusive for one-shots.
-function bakeMotion(rig,id,fps=30,overrides={}) {
+function bakeMotion(rig,id,fps=30,overrides={},mode='in-place') {
   check(Number.isFinite(fps)&&fps>=1&&fps<=120,'采样率无效');
-  const clip=MOTIONS[id], count=Math.max(2,Math.round(clip.duration*fps));
+  check(Object.hasOwn(MOTIONS,id),'未知动作');
+  const clip=MOTIONS[id], movement=movementInfo(clip,mode);
+  const intervals=Math.max(2,Math.round(clip.duration*fps)), count=intervals+(clip.loop?0:1);
   const frames=Array.from({length:count},(_,i)=>sampleMotion(rig,id,
-    i/(clip.loop?count:count-1)*clip.duration,overrides));
-  const joints=rig.joints.map(({name,parent,rest,channels})=>({name,parent,rest,channels}));
+    i/intervals*clip.duration,overrides,mode));
+  const joints=rig.joints.map(({name,parent,rest,channels})=>({name,parent,rest:[...rest],channels:[...channels]}));
   const core=joints.filter(j=>!fingerSlot(j.name));
   const stride=core.reduce((n,j)=>n+j.channels.length,0);
   const samples=frames.map(p=>Array.from(p.values,v=>roundNumber(v)));
   const body={
     format:MOTION_FORMAT,standard:HUMANOID_RIG,bodyType:'humanoid',units:'m',upAxis:'Y',rotationUnits:'degrees',
-    fps:count/clip.duration,frameCount:count,durationSec:clip.duration,loop:!!clip.loop,
+    fps:intervals/clip.duration,frameCount:count,durationSec:clip.duration,loop:!!clip.loop,
+    ...(!clip.loop?{lastFrameAtEnd:true}:{}),movement,
     skeleton:{root:'hips',jointCount:core.length,joints:core},samples:samples.map(row=>row.slice(0,stride)),
   };
-  if (clip.stride) body.cycle={translationMeters:[0,0,clip.stride]};
+  if (clip.stride&&mode==='in-place') body.cycle={translationMeters:[0,0,clip.stride]};
   const parts={body};
   if (rig.layers.hands) parts.hands={joints:joints.slice(core.length),samples:samples.map(row=>row.slice(stride))};
   for (const layer of ['face','muscles']) {
@@ -2472,6 +2883,20 @@ function bakeMotion(rig,id,fps=30,overrides={}) {
     if (names.length) parts[layer]={names,samples:frames.map(f=>names.map(n=>roundNumber(f.shapes[n])))};
   }
   return joinMotion(parts);
+}
+
+// Horizontal displacement to add to the sampled frame, in local +Z metres.
+// With a travel loop each frame already includes the current cycle's advance.
+function externalTravel(body,seconds) {
+  check(Number.isFinite(seconds)&&seconds>=0,'时间无效');
+  const info=body.movement;
+  if (!info) return 0; // Earlier v1 packs define their own root conventions.
+  if (info.mode==='travel') {
+    return body.loop?Math.floor(seconds/body.durationSec+1e-9)*info.distanceMeters:0;
+  }
+  if (info.flight) return travelAt({flight:info.flight},seconds);
+  const cycles=seconds/body.durationSec;
+  return info.distanceMeters*(body.loop?cycles:Math.min(1,cycles));
 }
 
 // A consumer without morphs or fingers gets the exact original body samples.
@@ -2509,11 +2934,11 @@ function compareTracks(candidate,existing) {
   return OPTIONAL.some(k=>candidate[k]&&candidate[k]!==existing[k])?'extension':'duplicate';
 }
 
-return {LAYER_FORMAT,splitMotion,joinMotion,bakeMotion,openMotion,fingerprints,compareTracks};})();
-const unit18=(()=>{
+return {LAYER_FORMAT,splitMotion,joinMotion,bakeMotion,externalTravel,openMotion,fingerprints,compareTracks};})();
+const unit20=(()=>{
 const { createRig, clamp, SIDES, sub }=unit4;
 const { distance3, DEG2RAD, roundNumber }=unit2;
-const { splitMotion,joinMotion,bakeMotion,openMotion }=unit17;
+const { splitMotion,joinMotion,bakeMotion,openMotion }=unit19;
 const { selectLayers }=unit0;
 
 function flex(a,b,c) {
@@ -2559,9 +2984,9 @@ function enrichMotion(data,id,options='full',overrides={}) {
 }
 
 return {enrichMotion};})();
-const unit19=(()=>{
-const { buildPackFromBvh }=unit15;
-const { splitMotion, fingerprints,compareTracks }=unit17;
+const unit21=(()=>{
+const { buildPackFromBvh }=unit17;
+const { splitMotion, fingerprints,compareTracks }=unit19;
 
 function readSource(filename,text) {
   if (/\.bvh$/i.test(filename)) {
@@ -2576,7 +3001,12 @@ function readSource(filename,text) {
 // Check all versions: a later version might already contain this exact enhancement.
 async function classify(motion,catalog) {
   const keys=await fingerprints(motion);
-  const found=catalog.filter(entry=>entry.keys.body===keys.body);
+  const found=[];
+  for(const entry of catalog) {
+    for(const variant of [entry.keys,...(entry.variants??[])]) {
+      if (variant.body===keys.body) found.push({id:entry.id,keys:variant});
+    }
+  }
   const duplicate=found.find(entry=>compareTracks(keys,entry.keys)==='duplicate');
   if(duplicate) return {kind:'duplicate',match:duplicate.id,keys};
   if(found.length) {
@@ -2587,7 +3017,171 @@ async function classify(motion,catalog) {
 }
 
 return {readSource,classify};})();
-const unit20=(()=>{
+const unit22=(()=>{
+const { SIDES, add, sub, smooth, clamp, mix, signOf }=unit4;
+const { placeControls, blend }=unit11;
+const { yawVector }=unit5;
+const { composeControls, MOTIONS }=unit14;
+
+const zero=[0,0,0];
+const arc=t=>Math.sin(Math.PI*clamp(t))**2;
+const speed=spec=>(spec.stride??0)/spec.duration;
+
+// A short transfer between two flat-ground clips. Work in coordinates
+// relative to the old heading. World-space anchors stay fixed until liftoff.
+// This is an example controller, separate from the reusable motion records.
+function stepBetween(at,next,fade) {
+  const old=MOTIONS[at.id],target=MOTIONS[next];
+  if(!fade||!old.stride&&!target.stride||old.stride&&speed(old)===speed(target)) return null;
+  const from=placeControls(at.c,zero,-at.heading);
+  const phase=(at.time/old.duration*(old.cycles??1)+1e-9)%1;
+  const support=old.stride&&phase>=.5?'right':'left';
+  const lead=support==='left'?'right':'left';
+  const run=next==='run',stop=!target.stride;
+  const z=from[support].step[2];
+  const duration=(stop?.45:!old.stride?.34:clamp(.35+z*.2,.32,.40))*clamp(fade/.22,.95,1.2);
+  const offset=stop?0:((lead==='left'?0:.5)+(run?.10:.27))*target.duration/(target.cycles??1);
+  const to=composeControls(next,offset);
+  const distance=stop?clamp(.21+z*.4+(at.id==='run'?.05:0),.13,.34):
+    Math.min((speed(old)+speed(target))*.5*duration,(run?.54:.47)+z*.75);
+  const startSpeed=Math.min(speed(old),2.7*distance/duration);
+  const endSpeed=speed(target);
+  const position=add(at.position,yawVector([0,0,distance],at.heading));
+  const land=stop?.50:run?.68:old.stride?.67:.56;
+  const release=stop?land:run?.48:.56;
+  const heel=clamp((distance-z-.09)/.32)*26;
+
+  function sample(seconds) {
+    const u=clamp(seconds/duration),w=smooth(u);
+    const forward=distance*w+duration*u*(1-u)*((1-u)*startSpeed-u*endSpeed);
+    const c=blend(from,to,w);
+    c.drop+=(stop?.032:.025)*arc(u);
+    c.shift+=signOf(support)*.021*Math.sin(2*Math.PI*u)*arc(u);
+    for(const side of SIDES) {
+      const departing=side===support;
+      const p=departing?clamp((u-release)/(1-release)):clamp(u/land);
+      const a=from[side],b=to[side],leg=c[side];
+      const origin=a.step,goal=add(b.step,[0,0,distance]);
+      leg.step=sub(blend(origin,goal,smooth(p)),[0,0,forward]);
+      leg.step[1]+=(departing?.048:.061*clamp(1-origin[1]/.15))*arc(p);
+      if(departing) {
+        const roll=mix(a.pitch,heel,smooth(u/release));
+        leg.pitch=mix(roll,b.pitch,smooth(p));
+      } else leg.pitch=mix(a.pitch,b.pitch,smooth(p));
+    }
+    return {c:placeControls(c,zero,at.heading),
+      position:add(at.position,yawVector([0,0,forward],at.heading)),
+      heading:at.heading,id:next,time:0,transition:true};
+  }
+  return {duration,position,offset,sample};
+}
+
+return {stepBetween};})();
+const unit23=(()=>{
+const { stepBetween }=unit22;
+const { blend, solvePose, placeControls }=unit11;
+const { composeControls, MOTIONS }=unit14;
+const { travelAt }=unit12;
+const { yawVector }=unit5;
+const { add, smooth }=unit4;
+
+// Example only. Game rules and outcomes stay in the caller.
+const CUES = {
+  rest:'idle', move:'walk', walk:'walk', run:'run', jump:'jump', jumpForward:'jump-forward',
+  turnLeft:'turn-left-90', turnRight:'turn-right-90', turnBack:'turn-left-180',
+  turnBackRight:'turn-right-180', pass:'walk-wave', acknowledge:'nod-smile', warn:'look-stop',
+  lower:'squat', greet:'wave', thank:'bow', agree:'nod', decline:'shake', notice:'glance',
+  surprise:'startle', delight:'smile', indicate:'point', halt:'stop', present:'offer',
+  grasp:'grip', clench:'fist', enumerate:'count',
+};
+
+const zero=[0,0,0];
+
+// Event and sample times share a monotonic clock, in seconds. The caller may
+// choose world travel or apply pose.motion.position externally, never both.
+function createPlayer(rig, bindings=CUES, fade=.22, mode='in-place') {
+  if (!Number.isFinite(fade)||fade<0) throw new RangeError('Invalid fade');
+  if (!['in-place','travel'].includes(mode)) throw new RangeError('Invalid movement mode');
+  let id='idle',start=0,last=0,from=null,heading=0,origin=zero,offset=0,queued=null,step=null;
+
+  function state(now) {
+    const age=now-start, clip=MOTIONS[id];
+    if(step&&age<0) return step.sample(age+step.duration);
+    const done=!clip.loop&&now>=start+clip.duration;
+    const current=done?'idle':id;
+    const time=done?now-(start+clip.duration):Math.max(0,age)+offset;
+    const facing=heading+(done?clip.turnDegrees??0:0);
+    const position=add(origin,yawVector([0,0,travelAt(clip,age)],heading));
+    let c=placeControls(composeControls(current,time),zero,facing);
+    if (from&&age<fade&&!done) {
+      const target=c;
+      c=blend(from,c,smooth(age/fade));
+      if (clip.stride) {
+        // Same gait, new upper-body gesture. Keep the running foot clock.
+        for(const side of ['left','right']) for(const key of ['pitch','heading','step']) c[side][key]=target[side][key];
+        for(const name of ['yaw','shift','drop','back']) c[name]=target[name];
+      }
+    }
+    return {c,position,heading:facing,id:current,time,transition:false};
+  }
+
+  function begin(next,now) {
+    const at=state(now);
+    const prior=MOTIONS[at.id],target=MOTIONS[next];
+    step=stepBetween(at,next,fade);
+    offset=step?.offset??0;
+    if(!step&&prior.stride&&target.stride) {
+      const phase=at.time/prior.duration*(prior.cycles??1)%1;
+      offset=phase*target.duration/(target.cycles??1);
+    }
+    from=step?null:at.c;
+    heading=at.heading;origin=step?.position??at.position;id=next;
+    start=now+(step?.duration??0);
+  }
+
+  function advance(now) {
+    if (!Number.isFinite(now)||now<last) throw new RangeError('Use a monotonic clock');
+    last=now;
+    while(queued&&now>=queued.when) {
+      const {next,when}=queued;
+      queued=null;
+      request(next,when);
+    }
+  }
+
+  function request(next,now) {
+    const clip=MOTIONS[id];
+    if(next===id&&clip.loop) {queued=null;return;}
+    let when=start;
+    if(clip.flight||clip.turnDegrees) when+=clip.duration;
+    // If the runner is pushing off or airborne, wait for the next strike.
+    if(id==='run'&&now>=start&&fade) {
+      const half=(now-start+offset)/clip.duration%.5;
+      if(half>.145&&half<.5-1e-8) when=now+(.5-half)*clip.duration;
+    }
+    if (when>now) queued={next,when};
+    else {queued=null;begin(next,now);}
+  }
+
+  return {
+    trigger(event,now) {
+      const next=Object.hasOwn(bindings,event)?bindings[event]:null;
+      if (!Object.hasOwn(MOTIONS,next)) return false;
+      advance(now);
+      request(next,now);
+      return true;
+    },
+    sample(now) {
+      advance(now);
+      const {c,...motion}=state(now);
+      const pose=solvePose(rig,mode==='travel'?placeControls(c,motion.position):c);
+      return {...pose,motion:{...motion,mode,facingDegrees:c.yaw,queuedId:queued?.next??null}};
+    },
+  };
+}
+
+return {CUES,createPlayer};})();
+const unit24=(()=>{
 const { sub, add }=unit4;
 const { multiplyVec3 }=unit2;
 
@@ -2680,16 +3274,17 @@ function stage(bottom,canvas,top) {
     gl.vertexAttribPointer(index,3,gl.FLOAT,false,0,0);
   }
   return function render(rig,mesh,pose,opts) {
-    const {width:w,height:h,yaw,pitch,shot,bones,zoom=1,offset=0}=opts;
+    const {width:w,height:h,yaw,pitch,shot,bones,zoom=1,offset=0,distance=0,air=false}=opts;
     for (const layer of [bottom,canvas,top]) {
       if (layer.width!==w||layer.height!==h) {layer.width=w;layer.height=h;}
     }
     const joints=pose.points;
+    const follow=opts.follow??[0,0,0];
     const aim=shot==='left'||shot==='right'?joints[shot+'Middle1']??joints[shot+'Hand']:null;
     const center=aim?aim:shot==='face'?add(joints.head,[0,.073,0]):
-      shot==='chest'?[0,1.316,0]:[0,.864,0];
+      shot==='chest'?add(joints.upperChest,[0,-.016,0]):[follow[0],air?.99:.881,follow[2]+distance/2];
     const px=zoom*(aim?Math.min(h/.415,w/.47):shot==='face'?Math.min(h/.532,w/.50):
-      shot==='chest'?Math.min(h/1.04,w/1.23):Math.min(h/2.08,w/1.35));
+      shot==='chest'?Math.min(h/1.12,w/1.26):Math.min(h/(air?2.48:2.21),w/(1.42+distance*Math.abs(Math.sin(yaw)))));
     const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
     const view=[cy,0,-sy,-sp*sy,cp,-sp*cy,cp*sy,sp,cp*cy];
     const screen=v=>{
@@ -2701,10 +3296,11 @@ function stage(bottom,canvas,top) {
       back.lineWidth=Math.max(1,h/950);
       back.strokeStyle='#25483d13';
       back.beginPath();
-      for (let i=-8;i<=8;i++) {
-        const z=i*.26-offset%.26;
-        back.moveTo(...screen([-1.6,0,z]));back.lineTo(...screen([1.6,0,z]));
-        back.moveTo(...screen([i*.26,0,-1.6]));back.lineTo(...screen([i*.26,0,1.6]));
+      const x0=Math.round(follow[0]/.26)*.26,z0=Math.round(follow[2]/.26)*.26;
+      for (let i=-15;i<=15;i++) {
+        const z=z0+i*.26-offset%.26,x=x0+i*.26;
+        back.moveTo(...screen([x0-3.9,0,z]));back.lineTo(...screen([x0+3.9,0,z]));
+        back.moveTo(...screen([x,0,z0-3.9]));back.lineTo(...screen([x,0,z0+3.9]));
       }
       back.stroke();
       function shadow(v,rx,ry,opacity) {
@@ -2714,8 +3310,38 @@ function stage(bottom,canvas,top) {
         fade.addColorStop(0,'rgba(32,50,41,'+opacity+')');fade.addColorStop(1,'rgba(32,50,41,0)');
         back.fillStyle=fade;back.fillRect(-1,-1,2,2);back.restore();
       }
-      shadow([.043,0,-.04],.53,.082,.20);
-      for(const [x,y,z] of [joints.leftFoot,joints.rightFoot]) shadow([x,0,z+.055],.155+.10*Math.abs(sy),.031,.38*Math.min(1,.08/y));
+      const drop=Math.max(0,Math.min(joints.leftFoot[1],joints.rightFoot[1])-.08);
+      shadow([pose.root[0]+.043,0,pose.root[2]-.04],.53+drop*.3,.082,.20/(1+2*drop));
+      for(const side of ['left','right']) {
+        const [x,y,z]=joints[side+'Foot'];
+        const mat=pose.rotations[rig.nameToIndex.get(side+'Foot')];
+        const at=add([x,y,z],multiplyVec3(mat,[0,-.08,.059]));
+        shadow([at[0],0,at[2]],.152+.10*Math.abs(cy*mat[2]-sy*mat[8]),.034,.40*Math.min(1,.08/y));
+      }
+      if(opts.trail?.length) {
+        back.lineCap='round';
+        back.lineWidth=Math.max(2,px*.018);back.strokeStyle='#23756775';
+        let previous=null;
+        for(const point of [...opts.trail,follow]) {
+          const r=Math.hypot(point[0]-follow[0],point[2]-follow[2]);
+          if(r>3.2){previous=null;continue;}
+          if(previous){
+            back.globalAlpha=Math.min(1,3.2-r);
+            back.beginPath();back.moveTo(...screen(previous));back.lineTo(...screen(point));back.stroke();
+          }
+          previous=point;
+        }
+        back.globalAlpha=1;
+      }
+      if(bones||opts.follow) {
+        const base=[pose.root[0],0,pose.root[2]];
+        const mat=pose.rotations[0];
+        back.beginPath();
+        for(const [x,z] of [[0,.45],[.048,.35],[0,.372],[-.048,.35]]) {
+          back.lineTo(...screen(add(base,multiplyVec3(mat,[x,0,z]))));
+        }
+        back.closePath();back.fillStyle='#bc542a';back.fill();
+      }
     }
     if (previous!==mesh) {
       positions=new Float32Array(mesh.vertices.length);
@@ -2758,22 +3384,26 @@ function stage(bottom,canvas,top) {
 }
 
 return {deform,stage};})();
-const unit21=(()=>{
+const unit25=(()=>{
 const { createRig,clamp }=unit4;
-const { buildModel }=unit8;
-const { inspectPose }=unit10;
-const { CLIPS }=unit11;
+const { buildModel }=unit9;
+const { inspectPose }=unit11;
+const { motionMarkers, travelAt }=unit12;
+const { CLIPS }=unit13;
 const { OPTIONAL,selectLayers }=unit0;
-const { MOTIONS,sampleMotion }=unit12;
-const { exportGlb }=unit13;
-const { enrichMotion }=unit18;
-const { readSource, classify }=unit19;
-const { bakeMotion, splitMotion }=unit17;
-const { stage }=unit20;
+const { MOTIONS,sampleMotion }=unit14;
+const { exportGlb }=unit15;
+const { enrichMotion }=unit20;
+const { readSource, classify }=unit21;
+const { bakeMotion, splitMotion }=unit19;
+const { CUES, createPlayer }=unit23;
+const { stage }=unit24;
 
 const $=id=>document.getElementById(id);
 const ids=Object.keys(MOTIONS);
-let rig,mesh,person='heng',motion='wave',time=.98,playing=true,bones=false;
+let rig,mesh,person='heng',motion='run',time=0,playing=true,bones=false;
+let cycles=0,markers=[];
+let player=null,trialTime=0,trail=[];
 let shot='full',yaw=-.24,pitch=.095,zoom=1,last=performance.now();
 const render=stage($('bg'),$('gl'),$('bones'));
 function mark(parent,id) {
@@ -2787,6 +3417,7 @@ function changeModel() {
   const options=Object.fromEntries(OPTIONAL.map(k=>[k,$(k).checked]));
   rig=createRig(person,options);
   mesh=buildModel(rig);
+  if(player) restart();
   mark('people',person);
   mark('levels',OPTIONAL.every(k=>options[k])?'full':OPTIONAL.some(k=>options[k])?'custom':'basic');
   $('count').textContent=rig.joints.length+' 骨';
@@ -2797,6 +3428,7 @@ function changeModel() {
 function camera(next) {
   shot=next; zoom=1;
   yaw=shot==='face'?0:shot==='right'?-.35:shot==='left'?.35:-.24;
+  if (shot==='full'&&(MOTIONS[motion].stride||MOTIONS[motion].flight)) yaw=-1.19;
   pitch=shot==='full'?.095:.02;
   mark('camera',shot);
 }
@@ -2806,32 +3438,122 @@ function overrides() {
   if ($('handSource').value && rig.layers.hands) o.rightFingers=$('handSource').value;
   return o;
 }
+const phaseText={contact:'着地',lift:'离地',load:'蓄力',takeoff:'起跳',apex:'最高点',land:'落地',absorb:'缓冲',settled:'转定'};
+const sideText={left:'左脚',right:'右脚'};
+function seekTo(at) {
+  playing=false;
+  time=clamp(at,0,MOTIONS[motion].duration);
+  draw();
+}
 function select(id) {
-  motion=id;time=0;
+  player=null;document.body.classList.remove('trying');
+  markTrialMode(false);
+  motion=id;time=0;cycles=0;
+  camera('full');
   mark('list',id);
   const spec=MOTIONS[id];
   $('slug').textContent=String(ids.indexOf(id)+1).padStart(2,'0')+' / '+id.toUpperCase();
   $('title').textContent=spec.title;
   $('subtitle').textContent=spec.duration.toFixed(2)+' 秒 · '+(spec.loop?'循环':'单次');
   $('faceSource').value='';$('handSource').value='';
+  $('markers').replaceChildren();
+  markers=motionMarkers(spec).map(({at,type,side})=>{
+    const label=(sideText[side]??'')+phaseText[type];
+    const button=document.createElement('button');
+    button.textContent=label;
+    button.title=at.toFixed(3)+' s';
+    button.onclick=()=>seekTo(at);
+    $('markers').append(button);
+    return {at,button,label};
+  });
+}
+function markTrialMode(active) {
+  $('tryEvents').classList.toggle('active',active);
+  $('tryEvents').setAttribute('aria-pressed',active);
+  $('tryEvents').textContent=active?'退出试走':'连续试走';
+}
+function restart() {
+  player=createPlayer(rig,CUES,.22,'travel');
+  trialTime=0;trail=[[0,0,0]];last=performance.now();
+  document.body.classList.add('trying');
+  markTrialMode(true);
+  mark('list','');
+  camera('full');
+  yaw=-.84;pitch=.20;
+}
+function trial(width,height) {
+  const pose=player.sample(trialTime);
+  const {id,position,heading,transition,queuedId}=pose.motion;
+  const prev=trail.at(-1);
+  if(Math.hypot(position[0]-prev[0],position[2]-prev[2])>.035) {
+    trail.push(position);
+    if(trail.length>280) trail.shift();
+  }
+  render(rig,mesh,pose,{width,height,yaw,pitch,shot,zoom,bones,follow:position,air:true,trail});
+  const diag=inspectPose(rig,pose);
+  $('slug').textContent='EVENTS / '+id.toUpperCase();
+  $('title').textContent=transition?'换步 · '+MOTIONS[id].title:MOTIONS[id].title;
+  $('subtitle').textContent='X '+position[0].toFixed(2)+' m　Z '+position[2].toFixed(2)+' m';
+  $('phase').textContent=queuedId?'下一步 · '+MOTIONS[queuedId].title:
+    transition?'转移重心':diag.support.length===2?'双脚支撑':diag.support.length?sideText[diag.support[0]]+'支撑':'腾空';
+  showContact(diag);
+  $('metric').textContent='前进方向';
+  const direction=MOTIONS[id].turnDegrees?pose.motion.facingDegrees:heading;
+  $('bend').textContent=((Math.round(direction)%360+360)%360)+'°';
+  for(const b of $('trial').querySelectorAll('[data-id]')) {
+    b.classList.toggle('active',CUES[b.dataset.id]===id);
+    b.classList.toggle('queued',CUES[b.dataset.id]===queuedId);
+    b.setAttribute('aria-pressed',CUES[b.dataset.id]===id);
+  }
+}
+function showContact(diag) {
+  $('contact').textContent=diag.support.length===2?'双脚':diag.support.length?sideText[diag.support[0]]:'腾空';
+  $('limits').textContent=diag.limits.length?'已限幅 '+diag.limits.length+' 项':'范围内';
 }
 function draw() {
   const ruler=$('viewport'),ratio=Math.min(2,window.devicePixelRatio||1);
   const width=Math.round(ruler.clientWidth*ratio),height=Math.round(ruler.clientHeight*ratio);
-  const pose=sampleMotion(rig,motion,time,overrides());
-  const spec=MOTIONS[motion];
-  render(rig,mesh,pose,{width,height,yaw,pitch,shot,zoom,bones,offset:(spec.stride??0)*time/spec.duration});
+  if(player) return trial(width,height);
+  const mode=$('mode').value,spec=MOTIONS[motion];
+  const pose=sampleMotion(rig,motion,time,overrides(),mode);
+  const distance=mode==='travel'?travelAt(spec,spec.duration):0;
+  const offset=mode==='in-place'?travelAt(spec,time+cycles*spec.duration):0;
+  render(rig,mesh,pose,{width,height,yaw,pitch,shot,zoom,bones,offset,distance,air:!!spec.flight});
   const diag=inspectPose(rig,pose);
   $('time').textContent=time.toFixed(2)+' s';
   $('seek').value=Math.round(time/spec.duration*1000);
-  $('contact').textContent=diag.support.length===2?'双脚':diag.support.includes('left')?'左脚':diag.support.includes('right')?'右脚':'腾空';
-  $('limits').textContent=diag.limits.length?'已限幅 '+diag.limits.length+' 项':'范围内';
-  $('bend').textContent=Math.round(-pose.angles.rightLowerArm[0])+'°';
+  showContact(diag);
+  const active=markers.findLast(m=>m.at<=time+1e-9);
+  for(const m of markers) m.button.classList.toggle('past',m===active);
+  const feet=$('contact').textContent;
+  $('phase').textContent=spec.turnDegrees||spec.stride?feet+(feet==='腾空'?'':'支撑'):
+    spec.flight?(active?.label??'准备'):'';
+  if (spec.turnDegrees) {
+    $('metric').textContent='转身角度';
+    $('bend').textContent=Math.round(Math.abs(pose.angles.hips[1]))+'° / '+Math.abs(spec.turnDegrees)+'°';
+  } else if (spec.stride||spec.flight?.distance) {
+    $('metric').textContent=mode==='travel'?'已前进':'建议外部位移';
+    $('bend').textContent=travelAt(spec,time).toFixed(2)+' / '+travelAt(spec,spec.duration).toFixed(2)+' m';
+  } else if (spec.flight) {
+    $('metric').textContent='髋部高度变化';
+    $('bend').textContent=((pose.root[1]-rig.height)*100).toFixed(1)+' cm';
+  } else {
+    $('metric').textContent='右肘弯曲';
+    $('bend').textContent=Math.round(-pose.angles.rightLowerArm[0])+'°';
+  }
   $('toggle').textContent=playing?'Ⅱ':'▶';
 }
 function frame(now) {
-  if (playing) {
-    time=(time+Math.min(.1,(now-last)/1000)*Number($('speed').value))%MOTIONS[motion].duration;
+  if (player) {
+    trialTime+=clamp((now-last)/1000,0,.10);
+    draw();
+  } else if (playing) {
+    const spec=MOTIONS[motion];
+    time+=clamp((now-last)/1000,0,.1)*Number($('speed').value);
+    if(time>=spec.duration) {
+      if (spec.loop&&(!spec.stride||$('mode').value==='in-place')) {time-=spec.duration;cycles++;}
+      else {time=spec.duration;playing=false;}
+    }
     draw();
   }
   last=now;
@@ -2858,17 +3580,42 @@ for(const [id,sources] of [['faceSource',['smile','glance','shake','startle','no
 click('people',id=>{person=id;changeModel();});
 click('levels',id=>{for(const key of OPTIONAL) $(key).checked=selectLayers(id)[key];changeModel();});
 click('camera',camera);
+click('trial',event=>player.trigger(event,trialTime));
+$('tryEvents').onclick=()=>{
+  if(player){select(motion);playing=true;}
+  else restart();
+  draw();
+};
+$('restart').onclick=()=>{restart();draw();};
+$('leave').onclick=()=>$('tryEvents').click();
 click('list',id=>{select(id);playing=true;});
 for (const key of OPTIONAL) $(key).onchange=()=>{changeModel();draw();};
-$('toggle').onclick=()=>{playing=!playing;draw();};
-$('seek').oninput=()=>{playing=false;time=Number($('seek').value)*MOTIONS[motion].duration/1000;draw();};
+$('toggle').onclick=()=>{
+  if(time>=MOTIONS[motion].duration){time=0;cycles=0;}
+  last=performance.now();playing=!playing;draw();
+};
+$('seek').oninput=()=>seekTo(Number($('seek').value)*MOTIONS[motion].duration/1000);
+$('prev').onclick=()=>seekTo(time-1/60);
+$('next').onclick=()=>seekTo(time+1/60);
+$('mode').onchange=()=>{time=0;cycles=0;last=performance.now();playing=true;draw();};
+$('front').onclick=()=>{camera('full');yaw=0;draw();};
+$('profile').onclick=()=>{camera('full');yaw=-Math.PI/2;pitch=.04;draw();};
 $('skeleton').onclick=()=>{
   bones=!bones;$('skeleton').classList.toggle('active',bones);
   $('skeleton').setAttribute('aria-pressed',bones);draw();
 };
-$('reset').onclick=()=>{camera('full');draw();};
+$('reset').onclick=()=>{camera('full');if(player){yaw=-.84;pitch=.2;}draw();};
 document.addEventListener('keydown',e=>{
-  if(e.code==='Space'&&!['SELECT','BUTTON','INPUT'].includes(e.target.tagName)){e.preventDefault();$('toggle').click();}
+  if($('intake').open||['SELECT','INPUT'].includes(e.target.tagName)) return;
+  if(player) {
+    const event={ArrowUp:'walk',ArrowDown:'rest',ArrowLeft:'turnLeft',ArrowRight:'turnRight',KeyR:'run',KeyJ:'jumpForward'}[e.code];
+    if(event&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey) {
+      e.preventDefault();player.trigger(event,trialTime);draw();
+    }
+    return;
+  }
+  const button={Space:'toggle',ArrowLeft:'prev',ArrowRight:'next'}[e.code];
+  if(button&&!(e.code==='Space'&&e.target.tagName==='BUTTON')){e.preventDefault();$(button).click();}
 });
 const canvas=$('bones');
 let grab;
@@ -2880,9 +3627,14 @@ canvas.onpointermove=e=>{
 };
 canvas.onlostpointercapture=()=>{grab=null;};
 canvas.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0015),.5,2.8);draw();};
+function filename(id,format) {
+  return [person,id,'body',...OPTIONAL.filter(k=>rig.layers[k]),$('mode').value].join('-')+'.'+format;
+}
 function download(format) {
-  const bits=format==='glb'?exportGlb(rig,mesh,[motion],30,overrides()):JSON.stringify(bakeMotion(rig,motion,30,overrides()));
-  saveBlob(bits,[person,motion,'body',...OPTIONAL.filter(k=>rig.layers[k])].join('-')+'.'+format,format);
+  const mode=$('mode').value;
+  const bits=format==='glb'?exportGlb(rig,mesh,[motion],60,overrides(),mode):
+    JSON.stringify(bakeMotion(rig,motion,60,overrides(),mode));
+  saveBlob(bits,filename(motion,format),format);
 }
 function saveBlob(bits,name,format='json') {
   const url=URL.createObjectURL(new Blob([bits],{type:format==='glb'?'model/gltf-binary':'application/json'}));
@@ -2934,12 +3686,12 @@ $('file').onchange=async()=>{
 };
 $('save').onclick=()=>download('glb');
 $('all').onclick=()=>{
-  saveBlob(exportGlb(rig,mesh),[person,'all','body',...OPTIONAL.filter(k=>rig.layers[k])].join('-')+'.glb','glb');
+  saveBlob(exportGlb(rig,mesh,ids,60,{},$('mode').value),filename('all','glb'),'glb');
   $('note').textContent='已导出 '+ids.length+' 段原动作，保留所选分层。';
 };
 $('json').onclick=()=>download('json');
 window.addEventListener('resize',draw);
-changeModel();select(motion);time=.92;camera('full');draw();requestAnimationFrame(frame);
+changeModel();select(motion);time=.29;draw();last=performance.now();requestAnimationFrame(frame);
 
 return {};})();</script>
 </body></html>

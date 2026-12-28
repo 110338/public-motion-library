@@ -56,6 +56,8 @@ export function createRig(id='heng', options='basic') {
   const rig=compileRig(joints);
   const rest=solveFrame(rig,new Float64Array(rig.frameStride));
   const bind=Object.fromEntries(joints.map(({name},i)=>[name,rest.positions[i]]));
-  const height=.08-bind.leftFoot[1]-.012;
-  return Object.assign(rig,{id,layers,character,offsets,ends,bind,height});
+  // Straight legs in the bind pose. Animated neutral keeps the knees soft.
+  const bindHeight=.08-bind.leftFoot[1];
+  const height=bindHeight-.012;
+  return Object.assign(rig,{id,layers,character,offsets,ends,bind,bindHeight,height});
 }

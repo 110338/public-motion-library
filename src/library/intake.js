@@ -14,7 +14,12 @@ export function readSource(filename,text) {
 // Check all versions: a later version might already contain this exact enhancement.
 export async function classify(motion,catalog) {
   const keys=await fingerprints(motion);
-  const found=catalog.filter(entry=>entry.keys.body===keys.body);
+  const found=[];
+  for(const entry of catalog) {
+    for(const variant of [entry.keys,...(entry.variants??[])]) {
+      if (variant.body===keys.body) found.push({id:entry.id,keys:variant});
+    }
+  }
   const duplicate=found.find(entry=>compareTracks(keys,entry.keys)==='duplicate');
   if(duplicate) return {kind:'duplicate',match:duplicate.id,keys};
   if(found.length) {

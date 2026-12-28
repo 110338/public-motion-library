@@ -1,4 +1,5 @@
-import { solveFrame, DEG2RAD, multiplyVec3, distance3 } from '../core/fk.js';
+import { ankleTarget, plant, solePoints, yawVector } from './feet.js';
+import { solveFrame, multiplyVec3, distance3 } from '../core/fk.js';
 import { SIDES, signOf, clamp, add, sub, times, mix } from './rig.js';
 import { HANDS, articulateHand } from './hands.js';
 import { expression } from './face.js';
@@ -6,18 +7,18 @@ import { expression } from './face.js';
 // Animation design ranges for this rig, in degrees. These are not clinical limits.
 export const LIMITS = {
   UpperArm:[[-132,47],[-82,82],[-120,120]], LowerArm:[[-149,0],[-90,90],[0,0]],
-  Hand:[[-65,65],[-62,62],[-34,34]], UpperLeg:[[-112,42],[0,0],[-38,38]],
+  Hand:[[-65,65],[-62,62],[-34,34]], UpperLeg:[[-112,42],[-65,65],[-38,38]],
   LowerLeg:[[0,143],[0,0],[0,0]], Foot:[[-54,51],[-22,22],[-32,32]],
   head:[[-30,35],[-44,44],[-24,24]],
 };
 
 export function neutral() {
   return {
-    shift:0, drop:0, back:0, lean:0, tilt:0, twist:0, nod:0, turn:0, bank:0, breath:0,
+    yaw:0, shift:0, drop:0, back:0, lean:0, tilt:0, twist:0, nod:0, turn:0, bank:0, breath:0,
     blink:0, brow:0, knit:0, smile:0, frown:0, jaw:0, look:0, lift:0,
     ...Object.fromEntries(SIDES.map(side=>[side,{
       // lift, flexion, abduction, humeral rotation, elbow, forearm roll, wrist bend, deviation
-      arm:[0,-4,6,0,13,76,0,0], fingers:[...HANDS.relax], step:[0,0,0],
+      arm:[0,-4,6,0,13,76,0,0], fingers:[...HANDS.relax], step:[0,0,0], heading:0, pitch:0,
     }])),
   };
 }
@@ -28,19 +29,16 @@ export function blend(a,b,u) {
   return Object.fromEntries(Object.keys(a).map(k=>[k,blend(a[k],b[k],u)]));
 }
 
-// Solve a planted/swinging ankle in a plane tilted towards its target.
-// Keep both heel and toe level by cancelling the hip and knee rotations in reverse.
-function plant(rig, side, root, target, turn) {
-  const hip=add(root,rig.offsets[side+'UpperLeg']);
-  const [dx,dy,dz]=sub(target,hip);
-  const upper=-rig.offsets[side+'LowerLeg'][1], lower=-rig.offsets[side+'Foot'][1];
-  const d2=dx*dx+dy*dy+dz*dz;
-  const knee=Math.acos(clamp((d2-upper**2-lower**2)/(2*upper*lower),-1,1));
-  const roll=Math.atan2(dx,-dy);
-  const pitch=-Math.atan2(dz,Math.hypot(dx,dy))-Math.atan2(lower*Math.sin(knee), upper+lower*Math.cos(knee));
-  turn(side+'UpperLeg',pitch/DEG2RAD,0,roll/DEG2RAD);
-  turn(side+'LowerLeg',knee/DEG2RAD);
-  turn(side+'Foot',-(pitch+knee)/DEG2RAD,0,-roll/DEG2RAD);
+// Rotate and translate both the root and the foot anchors, then solve IK.
+// Keeping the same local space for the body and contacts avoids double travel.
+export function placeControls(c,origin,heading=0) {
+  const root=add(origin,yawVector([c.shift,0,-c.back],heading));
+  const placed={...c,shift:root[0],back:-root[2],yaw:c.yaw+heading};
+  for (const side of SIDES) {
+    const foot=c[side];
+    placed[side]={...foot,heading:foot.heading+heading,step:add(origin,yawVector(foot.step,heading))};
+  }
+  return placed;
 }
 
 export function solvePose(rig,c) {
@@ -63,8 +61,8 @@ export function solvePose(rig,c) {
   }
   const root=[c.shift,rig.height-c.drop,-c.back];
   for (const side of SIDES) {
-    const offset=rig.offsets[side+'UpperLeg'];
-    const target=add([offset[0]+signOf(side)*.014,.08,0],c[side].step);
+    const offset=yawVector(rig.offsets[side+'UpperLeg'],c.yaw);
+    const target=ankleTarget(rig,side,c[side]);
     targets[side]=target;
     // Only lower the pelvis if needed. A normal step must never lengthen a bone.
     const reach=-rig.offsets[side+'LowerLeg'][1]-rig.offsets[side+'Foot'][1]-.002;
@@ -73,7 +71,7 @@ export function solvePose(rig,c) {
     root[1]=Math.min(root[1],maxY);
   }
   values.set(root);
-  turn('hips',0);
+  turn('hips',0,c.yaw);
   for (const [bone,w] of [['spine',.50],['chest',.32],['upperChest',.18]]) {
     turn(bone,c.lean*w-(bone==='chest'?c.breath*1.45:0),c.twist*w,c.tilt*w);
   }
@@ -88,7 +86,7 @@ export function solvePose(rig,c) {
     turn(side+'LowerArm',-elbow,s*roll*.68);
     turn(side+'Hand',bend,s*roll*.32,s*deviate);
     if (rig.layers.hands) articulateHand(side,c[side].fingers,turn);
-    plant(rig,side,root,targets[side],turn);
+    plant(rig,side,root,targets[side],c.yaw,c[side],turn);
     // Corrective volume from actual joint angles. No muscle force estimate.
     if (!rig.layers.muscles) continue;
     shapes[side+'Biceps']=clamp((-angles[side+'LowerArm'][0]-12)/110);
@@ -104,7 +102,7 @@ export function solvePose(rig,c) {
 
 export function inspectPose(rig,p) {
   let lengthError=0, ankleError=0, floor=Infinity;
-  const support=[];
+  const support=[],soles={};
   const center=add(times(p.root,.42),times(p.points.chest,.22));
   for (const [i,{name,parentIndex,rest}] of rig.joints.entries()) {
     if (parentIndex<0) continue;
@@ -114,8 +112,10 @@ export function inspectPose(rig,p) {
   for (const side of SIDES) {
     const ankle=p.points[side+'Foot'];
     ankleError=Math.max(ankleError,distance3(ankle,p.targets[side]));
-    floor=Math.min(floor,ankle[1]-.08);
-    if (ankle[1]<.081) support.push(side);
+    const contact=solePoints(rig,p,side);
+    soles[side]=contact;
+    floor=Math.min(floor,contact.height);
+    if (contact.height<.00001) support.push(side);
     for (const [name,w] of [['LowerArm',.04],['Hand',.02],['LowerLeg',.12]]) {
       p.points[side+name].forEach((x,i)=>center[i]+=x*w);
     }
@@ -125,5 +125,5 @@ export function inspectPose(rig,p) {
     const x=support.map(side=>p.points[side+'Foot'][axis]);
     return center[axis]>=Math.min(...x)-[.058,.078][i] && center[axis]<=Math.max(...x)+[.058,.19][i];
   });
-  return {lengthError,ankleError,floor,support,center,inside,limits:p.limits};
+  return {lengthError,ankleError,floor,support,soles,center,inside,limits:p.limits};
 }

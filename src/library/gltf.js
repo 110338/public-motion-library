@@ -1,4 +1,4 @@
-import { MOTIONS, sampleMotion } from './compose.js';
+import { MOTIONS, sampleMotion, movementInfo } from './compose.js';
 import { DEG2RAD } from '../core/fk.js';
 
 function quaternion(joint,values) {
@@ -25,8 +25,9 @@ function bounds(data,n,zero=false) {
 
 // glTF 2.0, one armature, vertex colors, sparse morphs and named animation clips.
 // Returns the exact same format in a browser download and in the Node CLI.
-export function exportGlb(rig,mesh,ids=Object.keys(MOTIONS),fps=30,overrides={}) {
+export function exportGlb(rig,mesh,ids=Object.keys(MOTIONS),fps=60,overrides={},mode='in-place') {
   if (!Number.isFinite(fps)||fps<1||fps>120) throw new RangeError('Invalid sample rate');
+  if (!Array.isArray(ids)||!ids.length||ids.some(id=>!Object.hasOwn(MOTIONS,id))) throw new RangeError('Invalid motion selection');
   const shapeKeys=Object.keys(mesh.deltas);
   const jointCount=rig.joints.length, vertexCount=mesh.vertices.length/3;
   const doc={
@@ -50,7 +51,7 @@ export function exportGlb(rig,mesh,ids=Object.keys(MOTIONS),fps=30,overrides={})
       ...(measure?bounds(data,n):{})})-1;
   }
   const vertices=mesh.vertices.slice();
-  for(let i=1;i<vertices.length;i+=3) vertices[i]+=rig.height;
+  for(let i=1;i<vertices.length;i+=3) vertices[i]+=rig.bindHeight;
   const attributes={
     POSITION:field(vertices,'VEC3',34962,true), NORMAL:field(mesh.normals,'VEC3',34962),
     COLOR_0:field(mesh.colors,'VEC3',34962), JOINTS_0:field(mesh.joints,'VEC4',34962),
@@ -71,20 +72,36 @@ export function exportGlb(rig,mesh,ids=Object.keys(MOTIONS),fps=30,overrides={})
     ...(shapeKeys.length?{weights:shapeKeys.map(()=>0),extras:{targetNames:shapeKeys}}:{})});
   const matrices=[];
   rig.joints.forEach(({name,parentIndex,rest},i)=>{
-    doc.nodes.push({name,translation:parentIndex<0?[0,rig.height,0]:rest});
+    doc.nodes.push({name,translation:parentIndex<0?[0,rig.bindHeight,0]:rest});
     if (parentIndex>=0) (doc.nodes[parentIndex].children??=[]).push(i);
     const [x,y,z]=rig.bind[name];
-    matrices.push(1,0,0,0,0,1,0,0,0,0,1,0,-x,-y-rig.height,-z,1);
+    matrices.push(1,0,0,0,0,1,0,0,0,0,1,0,-x,-y-rig.bindHeight,-z,1);
   });
   doc.nodes.push({name:rig.id,mesh:0,skin:0});
   doc.skins.push({joints:rig.joints.map((_,i)=>i),skeleton:0,inverseBindMatrices:field(floats(matrices),'MAT4')});
 
   for (const id of ids) {
-    const clip=MOTIONS[id], steps=Math.ceil(clip.duration*fps);
-    const times=Array.from({length:steps+1},(_,i)=>i/steps*clip.duration);
-    const frames=times.map(t=>sampleMotion(rig,id,t,overrides));
+    const clip=MOTIONS[id], movement=movementInfo(clip,mode);
+    const steps=Math.ceil(clip.duration*fps);
+    const intervals=Array.from({length:steps+1},(_,i)=>i/steps*clip.duration);
+    // Preserve the actual instant of impact. Subdivide the fastest parts of
+    // the path to limit interpolation drift between the ankle and the floor.
+    for (const {at} of movement.markers) if (!intervals.some(t=>Math.abs(t-at)<1e-6)) intervals.push(at);
+    intervals.sort((a,b)=>a-b);
+    const times=[0];
+    const liftTimes=movement.markers.filter(m=>m.type==='lift').map(m=>m.at);
+    for (let i=1;i<intervals.length;i++) {
+      const a=intervals[i-1],b=intervals[i];
+      const impact=clip.flight&&[clip.flight.takeoff,clip.flight.land].some(t=>a<t+.12&&b>t-.12);
+      const lift=clip.stride&&liftTimes.some(t=>a<t+.065&&b>t-.015);
+      const rate=impact?180:id==='run'||lift?120:0;
+      const n=Math.max(1,Math.ceil((b-a)*rate-1e-6));
+      for(let j=1;j<n;j++) times.push(a+(b-a)*j/n);
+      times.push(b);
+    }
+    const frames=times.map(t=>sampleMotion(rig,id,t,overrides,mode));
     const input=field(floats(times),'SCALAR',undefined,true);
-    const anim={name:id,samplers:[],channels:[],extras:{loop:!!clip.loop,strideMeters:clip.stride??0}};
+    const anim={name:id,samplers:[],channels:[],extras:{loop:!!clip.loop,strideMeters:clip.stride??0,movement}};
     function track(node,path,data,type) {
       const output=field(floats(data),type);
       const sampler=anim.samplers.push({input,output,interpolation:'LINEAR'})-1;
@@ -94,7 +111,7 @@ export function exportGlb(rig,mesh,ids=Object.keys(MOTIONS),fps=30,overrides={})
     rig.joints.forEach((joint,i)=>{
       const data=frames.flatMap(p=>quaternion(joint,p.values));
       // Keep static non-identity poses, e.g. relaxed fingers after a fist clip.
-      if (data.some((v,k)=>Math.abs(v-(k%4===3?1:0))>1e-8)) track(i,'rotation',data,'VEC4');
+      if (i===0 || data.some((v,k)=>Math.abs(v-(k%4===3?1:0))>1e-8)) track(i,'rotation',data,'VEC4');
     });
     if (shapeKeys.length) track(jointCount,'weights',frames.flatMap(p=>shapeKeys.map(k=>p.shapes[k])),'SCALAR');
     doc.animations.push(anim);

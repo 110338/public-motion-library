@@ -25,7 +25,14 @@ export async function catalog(root='.') {
   for (const person of ['heng','xiu']) {
     const rig=createRig(person,'full');
     for (const [id,spec] of Object.entries(MOTIONS)) {
-      list.push({id:person+'/'+id,title:spec.title,keys:await fingerprints(bakeMotion(rig,id))});
+      // Keep one entry per performance. The viewer exports denser samples and
+      // can bake travel, so index those exact alternatives under the same id.
+      const options=spec.stride||spec.flight?.distance?['in-place','travel']:['in-place'];
+      const keys=[];
+      for(const fps of [60,30]) for(const mode of options) {
+        keys.push(await fingerprints(bakeMotion(rig,id,fps,{},mode)));
+      }
+      list.push({id:person+'/'+id,title:spec.title,keys:keys[0],variants:keys.slice(1)});
     }
   }
   for(const kind of ['packs','motions']) {

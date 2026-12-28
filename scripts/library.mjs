@@ -2,8 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { catalog } from './catalog.mjs';
 import { readSource, classify } from '../src/library/intake.js';
-import { splitMotion, joinMotion } from '../src/library/tracks.js';
+import { splitMotion, joinMotion, bakeMotion } from '../src/library/tracks.js';
 import { OPTIONAL } from '../src/library/layers.js';
+import { LOCOMOTION } from '../src/performer/locomotion.js';
 import { createRig } from '../src/performer/rig.js';
 import { buildModel } from '../src/performer/model.js';
 import { exportGlb } from '../src/library/gltf.js';
@@ -42,18 +43,40 @@ switch(command) {
     save(destination,joinMotion(parts));
     break;
   }
+  case 'movement': {
+    const out=file??'tmp/movement',mode=destination??'in-place',level=process.argv[5]??'basic';
+    if(!['in-place','travel'].includes(mode)||!['basic','full'].includes(level)) {
+      throw new RangeError('Expected in-place|travel and basic|full');
+    }
+    const index=[];
+    fs.mkdirSync(path.dirname(out),{recursive:true});
+    fs.mkdirSync(out);
+    for(const person of ['heng','xiu']) {
+      const rig=createRig(person,level);
+      fs.mkdirSync(path.join(out,person));
+      for (const [id,{title}] of Object.entries(LOCOMOTION)) {
+        const data=bakeMotion(rig,id,60,{},mode),body=data.body??data;
+        const name=person+'/'+id+'.json';
+        save(path.join(out,name),data);
+        index.push({person,id,title,file:name,level,durationSec:body.durationSec,loop:body.loop,movement:body.movement});
+      }
+    }
+    save(path.join(out,'index.json'),index);
+    console.log(index.length,'files',level,mode);
+    break;
+  }
   case 'models': {
     const out=file??'tmp/models';
     fs.mkdirSync(out,{recursive:true});
     for(const person of ['heng','xiu']) for (const level of ['basic','full']) {
       const rig=createRig(person,level);
-      const glb=exportGlb(rig,buildModel(rig));
+      const glb=exportGlb(rig,buildModel(rig),Object.keys(MOTIONS),60,{},destination??'in-place');
       fs.writeFileSync(path.join(out,person+'-'+level+'.glb'),glb,{flag:'wx'});
       console.log(person,level,rig.joints.length,'joints',Object.keys(MOTIONS).length,'clips',glb.length,'bytes');
     }
     break;
   }
   default:
-    console.error('catalog | check <file> | split <file> <new-folder> | join <folder> <new-file> | models [new-folder]');
+    console.error('catalog | check <file> | split <file> <new-folder> | join <folder> <new-file> | models [new-folder] [in-place|travel] | movement [new-folder] [in-place|travel] [basic|full]');
     process.exitCode=1;
 }

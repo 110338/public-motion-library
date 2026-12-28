@@ -1,8 +1,9 @@
+import { SOLE } from './feet.js';
 import { DIGITS, SIDES, clamp } from './rig.js';
 import { surface } from './surface.js';
 import { portrait } from './portrait.js';
 
-const INK='#213240', BOOT='#322e34', SOLE='#171f27', BELT='#673e31', IVORY='#ffe5b7';
+const INK='#213240', BOOT='#322e34', OUTSOLE='#171f27', BELT='#673e31', IVORY='#ffe5b7';
 const palettes={
   heng:{cloth:'#18716f', hem:'#104c51', light:'#318d80', accent:'#ee9147', metal:'#f5bc60',
     skin:'#eeb085',shadow:'#bc7151', hair:'#292635',lock:'#383141'},
@@ -58,7 +59,7 @@ function leg(mesh,rig,p,side) {
   loft(shin,p.metal,[[heel+.182,.073,.078],[heel+.189,.073,.078]]);
   loft(ankle,BOOT,[[-.065,.063,.13,.059],[-.04,.065,.132,.058],[-.015,.062,.122,.052],
     [.006,.057,.099,.03],[.041,.052,.06],[.064,.048,.054]],{n:24});
-  loft(ankle,SOLE,[[-.08,.064,.13,.059],[-.075,.067,.135,.059],[-.058,.067,.135,.059]],{n:24});
+  loft(ankle,OUTSOLE,[[-SOLE.height,SOLE.width,SOLE.radius,SOLE.center],[-.075,.067,.135,.059],[-.058,.067,.135,.059]],{n:24});
   loft(ankle,BELT,[[-.061,.068,.135,.059],[-.055,.067,.135,.059]],{n:24});
 }
 

@@ -25,7 +25,7 @@ test('each optional layer is independent, and a basic rig carries no unused fing
     assert.deepEqual(rig.joints.slice(0,23).map(j=>j.name),HUMANOID_SLOTS.map(j=>j.name));
     assert.equal(rig.joints.length,flags.hands?53:23);
     assert.equal(Object.keys(mesh.deltas).length,11*flags.face+5*flags.muscles);
-    assert.ok(mesh.joints.every(i=>i<rig.joints.length));
+    assert.ok(mesh.joints.every((joint,i)=>joint<rig.joints.length&&(mesh.weights[i]>0||joint===0)));
     for(let i=0;i<mesh.weights.length;i+=4) assert.ok(Math.abs(mesh.weights[i]+mesh.weights[i+1]-1)<1e-6);
     const pose=sampleMotion(rig,'wave',1.16);
     const pos=new Float32Array(mesh.vertices.length),nor=new Float32Array(mesh.normals.length);
@@ -114,23 +114,30 @@ test('motions retain planted feet, fixed lengths and bounded joint angles across
       const count=Math.ceil(clip.duration*60);
       let previous, previousFoot={};
       for(let i=0;i<=count;i++){
-        const pose=sampleMotion(rig,id,clip.duration*i/count);
+        const t=clip.duration*i/count;
+        const pose=sampleMotion(rig,id,t,{},'travel');
         const q=inspectPose(rig,pose);
-        assert.ok(q.lengthError<1e-8&&q.ankleError<1e-8&&Math.abs(q.floor)<1e-8&&q.support.length>0,id);
+        assert.ok(q.lengthError<1e-8&&q.ankleError<1e-8&&q.floor>=-1e-8,id);
+        assert.ok(Math.abs(rig.height-composeControls(id,t).drop-pose.root[1])<1e-8,id+' reach');
+        const inAir=id==='run'?(i/count%.5)>clip.stance+1e-10:
+          clip.flight&&t>clip.flight.takeoff+1e-9&&t<clip.flight.land-1e-9;
+        assert.equal(q.floor>1e-8,!!inAir,id+' flight '+t);
         assert.equal(q.limits.length,0,id);
-        if(!clip.stride) assert.ok(q.inside,id);
+        if(!clip.stride&&!clip.flight&&!clip.turnDegrees) assert.ok(q.inside,id);
         const contacts={};
         for (const side of ['left','right']) {
-          if (pose.targets[side][1]>.08000001) continue;
-          const foot=pose.points[side+'Foot'].slice();
-          foot[2]+=(clip.stride??0)*i/count;
-          if(previousFoot[side]) assert.ok(distance3(foot,previousFoot[side])<.00001,id+' foot slip');
-          contacts[side]=foot;
+          for(const edge of ['heel','toe']) {
+            const foot=q.soles[side][edge], key=side+edge;
+            if (foot[1]>1e-8) continue;
+            if(previousFoot[key]) assert.ok(distance3(foot,previousFoot[key])<1e-7,id+' '+key+' slip at '+t);
+            contacts[key]=foot;
+          }
         }
         previousFoot=contacts;
         if(previous) {
           const delta=Math.max(...pose.values.map((x,k)=>Math.abs(x-previous[k])));
-          assert.ok(delta*count/clip.duration<500,id+' speed');
+          const cap=id==='run'||clip.flight?760:500;
+          assert.ok(delta*count/clip.duration<cap,id+' speed');
         }
         previous=pose.values;
       }
@@ -180,6 +187,8 @@ test('GLB embeds one skin, valid accessors and synchronized channels for every c
     const n=view.getUint32(12,true),doc=JSON.parse(new TextDecoder().decode(bytes.slice(20,20+n)));
     assert.equal(n+28+doc.buffers[0].byteLength,bytes.length);
     assert.equal(doc.skins[0].joints.length,rig.joints.length);
+    const positions=doc.meshes[0].primitives[0].attributes.POSITION;
+    assert.ok(Math.abs(doc.accessors[positions].min[1])<1e-6,'unanimated model rests on the floor');
     assert.deepEqual(doc.animations.map(a=>a.name),Object.keys(MOTIONS));
     const shapes=doc.meshes[0].weights?.length??0;
     for(const b of doc.bufferViews) assert.ok(b.byteOffset%4===0&&b.byteOffset+b.byteLength<=doc.buffers[0].byteLength);

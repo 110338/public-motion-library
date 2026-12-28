@@ -1,4 +1,5 @@
-import { SIDES, clamp, mix, smooth, signOf } from './rig.js';
+import { LOCOMOTION, locomotion } from './locomotion.js';
+import { SIDES, clamp, mix, smooth } from './rig.js';
 import { neutral, blend, solvePose } from './body.js';
 import { HANDS } from './hands.js';
 import { blink } from './face.js';
@@ -6,7 +7,7 @@ import { blink } from './face.js';
 // One canonical time in seconds for real-time playback, keyframe export and the viewer.
 export const CLIPS = {
   idle:    {title:'呼吸待机', group:'全身', duration:4.2, loop:true},
-  walk:    {title:'自然行走', group:'全身', duration:1.16, loop:true, stride:1.02},
+  ...LOCOMOTION,
   squat:   {title:'屈膝下蹲', group:'全身', duration:2.6},
   bow:     {title:'俯身致意', group:'全身', duration:2.2},
   nod:     {title:'点头回应', group:'神态', duration:1.55},
@@ -27,28 +28,10 @@ const tau=2*Math.PI;
 const arc=(t,a,b,c,d)=>smooth((t-a)/(b-a))*(1-smooth((t-c)/(d-c)));
 const curl=(part,hand,u)=>{ part.fingers=blend(part.fingers,HANDS[hand],u); };
 
-function walking(c,phase,stride) {
-  c.lean=4;
-  c.nod=-3;
-  c.shift=.034*Math.sin(tau*(phase-.04));
-  c.drop=.025+.027*Math.cos(2*tau*(phase-.02));
-  c.tilt=2*Math.sin(tau*(phase-.12));
-  const swing=Math.cos(tau*(phase-.035));
-  c.twist=-6.5*swing;
-  c.turn=-c.twist*.72;
-  for (const side of SIDES) {
-    const s=signOf(side), f=(phase+(s<0?.5:0))%1;
-    const u=clamp((f-.54)/.46);
-    // In-place. Adding stride*phase outside the clip gives zero slip during stance.
-    c[side].step=[s*.012*Math.sin(Math.PI*u)**2,.094*Math.sin(Math.PI*u)**1.55,stride*(.27-f+smooth(u))];
-    c[side].arm=[0,-8-20*s*swing,10,0,24-7*s*swing,74,2,2*s*swing];
-  }
-}
-
 export function sampleControls(id,time) {
   if (!Object.hasOwn(CLIPS,id)) throw new RangeError('Unknown clip '+id);
   if (!Number.isFinite(time)) throw new RangeError('Expected seconds');
-  const {duration,loop,stride}=CLIPS[id];
+  const {duration,loop}=CLIPS[id];
   const t=clamp(time/duration,0,Number.MAX_VALUE);
   const u=loop?t%1:clamp(t);
   const sec=u*duration;
@@ -63,15 +46,15 @@ export function sampleControls(id,time) {
   };
   c.breath=.5-.5*Math.cos(tau*u);
   c.blink=blink(sec,id==='idle'?2.1:.16);
+  if (Object.hasOwn(LOCOMOTION,id)) {
+    locomotion(c,LOCOMOTION[id],u);
+    return c;
+  }
   switch(id) {
     case 'idle':
       c.shift=.013*Math.sin(tau*u); c.tilt=1.2*Math.sin(tau*u);
       c.turn=4*Math.sin(tau*u); c.look=.24*Math.sin(tau*u);
       c.nod=1.2*c.breath; c.smile=.12*c.breath;
-      break;
-    case 'walk':
-      c.blink=0;
-      walking(c,u,stride);
       break;
     case 'squat':
       c.drop=.327*body; c.back=.182*body; c.lean=35*body; c.nod=-21*head;

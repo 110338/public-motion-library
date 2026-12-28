@@ -15,7 +15,7 @@ export function surface(rig) {
     for (const n of [16,8,0]) colors.push((((hex>>n)&255)/255)**2.2);
     const [a,b,t]=typeof skin==='string'?[skin,skin,0]:skin;
     if (!rig.nameToIndex.has(a)||!rig.nameToIndex.has(b)) throw new Error('Missing weight '+a+' '+b);
-    joints.push(rig.nameToIndex.get(a),rig.nameToIndex.get(b),0,0);
+    joints.push(t===1?0:rig.nameToIndex.get(a),t===0?0:rig.nameToIndex.get(b),0,0);
     weights.push(1-t,t,0,0);
     for (const [key,d] of Object.entries(targets)) if (deltas[key] && d.some(Boolean)) deltas[key].push([index,...d]);
   }

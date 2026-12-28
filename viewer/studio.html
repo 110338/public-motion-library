@@ -83,20 +83,81 @@ dialog::backdrop{background:#15282075;backdrop-filter:blur(5px)}
 dialog .row{flex-wrap:wrap}dialog p{margin:12px 0}#file{max-width:100%;padding:12px;background:#e8ede8}#status{white-space:pre-line;overflow-wrap:anywhere}#dialogClose{padding:5px 11px}
 #checkFile{font-size:13px;background:none;border-color:#98b4aa}
 @media(max-width:675px){header{flex-wrap:wrap}header h1{font-size:16px}.logo{width:30px;height:30px}#people button,#checkFile{padding:5px 7px;font-size:12px}header .row{gap:3px}header h1{gap:6px}}
+#markers{display:flex;justify-content:flex-start;align-items:center;gap:5px;overflow:auto;padding:9px 14px 0;white-space:nowrap}
+#markers:empty{display:none}
+#markers button{flex:none;border-radius:6px;padding:4px 9px;font-size:12px;color:#40635e;background:#edf0e9;border:1px solid transparent}
+#markers button.past{color:#994721;background:#ffebdc;border-color:#e8c2a6}
+#markers button:hover{border-color:#379684}
+#phase{color:var(--teal);font-weight:600;font-size:13px}
+#modeRow{padding:5px 0 0;font-size:12px;margin:0}
+#mode{font-size:12px;padding:5px 8px}
+#list h3{margin:11px 0 4px}
+#list button{padding:6px 0}
+#list .combo button{padding:6px 10px}
+#list section{gap:3px}
+#note{margin-top:6px}
+.bar{padding:12px 16px}
+.side-control{display:flex;gap:5px}
+#prev,#next{border:0;background:transparent;font-size:15px;color:var(--ink);min-width:19px}
+#prev:hover,#next:hover{background:#edf0e9}
+@media(min-width:891px){
+  .layout{height:clamp(660px,calc(100svh - 130px),870px);min-height:0}
+  aside{overflow-y:auto;padding:17px 16px;scrollbar-width:thin}
+  .center{min-height:0}#viewport{min-height:0}
+  .option{padding:9px 0}#combo{padding:12px 0}#stats{padding:9px 12px}
+  .actions{margin-top:11px}.right .tabs{margin-top:10px}
+}
+@media(max-height:860px) and (min-width:891px){
+  #list h3{margin:8px 0 3px}
+  #list button,#list .combo button{padding-top:4px;padding-bottom:4px}
+  .option{padding:7px 0}#combo{padding:8px 0}.actions button{padding:7px}
+}
+@media(max-width:890px){#viewport{min-height:380px}.bar{padding:10px 8px;gap:5px}#list button{padding:7px 9px}}
+@media(max-width:675px){#markers{padding:8px 8px 0}#markers button{padding:4px 7px}.heading small#phase{display:block;font-size:11px}#viewport{max-height:520px}#list .combo button{padding:7px}#list section{gap:4px}#list h3{margin:11px 0 4px}}
+#tryEvents{background:#e3f0e8;border-color:#a2c9b8;color:var(--teal);font-weight:600;font-size:13px}
+#tryEvents.active{color:white;background:var(--teal)}
+#trial,#trialHelp,#keysTrial,.trying .stageFoot,.trying #keysClip,.trying .bar,.trying #markers,.trying #modeRow,.trying #combo,.trying .actions,.trying #note{display:none}
+.trying #keysTrial{display:block}
+.trying #trial{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:13px}
+.trying #trialHelp{display:block;color:var(--soft);font-size:13px;margin-top:12px}
+.trying #stats{margin-top:14px}
+#trial button{font-size:13px;padding:6px 10px}
+#trial button.queued{color:#934625;background:#ffebdc;border-color:#e8c2a6}
+#trial #leave,#trial #restart{background:none;color:var(--teal)}
+@media(min-width:891px){#trial #leave{display:none}}
+@media(max-width:675px){
+  header{row-gap:8px}header>div:last-child{flex:1;justify-content:flex-end}#tryEvents{font-size:12px;padding:5px 7px}
+  .trying #trial{padding:8px;gap:4px}#trial button{font-size:12px;padding:6px}
+}
+@media(max-width:500px){
+  header{display:grid;grid-template-columns:1fr auto;padding:10px 3px;row-gap:6px}
+  header>div:last-child{display:contents}
+  #people{grid-area:1/2}
+  #tryEvents,#checkFile{white-space:nowrap}
+  #list h3{margin:12px 0 5px}
+  .heading .mono{letter-spacing:0}
+}
 </style></head>
 <body><main>
 <header><div class="row"><h1><svg class="logo" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M5 22l9-9 11 6M14 13l4 12m-4-12L8 8m6 5 11-8"/><circle cx="15" cy="5" r="2" fill="currentColor"/></svg>公共动作库</h1><small>　人物工作台</small></div>
-<div class="row"><button id="checkFile">整理投稿</button><nav id="people" class="tabs"><button data-id="heng">衡 · 标准体</button><button data-id="xiu">岫 · 长臂体</button></nav></div></header>
+<div class="row"><button id="tryEvents" aria-pressed="false">连续试走</button><button id="checkFile">整理投稿</button><nav id="people" class="tabs"><button data-id="heng">衡 · 标准体</button><button data-id="xiu">岫 · 长臂体</button></nav></div></header>
 <div class="layout">
 <aside class="left"><div class="row"><h2>选择动作</h2><span class="badge" id="total"></span></div><div id="list"></div></aside>
 <div class="center">
 <div id="viewport">
   <canvas id="bg"></canvas><canvas id="gl"></canvas><canvas id="bones" aria-label="拖动旋转人物，滚轮缩放"></canvas>
-  <div class="heading"><span class="mono" id="slug"></span><h2 id="title"></h2><small id="subtitle"></small></div>
-  <div class="floatTools"><button id="skeleton">骨骼</button><button id="reset">复位</button></div>
+  <div class="heading"><span class="mono" id="slug"></span><h2 id="title"></h2><small id="subtitle"></small><small id="phase"></small></div>
+  <div class="floatTools"><button id="skeleton">骨骼</button><button id="front">正面</button><button id="profile">侧面</button><button id="reset">复位</button></div>
   <div class="stageFoot"><nav id="camera" class="tabs"><button data-id="full">全身</button><button data-id="chest">半身</button><button data-id="face">面部</button><button data-id="right">右手</button><button data-id="left">左手</button></nav></div>
 </div>
-<div class="bar"><button id="toggle" aria-label="播放或暂停">Ⅱ</button><input type="range" min="0" max="1000" step="1" value="0" id="seek" aria-label="时间轴"><span class="mono" id="time"></span><select id="speed" aria-label="播放速度"><option value=".25">0.25 ×</option><option value=".5">0.5 ×</option><option value="1" selected>1 ×</option><option value="1.5">1.5 ×</option></select></div>
+<nav id="trial" aria-label="连续试走">
+  <button data-id="walk">行走</button><button data-id="run">跑步</button><button data-id="rest">停步</button>
+  <button data-id="jump">原地跳</button><button data-id="jumpForward">向前跳</button>
+  <button data-id="turnLeft">左转 90°</button><button data-id="turnRight">右转 90°</button>
+  <button data-id="turnBack">掉头</button><button data-id="pass">边走边招手</button>
+  <button id="restart">回到起点</button><button id="leave">退出试走</button>
+</nav>
+<nav id="markers" aria-label="动作阶段"></nav><div class="bar"><div class="side-control"><button id="prev" aria-label="前一帧">‹</button><button id="toggle" aria-label="播放或暂停">Ⅱ</button><button id="next" aria-label="后一帧">›</button></div><input type="range" min="0" max="1000" step="1" value="0" id="seek" aria-label="时间轴"><span class="mono" id="time"></span><select id="speed" aria-label="播放速度"><option value=".25">0.25 ×</option><option value=".5">0.5 ×</option><option value="1" selected>1 ×</option><option value="1.5">1.5 ×</option></select></div>
 </div>
 <aside class="right">
 <div class="row"><h2>角色分层</h2><span class="badge" id="count"></span></div>
@@ -106,11 +167,13 @@ dialog .row{flex-wrap:wrap}dialog p{margin:12px 0}#file{max-width:100%;padding:1
 <label class="option"><div><b>面部神态</b><small>视线、眉眼、嘴型与眨眼</small></div><input id="face" type="checkbox" checked></label>
 <label class="option"><div><b>双手与手指</b><small>十指独立弯曲与张开</small></div><input id="hands" type="checkbox" checked></label>
 <div id="combo"><label class="row">面部动作<select id="faceSource"></select></label><label class="row">右手指法<select id="handSource"></select></label></div>
-<div id="stats"><div class="row"><span>脚底接触</span><span id="contact"></span></div><div class="row"><span>右肘弯曲</span><span id="bend"></span></div><div class="row"><span>关节范围</span><span id="limits"></span></div></div>
+<div id="stats"><div class="row"><span>脚底接触</span><span id="contact"></span></div><div class="row"><span id="metric">右肘弯曲</span><span id="bend"></span></div><div class="row"><span>关节范围</span><span id="limits"></span></div></div>
+<label id="modeRow" class="row">水平位移<select id="mode"><option value="in-place">原地 · 引擎控制</option><option value="travel">带位移 · 写入动画</option></select></label>
 <div class="actions"><button id="save" class="primary">下载当前动作 · GLB</button><button id="all">下载全部动作 · GLB</button><button id="json">导出分层数据 · JSON</button></div>
 <p id="note" role="status"></p>
+<p id="trialHelp">点动作让角色连续移动，轨迹留在地面。转身和跳跃时可以提前点下一个动作，最后一次选择生效。换人物或分层会回到起点。</p>
 </aside></div>
-<footer><span>拖动旋转 · 滚轮缩放 · 空格暂停 · 预览自动重播</span><span>离线运行　/　实验版　·　关节范围仅按本骨架检查</span></footer>
+<footer><span id="keysTrial">↑ 行走 · R 跑步 · ↓ 停步 · ← → 转身 · J 向前跳 · 橙色表示排队</span><span id="keysClip">拖动旋转 · 滚轮缩放 · 空格暂停 · 方向键逐帧 · 点阶段定位</span><span>离线运行　/　实验版　·　关节范围仅按本骨架检查</span></footer>
 </main>
 <dialog id="intake"><div class="row"><h2>整理投稿</h2><button id="dialogClose">关闭</button></div>
 <p>选择 BVH、基础 motion.json 或分层 JSON，查看文件与当前库是否重复，也可以单独取出需要的部分。</p>

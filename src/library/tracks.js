@@ -4,7 +4,8 @@ import { compileMotion, solveFrame, roundNumber } from '../core/fk.js';
 import { sha256Hex, stableStringify } from '../core/hash.js';
 import { FACE } from '../performer/face.js';
 import { OPTIONAL, fingerSlot, muscleSlot, selectLayers } from './layers.js';
-import { MOTIONS, sampleMotion } from './compose.js';
+import { travelAt } from '../performer/locomotion.js';
+import { MOTIONS, sampleMotion, movementInfo } from './compose.js';
 
 export const LAYER_FORMAT='motion.layers/1';
 
@@ -42,10 +43,30 @@ function validateBody(body) {
   check(body?.format===MOTION_FORMAT&&body.standard===HUMANOID_RIG&&body.units==='m'&&
     body.upAxis==='Y'&&body.bodyType==='humanoid'&&body.rotationUnits==='degrees'&&body.skeleton?.root==='hips','无法识别的身体动作');
   check(Number.isInteger(body.frameCount)&&body.frameCount>=2&&body.frameCount<=100000&&
-    Number.isFinite(body.durationSec)&&typeof body.loop==='boolean'&&Number.isFinite(body.fps)&&body.fps>=1&&body.fps<=240&&
-    Math.abs(body.durationSec-body.frameCount/body.fps)<.05,'采样或时长无效');
+    Number.isFinite(body.durationSec)&&body.durationSec>0&&typeof body.loop==='boolean'&&Number.isFinite(body.fps)&&body.fps>=1&&body.fps<=240&&
+    Math.abs(body.durationSec-(body.frameCount-(body.lastFrameAtEnd===true?1:0))/body.fps)<.05,'采样或时长无效');
   check(body.skeleton.jointCount===body.skeleton.joints?.length&&body.skeleton.joints[0]?.name==='hips','骨架数量或根关节无效');
   check(body.skeleton.joints[0].channels.some(c=>c.endsWith('position')),'缺少根位移');
+  if (body.lastFrameAtEnd!==undefined) check(!body.loop&&body.lastFrameAtEnd===true&&
+    Math.abs(body.durationSec-(body.frameCount-1)/body.fps)<1e-6,'末帧时刻标记无效');
+  const info=body.movement;
+  if (info!==undefined) {
+    check(['in-place','travel'].includes(info?.mode)&&Number.isFinite(info.distanceMeters)&&
+      info.distanceMeters>=0&&Number.isFinite(info.yawDegrees)&&Array.isArray(info.markers),'位移信息无效');
+    let last=-1;
+    for (const mark of info.markers) {
+      check(Number.isFinite(mark?.at)&&mark.at>=0&&mark.at<=body.durationSec&&mark.at>=last&&
+        ['contact','lift','load','takeoff','apex','land','absorb','settled'].includes(mark.type)&&
+        (!['contact','lift'].includes(mark.type)||['left','right'].includes(mark.side)),'动作标记无效');
+      last=mark.at;
+    }
+    if (info.flight!==undefined) {
+      check(!body.loop&&!!info.flight,'腾空范围无效');
+      const {takeoff,land,ramp,distance}=info.flight;
+      check([takeoff,land,ramp,distance].every(Number.isFinite)&&takeoff>=ramp&&
+        ramp>0&&land>takeoff&&land+ramp<=body.durationSec&&distance===info.distanceMeters,'腾空范围无效');
+    }
+  }
   checkJoints(body.skeleton.joints);
   const compiled=compileMotion(body);
   checkRows(body.samples,body.frameCount,compiled.frameStride);
@@ -82,28 +103,33 @@ export function splitMotion(data) {
 }
 
 export function joinMotion({body,...layers}) {
-  const bundle={format:LAYER_FORMAT,scope:'motion-only',worldRules:null,body,layers};
+  // Keep the same layer order when JSON is split and rejoined by the CLI.
+  const entries=Object.entries(layers).sort(([a],[b])=>OPTIONAL.indexOf(a)-OPTIONAL.indexOf(b));
+  const bundle={format:LAYER_FORMAT,scope:'motion-only',worldRules:null,body,layers:Object.fromEntries(entries)};
   splitMotion(bundle);
   return Object.keys(layers).length?bundle:body;
 }
 
 // Bake the same controls as the live character. One frame clock for every layer.
 // End points are exclusive for loops, inclusive for one-shots.
-export function bakeMotion(rig,id,fps=30,overrides={}) {
+export function bakeMotion(rig,id,fps=30,overrides={},mode='in-place') {
   check(Number.isFinite(fps)&&fps>=1&&fps<=120,'采样率无效');
-  const clip=MOTIONS[id], count=Math.max(2,Math.round(clip.duration*fps));
+  check(Object.hasOwn(MOTIONS,id),'未知动作');
+  const clip=MOTIONS[id], movement=movementInfo(clip,mode);
+  const intervals=Math.max(2,Math.round(clip.duration*fps)), count=intervals+(clip.loop?0:1);
   const frames=Array.from({length:count},(_,i)=>sampleMotion(rig,id,
-    i/(clip.loop?count:count-1)*clip.duration,overrides));
-  const joints=rig.joints.map(({name,parent,rest,channels})=>({name,parent,rest,channels}));
+    i/intervals*clip.duration,overrides,mode));
+  const joints=rig.joints.map(({name,parent,rest,channels})=>({name,parent,rest:[...rest],channels:[...channels]}));
   const core=joints.filter(j=>!fingerSlot(j.name));
   const stride=core.reduce((n,j)=>n+j.channels.length,0);
   const samples=frames.map(p=>Array.from(p.values,v=>roundNumber(v)));
   const body={
     format:MOTION_FORMAT,standard:HUMANOID_RIG,bodyType:'humanoid',units:'m',upAxis:'Y',rotationUnits:'degrees',
-    fps:count/clip.duration,frameCount:count,durationSec:clip.duration,loop:!!clip.loop,
+    fps:intervals/clip.duration,frameCount:count,durationSec:clip.duration,loop:!!clip.loop,
+    ...(!clip.loop?{lastFrameAtEnd:true}:{}),movement,
     skeleton:{root:'hips',jointCount:core.length,joints:core},samples:samples.map(row=>row.slice(0,stride)),
   };
-  if (clip.stride) body.cycle={translationMeters:[0,0,clip.stride]};
+  if (clip.stride&&mode==='in-place') body.cycle={translationMeters:[0,0,clip.stride]};
   const parts={body};
   if (rig.layers.hands) parts.hands={joints:joints.slice(core.length),samples:samples.map(row=>row.slice(stride))};
   for (const layer of ['face','muscles']) {
@@ -111,6 +137,20 @@ export function bakeMotion(rig,id,fps=30,overrides={}) {
     if (names.length) parts[layer]={names,samples:frames.map(f=>names.map(n=>roundNumber(f.shapes[n])))};
   }
   return joinMotion(parts);
+}
+
+// Horizontal displacement to add to the sampled frame, in local +Z metres.
+// With a travel loop each frame already includes the current cycle's advance.
+export function externalTravel(body,seconds) {
+  check(Number.isFinite(seconds)&&seconds>=0,'时间无效');
+  const info=body.movement;
+  if (!info) return 0; // Earlier v1 packs define their own root conventions.
+  if (info.mode==='travel') {
+    return body.loop?Math.floor(seconds/body.durationSec+1e-9)*info.distanceMeters:0;
+  }
+  if (info.flight) return travelAt({flight:info.flight},seconds);
+  const cycles=seconds/body.durationSec;
+  return info.distanceMeters*(body.loop?cycles:Math.min(1,cycles));
 }
 
 // A consumer without morphs or fingers gets the exact original body samples.

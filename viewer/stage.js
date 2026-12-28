@@ -90,16 +90,17 @@ export function stage(bottom,canvas,top) {
     gl.vertexAttribPointer(index,3,gl.FLOAT,false,0,0);
   }
   return function render(rig,mesh,pose,opts) {
-    const {width:w,height:h,yaw,pitch,shot,bones,zoom=1,offset=0}=opts;
+    const {width:w,height:h,yaw,pitch,shot,bones,zoom=1,offset=0,distance=0,air=false}=opts;
     for (const layer of [bottom,canvas,top]) {
       if (layer.width!==w||layer.height!==h) {layer.width=w;layer.height=h;}
     }
     const joints=pose.points;
+    const follow=opts.follow??[0,0,0];
     const aim=shot==='left'||shot==='right'?joints[shot+'Middle1']??joints[shot+'Hand']:null;
     const center=aim?aim:shot==='face'?add(joints.head,[0,.073,0]):
-      shot==='chest'?[0,1.316,0]:[0,.864,0];
+      shot==='chest'?add(joints.upperChest,[0,-.016,0]):[follow[0],air?.99:.881,follow[2]+distance/2];
     const px=zoom*(aim?Math.min(h/.415,w/.47):shot==='face'?Math.min(h/.532,w/.50):
-      shot==='chest'?Math.min(h/1.04,w/1.23):Math.min(h/2.08,w/1.35));
+      shot==='chest'?Math.min(h/1.12,w/1.26):Math.min(h/(air?2.48:2.21),w/(1.42+distance*Math.abs(Math.sin(yaw)))));
     const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
     const view=[cy,0,-sy,-sp*sy,cp,-sp*cy,cp*sy,sp,cp*cy];
     const screen=v=>{
@@ -111,10 +112,11 @@ export function stage(bottom,canvas,top) {
       back.lineWidth=Math.max(1,h/950);
       back.strokeStyle='#25483d13';
       back.beginPath();
-      for (let i=-8;i<=8;i++) {
-        const z=i*.26-offset%.26;
-        back.moveTo(...screen([-1.6,0,z]));back.lineTo(...screen([1.6,0,z]));
-        back.moveTo(...screen([i*.26,0,-1.6]));back.lineTo(...screen([i*.26,0,1.6]));
+      const x0=Math.round(follow[0]/.26)*.26,z0=Math.round(follow[2]/.26)*.26;
+      for (let i=-15;i<=15;i++) {
+        const z=z0+i*.26-offset%.26,x=x0+i*.26;
+        back.moveTo(...screen([x0-3.9,0,z]));back.lineTo(...screen([x0+3.9,0,z]));
+        back.moveTo(...screen([x,0,z0-3.9]));back.lineTo(...screen([x,0,z0+3.9]));
       }
       back.stroke();
       function shadow(v,rx,ry,opacity) {
@@ -124,8 +126,38 @@ export function stage(bottom,canvas,top) {
         fade.addColorStop(0,'rgba(32,50,41,'+opacity+')');fade.addColorStop(1,'rgba(32,50,41,0)');
         back.fillStyle=fade;back.fillRect(-1,-1,2,2);back.restore();
       }
-      shadow([.043,0,-.04],.53,.082,.20);
-      for(const [x,y,z] of [joints.leftFoot,joints.rightFoot]) shadow([x,0,z+.055],.155+.10*Math.abs(sy),.031,.38*Math.min(1,.08/y));
+      const drop=Math.max(0,Math.min(joints.leftFoot[1],joints.rightFoot[1])-.08);
+      shadow([pose.root[0]+.043,0,pose.root[2]-.04],.53+drop*.3,.082,.20/(1+2*drop));
+      for(const side of ['left','right']) {
+        const [x,y,z]=joints[side+'Foot'];
+        const mat=pose.rotations[rig.nameToIndex.get(side+'Foot')];
+        const at=add([x,y,z],multiplyVec3(mat,[0,-.08,.059]));
+        shadow([at[0],0,at[2]],.152+.10*Math.abs(cy*mat[2]-sy*mat[8]),.034,.40*Math.min(1,.08/y));
+      }
+      if(opts.trail?.length) {
+        back.lineCap='round';
+        back.lineWidth=Math.max(2,px*.018);back.strokeStyle='#23756775';
+        let previous=null;
+        for(const point of [...opts.trail,follow]) {
+          const r=Math.hypot(point[0]-follow[0],point[2]-follow[2]);
+          if(r>3.2){previous=null;continue;}
+          if(previous){
+            back.globalAlpha=Math.min(1,3.2-r);
+            back.beginPath();back.moveTo(...screen(previous));back.lineTo(...screen(point));back.stroke();
+          }
+          previous=point;
+        }
+        back.globalAlpha=1;
+      }
+      if(bones||opts.follow) {
+        const base=[pose.root[0],0,pose.root[2]];
+        const mat=pose.rotations[0];
+        back.beginPath();
+        for(const [x,z] of [[0,.45],[.048,.35],[0,.372],[-.048,.35]]) {
+          back.lineTo(...screen(add(base,multiplyVec3(mat,[x,0,z]))));
+        }
+        back.closePath();back.fillStyle='#bc542a';back.fill();
+      }
     }
     if (previous!==mesh) {
       positions=new Float32Array(mesh.vertices.length);
