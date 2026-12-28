@@ -4,6 +4,9 @@ import { compileMotion, solveFrame, measurePoses } from './fk.js';
  * humanoid.v1 兼容角色。角色只提供外观与比例，
  * 不携带任何动作、剧情或者世界规则。
  */
+// The two drawing figures share the original channels. The shoulder pivot
+// belongs inside the deltoid, so a smaller shoulder girdle also moves the bind.
+export const FIGURES=['xian','che'];
 export const STANDARD_CHARACTERS = [
   {
     id: 'heng',
@@ -66,6 +69,14 @@ export const STANDARD_CHARACTERS = [
     translationScale: 1,
     palette: { base:'#3268c9', shade:'#29364b', accent:'#42cfbb', accentSoft:'#c8e0ee', face:'#1f2530', outline:'#141e29' },
   },
+  ...FIGURES.map((id,i)=>({
+    id,name:i?'澈':'弦',role:'人体造型参考',title:i?'男体 · 造型参考':'女体 · 造型参考',
+    spec:'标准腿长 · 独立塑形',
+    description:'用头、胸廓和骨盆的体块关系检查动作。关闭面部后使用带方向线的素面。',
+    jointScale:i?{}:{leftUpperArm:116/139,rightUpperArm:116/139},
+    translationScale:1,
+    palette:{base:'#eff3f7',shade:'#bac9db',accent:'#6985a8',accentSoft:'#a6c9eb',face:'#e9eff6',outline:'#284260'},
+  })),
 ];
 
 export const CHARACTER_BY_ID = new Map(STANDARD_CHARACTERS.map((character) => [character.id, character]));

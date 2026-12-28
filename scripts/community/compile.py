@@ -9,7 +9,7 @@ import sys
 import numpy as np
 from native import ROOT, SOURCES, require
 from rig import Armature, quats, transpose, matrix
-from retarget import orientations, path, ground_clearance
+from retarget import orientations, path, ground_clearance, GROUND_FITS
 
 FILES = {'Q': 'quaternius', 'K': 'kinemiq', 'M': 'kaykit-medium', 'L': 'kaykit-large'}
 # Source-level alternatives, not assertions that different exports are bit-identical.
@@ -65,14 +65,16 @@ def selections():
 
 def rig_definition(person):
     # Rely on the real rest skeleton, including its parent order.
-    code = "import {createRig} from './src/performer/rig.js'; console.log(JSON.stringify(createRig(process.argv[1],'full').joints));"
-    return json.loads(subprocess.check_output(['node', '--input-type=module', '-e', code, person], cwd=ROOT.parent))
+    script = Path(__file__).with_name('anchors.mjs')
+    info = json.loads(subprocess.check_output(['node', script, person], cwd=ROOT.parent))
+    return person, info['joints'], {key: np.asarray(v)*1e-5 for key, v in info['samples'].items()}
 
 
-def encode_take(take, flags, joints):
+def encode_take(take, flags, profile):
+    person, joints, samples = profile
     require(take.steps > 0 and not take.transforms, take.name + ' needs native rig')
     position, travel, kind = path(take, flags)
-    rotations = orientations(take, joints, position)
+    rotations = orientations(take, joints, position, person, samples)
     floor = ground_clearance(take, flags)
     if 'loop' in flags:
         floor[-1] = floor[0]
@@ -118,8 +120,8 @@ def excluded(name):
 
 
 def build(out):
-    joints = rig_definition('heng')
-    long_arms = rig_definition('xiu')
+    default = rig_definition('heng')
+    alternatives = {name: rig_definition(name) for name in ('xiu', 'xian', 'che', 'studio')}
     rigs = {k: Armature(key) for k, key in FILES.items()}
     native = {}
     clips, seen, routes = [], {}, {}
@@ -128,7 +130,7 @@ def build(out):
         stem = re.sub('[^a-z0-9]+', '-', name.lower())
         clip_id = k.lower() + '-' + stem
         take = rigs[k].sample(name)
-        properties, block = encode_take(take, flags, joints)
+        properties, block = encode_take(take, flags, default)
         key = sha256(block).hexdigest()
         require(key not in seen, f'{clip_id} duplicates {seen.get(key)}')
         seen[key] = clip_id
@@ -139,13 +141,16 @@ def build(out):
                     offset=len(data), **properties)
         clips.append(clip)
         data.extend(block)
-        if 'plant' in flags:
-            # Two weight-bearing takes genuinely need different IK for the
-            # long-arm skeleton. Keep the extra curves under the same clip id.
-            other, alt = encode_take(take, flags, long_arms)
-            require(other['frames'] == clip['frames'], 'IK clock')
-            clip['corrections'] = {'xiu': dict(offset=len(data), **other)}
-            data.extend(alt)
+        if 'plant' in flags or name in GROUND_FITS:
+            # Keep the same clock. Only store a different curve if this
+            # character's arm span, leg length or contact profile needs it.
+            for person, skeleton in alternatives.items():
+                other, alt = encode_take(take, flags, skeleton)
+                if alt == block:
+                    continue
+                require(other['frames'] == clip['frames'], 'IK clock')
+                clip.setdefault('corrections', {})[person] = dict(offset=len(data), **other)
+                data.extend(alt)
     for k, arm in rigs.items():
         file = ROOT/'native'/(arm.key+'.glb')
         records = []
@@ -168,7 +173,7 @@ def build(out):
                                sha256=sha256(file.read_bytes()).hexdigest(), tracks=records)
     out.mkdir(parents=True, exist_ok=True)
     index = dict(format='motion.community/1', fps=30, sources=SOURCES,
-                 order=[j['name'] for j in joints], native=native,
+                 order=[j['name'] for j in default[1]], native=native,
                  data='poses.bin', sha256=sha256(data).hexdigest(), clips=clips)
     (out / 'index.json').write_text(json.dumps(index, indent=2, ensure_ascii=False)+'\n', encoding='utf-8')
     (out / 'poses.bin').write_bytes(data)

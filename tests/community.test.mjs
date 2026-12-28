@@ -16,7 +16,7 @@ import {exportGlb,exportReferenceGlb} from '../src/library/gltf.js';
 import {createActionPlayer} from '../examples/community-events.js';
 
 const {index,bytes}=files(),bank=readCommunity();
-const people=['studio','heng','xiu'];
+const people=['xian','che','studio','heng','xiu'];
 const sha=b=>createHash('sha256').update(b).digest('hex');
 function decode(data) {
   const b=Buffer.from(data.buffer,data.byteOffset,data.byteLength);
@@ -94,7 +94,7 @@ test('bad catalog, truncated bytes and unlicensed sources cannot replace the act
 
 test('every authored frame has finite positions, consistent bone lengths and valid shape weights',()=>{
   let count=0;
-  for(const who of ['studio','xiu']){
+  for(const who of people){
     const rig=createRig(who,'full');
     for(const c of Object.values(bank)) {
       let first;
@@ -110,7 +110,7 @@ test('every authored frame has finite positions, consistent bone lengths and val
       }
     }
   }
-  assert.equal(count,2*8825);
+  assert.equal(count,people.length*8825);
 });
 
 test('grounded takes stay above the floor, palms plant and layer toggles leave the body unchanged',()=>{
@@ -210,7 +210,7 @@ test('metadata cannot create a new take, overlays are independent, and GLB expli
   }
 });
 
-test('six independent T-pose GLBs contain clean, correctly bound meshes and no preview helpers',()=>{
+test('ten independent T-pose GLBs contain clean, correctly bound meshes and no preview helpers',()=>{
   for(const who of people)for(const level of ['basic','full']) {
     const rig=createRig(who,level),mesh=buildModel(rig),pose=referencePose(rig);
     const {doc,field}=decode(exportReferenceGlb(rig,mesh));
@@ -219,9 +219,11 @@ test('six independent T-pose GLBs contain clean, correctly bound meshes and no p
     assert.equal(doc.extras.referencePose,'T');
     assert.equal(doc.skins[0].joints.length,level==='basic'?23:53);
     assert.equal(doc.meshes[0].weights?.length??0,level==='basic'?0:16);
-    if(who==='studio')assert.equal(doc.extras.characterSource.sourceLicense,'CC0-1.0');
+    if(['studio','xian','che'].includes(who))assert.equal(doc.extras.characterSource.sourceLicense,'CC0-1.0');
     assert.ok(Math.abs(pose.points.leftHand[1]-pose.points.leftUpperArm[1])<1e-10);
-    assert.ok(pose.points.leftHand[0]>.7&&pose.points.rightHand[0]<-.7);
+    const reach=rig.bind.leftUpperArm[0]-rig.offsets.leftLowerArm[1]-rig.offsets.leftHand[1];
+    assert.ok(reach>.68);
+    assert.ok(Math.abs(pose.points.leftHand[0]-reach)<1e-10&&Math.abs(pose.points.rightHand[0]+reach)<1e-10);
     const inverse=field(doc.skins[0].inverseBindMatrices);
     for(const [i,p] of pose.positions.entries()) {
       const m=inverse(i),r=pose.rotations[i];

@@ -137,6 +137,16 @@ def hand_part(body, target, side):
     return patch(c, skin_rgb(rgb), f, positions, normals, np.column_stack([indices, blend]))
 
 
+def drawing_head(body):
+    # Sculpting reference for the optional face layer, without hair or clothing.
+    for i, part_name in enumerate(('brows', 'eyes', 'face')):
+        def region(v):
+            return (v[:, 1] > 1.50) & (abs(v[:, 0]) < .11)
+        c, rgb, f = body.part(i, region if i == 2 else None)
+        v = c['POSITION'] - body.bind['Head'][:3, 3]
+        yield 'xian_' + part_name, patch(c, rgb, f, v)
+
+
 def build(archive, out):
     require(sha256(archive.read_bytes()).hexdigest() == HASH, 'Unexpected release')
     code = """import {createRig} from './src/performer/rig.js';
@@ -147,6 +157,7 @@ console.log(JSON.stringify({bind:r.bind,order:r.joints.map(j=>j.name)}));"""
         require(b'CC0 1.0' in z.read(BASE+'License_Standard.txt'), 'missing license')
         body, hair = Asset(z, BODY), Asset(z, HAIR)
         parts = dict(head_parts(body, hair))
+        parts.update(drawing_head(Asset(z, BODY.replace('Male', 'Female'))))
         for side in ('left', 'right'):
             parts[side] = hand_part(body, target, side)
     text = '// Quaternius · Universal Base Characters [Standard] · CC0-1.0\n'

@@ -76,5 +76,5 @@ export function surface(rig) {
     return {vertices:new Float32Array(xyz),colors:new Float32Array(colors),normals,
       joints:new Uint8Array(joints),weights:new Float32Array(weights),indices:new Uint16Array(indices),deltas};
   }
-  return {loft,oval,patch,finish};
+  return {loft,oval,patch,finish,vertexCount:()=>xyz.length/3};
 }

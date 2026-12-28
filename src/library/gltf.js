@@ -1,5 +1,6 @@
 import { provenance } from './community.js';
 import { MOTIONS, motionSpec, sampleMotion, movementInfo } from './compose.js';
+import { balanceStance, openStance } from '../performer/figure-pose.js';
 import { referencePose } from '../performer/reference.js';
 import { jointQuaternion, multiplyVec3, transpose3 } from '../core/fk.js';
 
@@ -26,7 +27,13 @@ export function exportReferenceGlb(rig,mesh) {
   return encode(rig,mesh,[],60,{},'in-place',referencePose(rig));
 }
 
-function encode(rig,mesh,ids,fps,overrides,mode,reference=null) {
+export function exportFigureGlb(rig,mesh,view) {
+  if(!mesh.measure||!['balance','measure'].includes(view))throw new RangeError('Invalid figure view');
+  const pose=view==='balance'?balanceStance(rig):openStance(rig);
+  return encode(rig,mesh,[],60,{},'in-place',pose,view);
+}
+
+function encode(rig,mesh,ids,fps,overrides,mode,reference=null,poseName='T') {
   if (!Number.isFinite(fps)||fps<1||fps>120) throw new RangeError('Invalid sample rate');
   const shapeKeys=Object.keys(mesh.deltas);
   const jointCount=rig.joints.length, vertexCount=mesh.vertices.length/3;
@@ -38,11 +45,19 @@ function encode(rig,mesh,ids,fps,overrides,mode,reference=null) {
   };
   if (reference) {
     delete doc.animations;
-    doc.extras.referencePose='T';
+    doc.extras.referencePose=poseName;
   }
-  if (rig.id==='studio') doc.extras.characterSource={
+  if(mesh.measure) {
+    doc.materials[0].name='Porcelain';
+    doc.materials[0].pbrMetallicRoughness.roughnessFactor=.53;
+    doc.extras.standingHeight=mesh.measure.height;
+    doc.extras.headHeight=mesh.measure.head;
+  }
+  if (rig.id==='studio'||mesh.measure) doc.extras.characterSource={
     author:'Quaternius',title:'Universal Base Characters [Standard]',sourceLicense:'CC0-1.0',
-    url:'https://quaternius.itch.io/universal-base-characters',parts:['head','hair','eyes','brows','hands'],
+    url:'https://quaternius.itch.io/universal-base-characters',parts:
+      rig.id==='studio'?['head','hair','eyes','brows','hands']:
+      rig.layers.face?['face','eyes','brows','hands']:['hands'],
   };
   let length=0;
   const parts=[];
@@ -93,10 +108,10 @@ function encode(rig,mesh,ids,fps,overrides,mode,reference=null) {
     });
   }
   doc.meshes.push({name:rig.id,primitives:[primitive],
-    ...(shapeKeys.length?{weights:shapeKeys.map(()=>0),extras:{targetNames:shapeKeys}}:{})});
+    ...(shapeKeys.length?{weights:shapeKeys.map(k=>reference?.shapes[k]??0),extras:{targetNames:shapeKeys}}:{})});
   const matrices=[];
   rig.joints.forEach(({name,parentIndex,rest},i)=>{
-    doc.nodes.push({name,translation:parentIndex<0?[0,rig.bindHeight,0]:rest});
+    doc.nodes.push({name,translation:parentIndex<0?(reference?.root??[0,rig.bindHeight,0]):rest});
     if (parentIndex>=0) (doc.nodes[parentIndex].children??=[]).push(i);
     if (reference) {
       const r=reference.rotations[i],t=multiplyVec3(transpose3(r),reference.positions[i]);

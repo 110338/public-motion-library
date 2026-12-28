@@ -5,10 +5,11 @@ import { readSource, classify } from '../src/library/intake.js';
 import { splitMotion, joinMotion, bakeMotion } from '../src/library/tracks.js';
 import { OPTIONAL } from '../src/library/layers.js';
 import { LOCOMOTION } from '../src/performer/locomotion.js';
+import { FIGURES } from '../src/core/characters.js';
 import { createRig } from '../src/performer/rig.js';
 import { buildModel } from '../src/performer/model.js';
 import { readCommunity } from './community/read.mjs';
-import { exportGlb, exportReferenceGlb } from '../src/library/gltf.js';
+import { exportGlb, exportFigureGlb, exportReferenceGlb } from '../src/library/gltf.js';
 import { MOTIONS } from '../src/library/compose.js';
 
 const [command,file,destination]=process.argv.slice(2);
@@ -52,7 +53,7 @@ switch(command) {
     const index=[];
     fs.mkdirSync(path.dirname(out),{recursive:true});
     fs.mkdirSync(out);
-    for(const person of ['studio','heng','xiu']) {
+    for(const person of [...FIGURES,'studio','heng','xiu']) {
       const rig=createRig(person,level);
       fs.mkdirSync(path.join(out,person));
       for (const [id,{title}] of Object.entries(LOCOMOTION)) {
@@ -69,7 +70,8 @@ switch(command) {
   case 'bundle': {
     const out=file??'tmp/bundle',person=destination??'studio';
     const level=process.argv[5]??'full',mode=process.argv[6]??'in-place';
-    const rig=createRig(person,level),mesh=buildModel(rig);
+    if(level==='mask'&&!FIGURES.includes(person))throw new RangeError('mask requires xian or che');
+    const rig=createRig(person,level==='mask'?{hands:true,muscles:true}:level),mesh=buildModel(rig);
     const bank={...MOTIONS,...readCommunity()};
     const ids=Object.keys(bank),stem=[person,level,mode,ids.length].join('-');
     const glb=exportGlb(rig,mesh,ids,60,{},mode);
@@ -82,12 +84,26 @@ switch(command) {
     console.log(stem,rig.joints.length,'joints',glb.length,'bytes');
     break;
   }
+  case 'figures': {
+    const out=file??'tmp/figures';
+    fs.mkdirSync(out,{recursive:true});
+    for(const who of FIGURES)for(const layer of ['basic','mask','full']){
+      const rig=createRig(who,layer==='mask'?{hands:true,muscles:true}:layer),mesh=buildModel(rig);
+      for(const pose of ['T','measure','balance']){
+        const name=[who,layer,pose].join('-')+'.glb';
+        const data=pose==='T'?exportReferenceGlb(rig,mesh):exportFigureGlb(rig,mesh,pose);
+        fs.writeFileSync(path.join(out,name),data,{flag:'wx'});
+        console.log(name,rig.joints.length,'joints',data.length,'bytes');
+      }
+    }
+    break;
+  }
   case 'reference':
   case 'models': {
     const ref=command==='reference';
     const out=file??('tmp/'+command);
     fs.mkdirSync(out,{recursive:true});
-    for(const person of ['studio','heng','xiu']) for (const level of ['basic','full']) {
+    for(const person of [...FIGURES,'studio','heng','xiu']) for (const level of ['basic','full']) {
       const rig=createRig(person,level);
       const glb=ref?exportReferenceGlb(rig,buildModel(rig)):
         exportGlb(rig,buildModel(rig),Object.keys(MOTIONS),60,{},destination??'in-place');
@@ -97,6 +113,6 @@ switch(command) {
     break;
   }
   default:
-    console.error('catalog | check <file> | split <file> <new-folder> | join <folder> <new-file> | reference [new-folder] | bundle [new-folder] [studio|heng|xiu] [basic|full] [in-place|travel] | models [new-folder] [in-place|travel] | movement [new-folder] [in-place|travel] [basic|full]');
+    console.error('catalog | check <file> | split <file> <new-folder> | join <folder> <new-file> | figures [new-folder] | reference [new-folder] | bundle [new-folder] [xian|che|studio|heng|xiu] [basic|mask|full] [in-place|travel] | models [new-folder] [in-place|travel] | movement [new-folder] [in-place|travel] [basic|full]');
     process.exitCode=1;
 }

@@ -173,7 +173,7 @@ export function sampleCommunity(rig,clip,seconds,overrides={},mode='in-place') {
   if(rig.layers.hands&&clip.joints===23) {
     const style=clip.tags.find(k=>Object.hasOwn(HANDS,k))??'relax';
     for (const side of SIDES) {
-      if (clip.tags.includes('plant')) {
+      if (clip.tags.includes('plant')||clip.tags.includes('brace')) {
         // Straight digits with a splayed thumb for palm support.
         DIGITS.forEach((key,i)=>{
           set(side+key+'1',i===0?4:1,0,signOf(side)*[-39,-9,-2,6,13][i]);

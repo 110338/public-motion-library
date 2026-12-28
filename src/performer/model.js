@@ -1,3 +1,4 @@
+import { drawingFigure } from './figure.js';
 import { studioModel } from './standard.js';
 import { SOLE } from './feet.js';
 import { DIGITS, SIDES, clamp } from './rig.js';
@@ -107,6 +108,7 @@ function arm(mesh,rig,p,side) {
 
 export function buildModel(rig) {
   const mesh=surface(rig), palette=palettes[rig.id];
+  if (rig.id==='xian'||rig.id==='che') return drawingFigure(mesh,rig);
   if (rig.id==='studio') return studioModel(mesh,rig);
   jacket(mesh,rig,palette);
   for (const side of SIDES) {

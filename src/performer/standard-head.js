@@ -3,7 +3,7 @@ import { add, sub, clamp, createRig, DIGITS, SIDES, signOf } from './rig.js';
 import { solveFrame, multiplyVec3 } from '../core/fk.js';
 
 const cache=new Map();
-function part(key) {
+export function part(key) {
   if (cache.has(key)) return cache.get(key);
   const bytes=Uint8Array.from(atob(PART_DATA[key]),ch=>ch.charCodeAt(0));
   const view=new DataView(bytes.buffer),count=view.getUint16(0,true);
@@ -26,7 +26,7 @@ const profile=(d,w)=>Math.exp(-((d/w)**2));
 const scale=.96;
 
 // Expressions use face-local landmarks from the selected source mesh.
-function faceTargets(key,[x,y,z]) {
+export function faceTargets(key,[x,y,z]) {
   const s=Math.sign(x),d=Math.abs(x)-.033, blink=x>0?'blinkLeft':'blinkRight';
   const targets={};
   if (key==='brows') {
@@ -82,8 +82,8 @@ export function portraitParts(mesh,rig) {
 
 // Bake a relaxed hand into the palm in the basic model. Never allocate
 // phantom finger joints, transfer their weights or animate them at runtime.
-export function handParts(mesh,rig) {
-  const template=rig.layers.hands?rig:createRig('studio','full');
+export function handParts(mesh,rig,glove) {
+  const template=rig.layers.hands?rig:createRig(rig.id,'full');
   const rest=new Float64Array(template.frameStride);
   if(!rig.layers.hands) for(const side of SIDES) {
     // A small natural cascade. Even with no articulated fingers the hand
@@ -97,9 +97,9 @@ export function handParts(mesh,rig) {
   const fk=rig.layers.hands?null:solveFrame(template,rest);
   for(const side of SIDES) {
     const {count,faces,points}=part(side),hand=side+'Hand';
-    mesh.oval(hand,'#d99e75',[0,.002,-.004],[.023,.022,.018],{n:20,rows:12,skin:[hand,side+'LowerArm',.37]});
+    mesh.oval(hand,glove??'#d99e75',[0,.002,-.004],[.023,.022,.018],{n:20,rows:12,skin:[hand,side+'LowerArm',.37]});
     mesh.patch(count,faces,i=>{
-      const {v,n,color,a,b,weight}=points[i];
+      const {v,n,a,b,weight}=points[i],color=glove??points[i].color;
       const point=add(v,rig.bind[hand]);
       const cuff=clamp((v[1]+.006)/.025);
       if(cuff) {

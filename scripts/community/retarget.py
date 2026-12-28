@@ -42,12 +42,13 @@ def fixed_arm(rot, side, sign, origin, wrist, offsets):
     rot[side+'LowerArm'] = limb_axis(lower, hinge)
 
 
-def weight_bearing(take, rot, offsets, position):
+def weight_bearing(take, rot, offsets, position, person):
     """Match the source timing while replacing the short mascot's support contacts."""
     n = len(take.t)
     zero = np.zeros(n)
     palms = {}
     pushing = take.name == 'Push_Ups'
+    palm = .027 if person in ('xian', 'che', 'studio') else .023
     if pushing:
         y = take.p['chest'][:, 1]
         level = (y-y.min()) / np.ptp(y)
@@ -87,7 +88,8 @@ def weight_bearing(take, rot, offsets, position):
             rot[side+'Foot'] = rot[side+'Toes'] = pitch(np.deg2rad(146.+lift*6))
             height = np.clip((hand[:, 1]-.125)*.56, 0., .12)
             palms[side] = (sign*.228-position[:, 0], height, .398+.89*(hand[:, 2]-.795))
-        hip_y = .061 - np.minimum(*knees)
+        radius = {'xian': .046, 'che': .050, 'studio': .060}.get(person, .061)
+        hip_y = radius - np.minimum(*knees)
         angle = np.arccos((.413-hip_y)/.39)
         for key in ('spine', 'chest', 'upperChest'):
             rot[key] = pitch(angle)
@@ -99,12 +101,12 @@ def weight_bearing(take, rot, offsets, position):
         x, lift, z = palms[side]
         rot[side+'Clavicle'] = rot['upperChest']
         origin = chest + rotate(rot['upperChest'], offsets[side+'Clavicle']+offsets[side+'UpperArm'])
-        wrist = np.column_stack([x, .023-hip_y+lift, z])
+        wrist = np.column_stack([x, palm-hip_y+lift, z])
         fixed_arm(rot, side, sign, origin, wrist, offsets)
         rot[side+'Hand'] = pitch(-np.pi*.5 + lift*1.7)
 
 
-def orientations(take, joints, position):
+def orientations(take, joints, position, person, samples):
     a, d = take.armature, take.delta
     rot = {'hips': d(a.root)}
     if a.kay:
@@ -150,7 +152,9 @@ def orientations(take, joints, position):
                 rot[prefix+digit+str(j)] = d(bone) @ finger
     if a.kay and take.name in ('Push_Ups', 'Crawling'):
         offsets = {j['name']: np.asarray(j['rest']) for j in joints}
-        weight_bearing(take, rot, offsets, position)
+        weight_bearing(take, rot, offsets, position, person)
+    if take.name in GROUND_FITS:
+        fit_floor(take, rot, {j['name']: np.asarray(j['rest']) for j in joints}, samples, person)
     return rot
 
 
@@ -217,3 +221,178 @@ def path(take, flags):
     if 'loop' in flags:
         position[-1] = position[0]
     return position, travel, kind
+
+# These source takes were authored on a character with much shorter legs.
+# Preserve duration and source upper-body motion, but restore distal contacts
+# after changing the length of the thighs, shins and forearms.
+GROUND_FITS = {'Sit_Floor_Down', 'Sit_Floor_Idle', 'Sit_Floor_StandUp', 'Sit_Ups',
+               'Lie_Down', 'Lie_Idle', 'Lie_StandUp', 'Fixing_Kneeling', 'Death_A', 'Death_B'}
+
+
+def ramp(x, start, end):
+    u = np.clip((x-start)/(end-start), 0., 1.)
+    return u*u*(3-2*u)
+
+
+def fixed_leg(ray, pole, offsets, side):
+    """Two-link IK in the plane of the ankle and knee pole."""
+    a, b = (-offsets[side+key][1] for key in ('LowerLeg', 'Foot'))
+    length = np.clip(np.linalg.norm(ray, axis=1, keepdims=True), abs(a-b)+.001, a+b-.001)
+    axis = unit(ray)
+    along = (a*a-b*b+length*length)/(2*length)
+    bend = unit(pole-axis*np.sum(pole*axis, axis=1, keepdims=True))
+    thigh = axis*along + bend*np.sqrt(np.maximum(0., a*a-along*along))
+    shin = axis*length - thigh
+    hinge = unit(np.cross(thigh, shin))
+    return limb_axis(thigh, hinge), limb_axis(shin, hinge)
+
+
+def depth(samples, name, rotation):
+    return -np.min(rotation[:, 1] @ samples[name].T, axis=1)
+
+
+def seated(rot, offsets, samples, weight, exercise, palm):
+    # Iterate against the actual pelvic and thigh contours. One fixed seat
+    # height causes the heels to slide as the pelvis rolls in a sit-up.
+    h = depth(samples, 'hips', rot['hips'])
+    zero = np.zeros_like(h)
+    desired = {}
+    for _ in range(4):
+        updated = depth(samples, 'hips', rot['hips'])
+        for side, short, sign in SIDES:
+            femur = side+'UpperLeg'
+            hip = rotate(rot['hips'], offsets[femur])
+            x, z = (.134, .565) if exercise else ((.266, .385) if sign == 1 else (.237, .676))
+            target = np.column_stack([sign*x+zero, .08-h, z+zero])
+            pole = [0., 1., 0.] if exercise else [sign*.28, 1., 0.]
+            thigh, shin = fixed_leg(target-hip, pole, offsets, side)
+            updated = np.maximum(updated, depth(samples, femur, thigh)-hip[:, 1])
+            desired[femur], desired[side+'LowerLeg'] = thigh, shin
+            # Align the sole with the direction of the knee.
+            yaw = np.arctan2(x-abs(hip[:, 0]), z-hip[:, 2])
+            heading = np.column_stack([sign*np.sin(yaw), zero, np.cos(yaw)])
+            desired[side+'Foot'] = desired[side+'Toes'] = align([0., 0., 1.], heading)
+        h = updated
+    if not exercise:
+        # Brace behind the pelvis, palms facing down and fingers turned out.
+        chest = sum(rotate(rot[a], offsets[b]) for a, b in
+                    [('hips', 'spine'), ('spine', 'chest'), ('chest', 'upperChest')])
+        for side, short, sign in SIDES:
+            shoulder = chest + rotate(rot['upperChest'], offsets[side+'Clavicle'])
+            shoulder += rotate(rot[side+'Clavicle'], offsets[side+'UpperArm'])
+            wrist = np.column_stack([sign*.288+zero, palm-h, (-.288 if sign == 1 else -.175)+zero])
+            fixed_arm(desired, side, sign, shoulder, wrist, offsets)
+            swivel = np.deg2rad(57.)
+            level = align([0., 0., 1.], [sign*np.sin(swivel), 0., np.cos(swivel)])
+            desired[side+'Hand'] = level @ pitch(zero-np.pi*.5)
+    for key, new in desired.items():
+        rot[key] = blend(rot[key], new, weight[:, None])
+
+
+def fit_floor(take, rot, offsets, samples, person):
+    name = take.name
+    h = take.p[take.armature.root][:, 1]
+    f = np.arange(len(h))
+    if name == 'Fixing_Kneeling':
+        # The right knee bears weight, the opposite sole stays flat.
+        knee = rotate(rot['hips'], offsets['rightUpperLeg']) + rotate(rot['rightUpperLeg'], offsets['rightLowerLeg'])
+        height = depth(samples, 'rightLowerLeg', rot['rightLowerLeg'])-knee[:, 1]
+        hip = rotate(rot['hips'], offsets['leftUpperLeg'])
+        ankle = hip + rotate(rot['leftUpperLeg'], offsets['leftLowerLeg']) + rotate(rot['leftLowerLeg'], offsets['leftFoot'])
+        ankle[:, 1] = .08-height
+        thigh, shin = fixed_leg(ankle-hip, [1., .1, 1.], offsets, 'left')
+        w = ramp(h, .68, .434)[:, None]
+        rot['leftUpperLeg'] = blend(rot['leftUpperLeg'], thigh, w)
+        rot['leftLowerLeg'] = blend(rot['leftLowerLeg'], shin, w)
+        return
+    if name.startswith('Sit_') or name.startswith('Lie_'):
+        active = np.ones_like(h) if name == 'Sit_Ups' else ramp(h, .32, .082)
+        if np.any(active):
+            palm = .027 if person in ('xian', 'che', 'studio') else .023
+            seated(rot, offsets, samples, active, name == 'Sit_Ups', palm)
+        if name.startswith('Lie_'):
+            phase = ramp(f, 30, 59) if name == 'Lie_Down' else ramp(f, 29, 0) if name == 'Lie_StandUp' else np.ones_like(h)
+            lying(rot, offsets, samples, phase, side=True)
+        return
+    supine = name == 'Death_A'
+    weight = ramp(f, 10, 17) if supine else ramp(f, 41, 56)
+    lying(rot, offsets, samples, weight, side=False, supine=supine)
+
+
+def swing_to_height(rotation, segment, rise):
+    """Swing without twisting or changing the length of a bone."""
+    vector = rotate(rotation, segment)
+    lateral = vector.copy()
+    lateral[:, 1] = 0.
+    direction = unit(lateral)
+    slope = np.broadcast_to(np.clip(rise/np.linalg.norm(segment), -.97, .97), vector.shape[:1])
+    target = direction*np.sqrt(1.-slope*slope)[:, None]
+    target[:, 1] = slope
+    return align(vector, target) @ rotation
+
+
+def lying(rot, offsets, samples, weight, side, supine=False):
+    """Restore the contacts lost when substituting the long-limb skeleton."""
+    # Work in world rotations. Once the pelvis and ribs are on the ground
+    # solve the supports from there. No translation is written to a joint.
+    q = dict(rot)
+    legs = ['left'] if side else ['left', 'right']
+    def offset(key, child):
+        return rotate(q[key], offsets[child])[:, 1]
+
+    if not side:
+        tip = -np.pi*.5 if supine else np.pi*.5
+        for key in ('hips', 'spine', 'chest', 'upperChest', 'neck', 'upperNeck', 'head'):
+            correction = tip-np.arctan2(q[key][:, 2, 1], q[key][:, 1, 1])
+            q[key] = pitch(correction) @ q[key]
+        if not supine:
+            # Let the face turn away from the floor.
+            face = rotate(q['head'], [0., 0., 1.])
+            q['head'] = align(face, [.98, -.18, 0.]) @ q['head']
+    if side:
+        # Hold the shoulder and the forearm in the same plane as the hip.
+        q['leftUpperArm'] = swing_to_height(q['leftUpperArm'], offsets['leftLowerArm'], -.01)
+    for _ in range(3):
+        height = depth(samples, 'hips', q['hips'])
+        if not side:
+            height = np.maximum(height, depth(samples, 'chest', q['chest'])-
+                                offset('hips', 'spine')-offset('spine', 'chest'))
+        for leg in legs:
+            key = leg+'UpperLeg'
+            height = np.maximum(height, depth(samples, key, q[key])-offset('hips', key))
+        for leg in legs:
+            knee, ankle, thigh = (leg+t for t in ('LowerLeg', 'Foot', 'UpperLeg'))
+            hip_y = height+offset('hips', thigh)
+            knee_y = depth(samples, knee, q[knee]) if side else hip_y+.024
+            q[thigh] = swing_to_height(q[thigh], offsets[knee], knee_y-hip_y)
+            sole = depth(samples, ankle, q[ankle])
+            q[knee] = swing_to_height(q[knee], offsets[ankle], sole-knee_y)
+    y = height + offset('hips', 'spine') + offset('spine', 'chest')
+    if not side:
+        # Curve the upper back slightly toward its resting plane.
+        target = depth(samples, 'chest', q['chest']) if supine else y
+        q['chest'] = swing_to_height(q['chest'], offsets['upperChest'], target-y)
+    y += offset('chest', 'upperChest')
+    if side:
+        q['upperChest'] = pitch(np.full_like(weight, -.17)) @ q['upperChest']
+        origin = y + offset('upperChest', 'leftClavicle')
+        target = depth(samples, 'leftUpperArm', q['leftUpperArm'])
+        q['leftClavicle'] = swing_to_height(q['leftClavicle'], offsets['leftUpperArm'], target-origin)
+        elbow = target+offset('leftUpperArm', 'leftLowerArm')
+        q['leftLowerArm'] = swing_to_height(q['leftLowerArm'], offsets['leftHand'], .045-elbow)
+    else:
+        for arm in ('left', 'right'):
+            clavicle, humerus, forearm, hand = (arm+t for t in ('Clavicle', 'UpperArm', 'LowerArm', 'Hand'))
+            q[clavicle] = q['upperChest']
+            shoulder = y+offset('upperChest', clavicle)+offset(clavicle, humerus)
+            q[humerus] = swing_to_height(q[humerus], offsets[forearm], .057-shoulder)
+            q[forearm] = swing_to_height(q[forearm], offsets[hand], .023)
+    # The small head would otherwise be suspended where the mascot's
+    # oversize head used to meet the floor.
+    reach = sum(np.linalg.norm(offsets[k]) for k in ('upperNeck', 'head'))
+    slope = (depth(samples, 'head', q['head'])+.011-y-offset('upperChest', 'neck'))/reach
+    for key, child in [('neck', 'upperNeck'), ('upperNeck', 'head')]:
+        q[key] = swing_to_height(q[key], offsets[child], slope*np.linalg.norm(offsets[child]))
+    for key in q:
+        if q[key] is not rot[key]:
+            rot[key] = blend(rot[key], q[key], weight[:, None])

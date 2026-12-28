@@ -21,12 +21,12 @@ Q Driving_Loop 驾驶 loop prop seat
 M Sit_Chair_Down 向后坐上椅子 seat
 M Sit_Chair_Idle 椅上闲坐 loop seat
 M Sit_Chair_StandUp 从椅上下来 seat
-M Sit_Floor_Down 席地坐下 floor
-M Sit_Floor_Idle 席地休息 loop floor
-M Sit_Floor_StandUp 从地上站起 floor
-M Lie_Down 躺下 floor
+M Sit_Floor_Down 席地坐下 brace floor
+M Sit_Floor_Idle 席地休息 loop brace floor
+M Sit_Floor_StandUp 从地上站起 brace floor
+M Lie_Down 躺下 brace floor
 M Lie_Idle 侧卧休息 loop floor
-M Lie_StandUp 躺卧后起身 floor
+M Lie_StandUp 躺卧后起身 brace floor
 M Push_Ups 俯卧撑 loop plant floor
 M Sit_Ups 仰卧起坐 loop floor
 K Move_get_up_from_the_ground 倒地爬起 floor

@@ -23,7 +23,7 @@ def metadata(path):
         magic, version, _, size, kind = struct.unpack('<4sIII4s', file.read(20))
         assert magic == b'glTF' and version == 2 and kind == b'JSON'
         doc = json.loads(file.read(size))
-    return {clip['name']: clip['extras']['movement'] for clip in doc['animations']}
+    return {clip['name']: clip['extras']['movement'] for clip in doc['animations']}, doc['extras']['layers']
 
 
 def frame_at(scene, frame):
@@ -69,7 +69,9 @@ def frame_bundle(scene, arm, model, order, aim):
         direction = (-2.6, -5.4, .74)
         if name.startswith(('walk', 'jump', 'run', 'm-running', 'q-jog', 'q-walk', 'q-sprint')):
             direction = (-5., -3.4, .76)
-        if name in ('m-push-ups', 'm-crawling', 'q-roll', 'm-sit-ups'):
+        if name.startswith('m-lie-'):
+            direction = (5.6, -1.6, 1.32)
+        if name in ('m-push-ups', 'm-crawling', 'q-roll', 'm-sit-ups', 'm-death-a', 'm-death-b'):
             direction = (-5.4, -2.6, 1.35)
         aim(camera, direction, (0, 0, 0))
         rotation = camera.rotation_euler.copy()
@@ -138,7 +140,8 @@ def camera_rig(scene, arm, movements, model, order):
     floor.name = 'Studio floor'
     floor.location.z = -.003
     material = bpy.data.materials.new('Clay')
-    material.diffuse_color = (.51, .57, .52, 1)
+    figure = any(slot.material and slot.material.name.startswith('Porcelain') for slot in model.material_slots)
+    material.diffuse_color = (.095, .14, .20, 1) if figure else (.51, .57, .52, 1)
     floor.data.materials.append(material)
     camera = bpy.data.cameras.new('Portrait')
     camera.type = 'ORTHO'
@@ -192,17 +195,18 @@ def configure_render(scene):
             area.spaces.active.shading.light = 'STUDIO'
 
 
-def prepare(source, destination, full):
+def prepare(source, destination, save_scene):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.fps = 30
-    movements = metadata(source)
+    movements, options = metadata(source)
     bpy.ops.import_scene.gltf(filepath=str(source))
     arm = next(o for o in scene.objects if o.type == 'ARMATURE')
     obj = next(o for o in scene.objects if o.type == 'MESH' and o.find_armature() == arm)
     keys = obj.data.shape_keys
-    assert len(arm.data.bones) == (53 if full else 23)
-    assert len(keys.key_blocks) == 17 if full else keys is None
+    assert len(arm.data.bones) == (53 if options['hands'] else 23)
+    shape_count = 11 * options['face'] + 5 * options['muscles']
+    assert (len(keys.key_blocks) - 1 if keys else 0) == shape_count
     assert all(abs(sum(g.weight for g in v.groups) - 1) < 1e-5 for v in obj.data.vertices)
     order = ORDER + [name for name in movements if name not in ORDER]
     assert set(bpy.data.actions.keys()) == set(order)
@@ -231,9 +235,11 @@ def prepare(source, destination, full):
     start = arm.pose.bones['rightHand'].head.copy()
     scene.frame_set(wave + 39)
     assert (arm.pose.bones['rightHand'].head - start).length > .42
-    if full:
+    if options['face']:
         assert keys.key_blocks['smile'].value > .65
+    if options['muscles']:
         assert keys.key_blocks['rightBiceps'].value > .65
+    if options['hands']:
         assert abs(arm.pose.bones['rightIndex2'].rotation_quaternion.angle) > .005
     for name in ORDER:
         at = scene.timeline_markers[name].frame
@@ -241,7 +247,7 @@ def prepare(source, destination, full):
         assert arm.pose.bones['head'].head.z > .75
         check_movement(scene, arm, name, movements[name])
     print('Verified', source.name, len(arm.data.bones), 'bones,', len(order), 'actions')
-    if full:
+    if save_scene:
         camera_rig(scene, arm, movements, obj, order)
         scene.frame_set(1)
         bpy.ops.wm.save_as_mainfile(filepath=str(destination), compress=True)
@@ -253,11 +259,11 @@ if __name__ == '__main__':
     model_dir, output_dir = [Path(p).resolve() for p in sys.argv[sys.argv.index('--')+1:]]
     output_dir.mkdir(parents=True, exist_ok=False)
     if model_dir.is_file():
-        # Pass the full bundle. All clips keep their original IDs on the timeline.
+        # Read the enabled layers from the file so a renamed bundle still works.
         prepare(model_dir, output_dir / f'{model_dir.stem}.blend', True)
     else:
-        for person in ('studio', 'heng', 'xiu'):
-            if person == 'studio' and not (model_dir/'studio-full.glb').exists():
+        for person in ('xian', 'che', 'studio', 'heng', 'xiu'):
+            if person in ('xian', 'che', 'studio') and not (model_dir/f'{person}-full.glb').exists():
                 continue
             for quality in ('basic', 'full'):
                 prepare(model_dir / f'{person}-{quality}.glb', output_dir / f'{person}.blend', quality == 'full')

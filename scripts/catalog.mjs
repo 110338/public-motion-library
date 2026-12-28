@@ -22,12 +22,12 @@ export function checkEntry(entry,id,version) {
 }
 
 export async function catalog(root='.') {
-  // Lin and Heng share a skeleton. Only grounded takes can depend on the mesh.
+  // Only mesh-dependent ground corrections differ on the shared skeleton.
   const list=[],library={...MOTIONS,...readCommunity()};
-  for (const person of ['heng','xiu','studio']) {
+  for (const person of ['heng','xiu','studio','xian','che']) {
     const rig=createRig(person,'full');
     for (const [id,spec] of Object.entries(library)) {
-      if(person==='studio'&&!spec.floorMm)continue;
+      if((person==='studio'||person==='che')&&!spec.floorMm)continue;
       // Keep one entry per performance. The viewer exports denser samples and
       // can bake travel, so index those exact alternatives under the same id.
       const options=spec.path||spec.stride||spec.flight?.distance?['in-place','travel']:['in-place'];

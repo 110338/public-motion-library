@@ -102,12 +102,12 @@
 | 向后坐上椅子 | `m-sit-chair-down` | 0.80 | 单次 | — | KayKit M | Sit_Chair_Down | 需座椅 |
 | 椅上闲坐 | `m-sit-chair-idle` | 3.60 | 循环 | — | KayKit M | Sit_Chair_Idle | 需座椅 |
 | 从椅上下来 | `m-sit-chair-standup` | 0.80 | 单次 | — | KayKit M | Sit_Chair_StandUp | 需座椅 |
-| 席地坐下 | `m-sit-floor-down` | 1.00 | 单次 | — | KayKit M | Sit_Floor_Down |  |
-| 席地休息 | `m-sit-floor-idle` | 4.00 | 循环 | — | KayKit M | Sit_Floor_Idle |  |
-| 从地上站起 | `m-sit-floor-standup` | 1.13 | 单次 | — | KayKit M | Sit_Floor_StandUp |  |
-| 躺下 | `m-lie-down` | 3.00 | 单次 | — | KayKit M | Lie_Down |  |
+| 席地坐下 | `m-sit-floor-down` | 1.00 | 单次 | — | KayKit M | Sit_Floor_Down | 手掌撑地 |
+| 席地休息 | `m-sit-floor-idle` | 4.00 | 循环 | — | KayKit M | Sit_Floor_Idle | 手掌撑地 |
+| 从地上站起 | `m-sit-floor-standup` | 1.13 | 单次 | — | KayKit M | Sit_Floor_StandUp | 手掌撑地 |
+| 躺下 | `m-lie-down` | 3.00 | 单次 | — | KayKit M | Lie_Down | 手掌撑地 |
 | 侧卧休息 | `m-lie-idle` | 2.67 | 循环 | — | KayKit M | Lie_Idle |  |
-| 躺卧后起身 | `m-lie-standup` | 2.33 | 单次 | — | KayKit M | Lie_StandUp |  |
+| 躺卧后起身 | `m-lie-standup` | 2.33 | 单次 | — | KayKit M | Lie_StandUp | 手掌撑地 |
 | 俯卧撑 | `m-push-ups` | 1.03 | 循环 | — | KayKit M | Push_Ups | 手掌支撑 |
 | 仰卧起坐 | `m-sit-ups` | 1.73 | 循环 | — | KayKit M | Sit_Ups |  |
 | 倒地爬起 | `k-move-get-up-from-the-ground` | 1.50 | 单次 | — | KinemIQ | Move_get_up_from_the_ground |  |

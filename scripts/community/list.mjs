@@ -6,7 +6,7 @@ import {readCommunity} from './read.mjs';
 const bank=readCommunity();
 const header=['类别','中文名','动作 ID','单段秒数','播放','位移 X / Z（米）','来源','原片名','使用提示'];
 const authors={quaternius:'Quaternius',kinemiq:'KinemIQ','kaykit-medium':'KayKit M','kaykit-large':'KayKit L'};
-const notes={seat:'需座椅',prop:'另配道具',ledge:'1 米平台',water:'水中',air:'空中片段',plant:'手掌支撑'};
+const notes={seat:'需座椅',prop:'另配道具',ledge:'1 米平台',water:'水中',air:'空中片段',plant:'手掌支撑',brace:'手掌撑地'};
 const rows=Object.entries({...MOTIONS,...bank}).map(([id,s])=>{
   const d=s.stride||s.flight?.distance;
   const advance=s.path?.at(-1)??(d?[0,d]:null);

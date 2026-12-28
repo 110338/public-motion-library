@@ -6,7 +6,7 @@
 <style>/*__STYLE__*/</style></head>
 <body><main>
 <header><div class="row"><h1><svg class="logo" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M5 22l9-9 11 6M14 13l4 12m-4-12L8 8m6 5 11-8"/><circle cx="15" cy="5" r="2" fill="currentColor"/></svg>公共动作库</h1><small class="brand">MOTION LIBRARY</small></div>
-<div class="row"><button id="tryEvents" aria-pressed="false">连续试走</button><button id="checkFile">整理投稿</button><nav id="people" class="tabs" aria-label="切换人物"><button data-id="studio">林 · 运动装</button><button data-id="heng">衡 · 短衫</button><button data-id="xiu">岫 · 长臂</button></nav></div></header>
+<div class="row"><button id="tryEvents" aria-pressed="false">连续试走</button><button id="checkFile">整理投稿</button><nav id="people" class="tabs" aria-label="切换人物"><button data-id="xian">弦 · 女体</button><button data-id="che">澈 · 男体</button><button data-id="studio">林 · 运动装</button><button data-id="heng">衡 · 短衫</button><button data-id="xiu">岫 · 长臂</button></nav></div></header>
 <div class="layout">
 <aside class="left">
 <div class="row"><h2>动作目录</h2><span class="badge" id="total"></span></div>
@@ -17,17 +17,27 @@
 </div><div id="list"></div>
 </aside>
 <div class="center">
-  <div class="floatTools">
-    <button id="dots" aria-pressed="false" title="显示关节位置，点击圆点可查看坐标">关节点</button>
-    <button id="skeleton" aria-pressed="false" title="叠加骨骼荧光连线">荧光线</button>
-    <button id="reference" aria-pressed="false" title="查看 T 形绑定姿势">T 姿势</button>
-    <div class="divider"></div><button id="front">正面</button><button id="profile">侧面</button><button id="reset">复位</button></div>
+  <div class="viewRow">
+  <nav id="views" class="tabs" aria-label="查看模式"><button data-id="balance">造型</button><button data-id="measure">比例</button><button data-id="motion">动作</button></nav>
+  <button id="reference" aria-pressed="false" title="查看 T 形绑定姿势">T 姿势</button>
+  <button id="ink" aria-pressed="false" title="在立体明暗和白纸蓝线之间切换">蓝色线稿</button>
+</div>
 <div id="viewport">
+  <nav class="angleTools" aria-label="观察方向"><button id="front">正面</button><button id="profile">侧面</button><button id="backView">背面</button><button id="reset">复位</button></nav>
   <canvas id="bg"></canvas><canvas id="gl"></canvas><canvas id="bones" aria-label="拖动旋转人物，滚轮缩放"></canvas>
   <div class="heading"><span class="mono" id="slug"></span><h2 id="title"></h2><small id="subtitle"></small><small id="phase"></small></div>
   <div class="stageFoot"><nav id="camera" class="tabs"><button data-id="full">全身</button><button data-id="chest">半身</button><button data-id="face">面部</button><button data-id="right">右手</button><button data-id="left">左手</button></nav></div>
+  <div id="planBox" hidden><span>地面俯视</span><canvas id="plan" width="256" height="212" aria-label="俯视观察支撑面和重心投影"></canvas></div>
 </div>
-<div id="pointInfo" hidden><div><span class="lkey">● 左侧</span>　<span class="rkey">● 右侧</span>　<span id="jointName">点击关节看位置</span></div><div id="jointCoord" class="mono"></div></div>
+<div class="layersRow">
+  <button id="dots" class="guide blue" aria-pressed="false" title="蓝色关节点，点选可查看三维位置">关节点</button>
+  <button id="skeleton" class="guide blue" aria-pressed="false" title="蓝色骨骼线与基础动作点">骨骼线</button>
+  <button id="gravity" class="guide red" aria-pressed="false" title="全身估算重心、近 0.64 秒轨迹与地面投影，白点为双踝中点">重心线</button>
+  <button id="support" class="guide green" aria-pressed="false" title="绿色阴影表示估算的地面受力位置，颜色不表示压力大小">支撑区</button>
+</div>
+<div id="readout" hidden><div id="massInfo" hidden></div><div id="contactInfo" title="按皮肤贴地范围估算，不测量受力大小" hidden></div></div>
+<div id="pointInfo" hidden><span id="jointName">点击关节看位置</span><div id="jointCoord" class="mono"></div></div>
+<div id="studyFoot" hidden><small id="studyHint">拖动旋转人物 · 滚轮缩放</small><button id="playStudy">▶　播放自然行走</button></div>
 <nav id="trial" aria-label="连续试走">
   <button data-id="walk">行走</button><button data-id="run">跑步</button><button data-id="rest">停步</button>
   <button data-id="jump">原地跳</button><button data-id="jumpForward">向前跳</button>
@@ -43,17 +53,17 @@
 <nav class="tabs" id="levels"><button data-id="basic">只用基础</button><button data-id="full">全部开启</button></nav>
 <div class="option"><div><b>基础骨骼与动态</b><small>身体、手腕、重心与落脚</small></div><small>常开</small></div>
 <label class="option"><div><b>肌肉修形</b><small>呼吸、上臂与大腿形变</small></div><input id="muscles" type="checkbox" checked></label>
-<label class="option"><div><b>面部神态</b><small>视线、眉眼、嘴型与眨眼</small></div><input id="face" type="checkbox" checked></label>
+<label class="option"><div><b>面部神态</b><small id="faceHint">打开五官与表情，关闭显示素面</small></div><input id="face" type="checkbox"></label>
 <label class="option"><div><b>双手与手指</b><small>十指独立弯曲与张开</small></div><input id="hands" type="checkbox" checked></label>
 <div id="combo"><label class="row">面部动作<select id="faceSource"></select></label><label class="row">右手指法<select id="handSource"></select></label></div>
 <div id="stats"><div class="row"><span>脚底接触</span><span id="contact"></span></div><div class="row"><span id="metric">右肘弯曲</span><span id="bend"></span></div><div class="row"><span id="limitLabel">关节范围</span><span id="limits"></span></div></div>
 <label id="modeRow" class="row">水平位移<select id="mode"><option value="in-place">原地 · 引擎控制</option><option value="travel">带位移 · 写入动画</option></select></label>
-<div class="actions"><button id="save" class="primary">下载当前动作 · GLB</button><button id="all">下载内置 26 段 · GLB</button>
-<div class="pair"><button id="json">分层 JSON</button><button id="model" title="T 形姿势，已蒙皮且不带动画">纯模型 GLB</button></div></div>
+<div class="actions"><button id="stanceSave" class="primary" hidden>下载当前造型 · GLB</button><button id="save" class="primary">下载当前动作 · GLB</button><button id="all">下载内置 26 段 · GLB</button>
+<div class="pair"><button id="json">分层 JSON</button><button id="model" title="T 形姿势，已蒙皮且不带动画">T 姿势 GLB</button></div></div>
 <p id="note" role="status"></p>
 <p id="trialHelp">点动作让角色连续移动，轨迹留在地面。转身和跳跃时可以提前点下一个动作，最后一次选择生效。换人物或分层会回到起点。</p>
 </aside></div>
-<footer><span id="keysTrial">↑ 行走 · R 跑步 · ↓ 停步 · ← → 转身 · J 向前跳 · 橙色表示排队</span><span id="keysClip">拖动旋转 · 滚轮缩放 · 空格暂停 · 方向键逐帧 · 点阶段定位</span><span>离线工作台　·　关节点和荧光线仅用于预览</span></footer>
+<footer><span id="keysTrial">↑ 行走 · R 跑步 · ↓ 停步 · ← → 转身 · J 向前跳 · 橙色表示排队</span><span id="keysClip">拖动旋转 · 滚轮缩放 · 空格暂停 · 方向键逐帧 · 点阶段定位</span><span>辅助图层仅供观察　·　绿色表示估算接地范围</span></footer>
 </main>
 <dialog id="intake"><div class="row"><h2>整理投稿</h2><button id="dialogClose">关闭</button></div>
 <p>选择 BVH、基础 motion.json 或分层 JSON，查看文件与当前库是否重复，也可以单独取出需要的部分。</p>

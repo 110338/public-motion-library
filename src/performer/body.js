@@ -1,6 +1,7 @@
+import { estimateBalance } from './balance.js';
 import { ankleTarget, plant, solePoints, yawVector } from './feet.js';
 import { solveFrame, multiplyVec3, distance3 } from '../core/fk.js';
-import { SIDES, signOf, clamp, add, sub, times, mix } from './rig.js';
+import { SIDES, signOf, clamp, add, mix } from './rig.js';
 import { HANDS, articulateHand } from './hands.js';
 import { expression } from './face.js';
 
@@ -103,7 +104,7 @@ export function solvePose(rig,c) {
 export function inspectPose(rig,p) {
   let lengthError=0, ankleError=p.targets?0:null, floor=Infinity;
   const support=[],soles={};
-  const center=add(times(p.root,.42),times(p.points.chest,.22));
+  const balance=estimateBalance(rig,p),center=balance.center;
   for (const [i,{name,parentIndex,rest}] of rig.joints.entries()) {
     if (parentIndex<0) continue;
     lengthError=Math.max(lengthError, Math.abs(distance3(p.positions[i],p.positions[parentIndex])-Math.hypot(...rest)));
@@ -116,14 +117,11 @@ export function inspectPose(rig,p) {
     soles[side]=contact;
     floor=Math.min(floor,contact.height);
     if (contact.height<.00001) support.push(side);
-    for (const [name,w] of [['LowerArm',.04],['Hand',.02],['LowerLeg',.12]]) {
-      p.points[side+name].forEach((x,i)=>center[i]+=x*w);
-    }
   }
   // Static balance hint only. A walking body can pass outside its support polygon.
   const inside=support.length===2 && ['0','2'].every((axis,i)=>{
     const x=support.map(side=>p.points[side+'Foot'][axis]);
     return center[axis]>=Math.min(...x)-[.058,.078][i] && center[axis]<=Math.max(...x)+[.058,.19][i];
   });
-  return {lengthError,ankleError,floor,support,soles,center,inside,limits:p.limits};
+  return {lengthError,ankleError,floor,support,soles,center,balance,inside,limits:p.limits};
 }

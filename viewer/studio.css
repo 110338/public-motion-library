@@ -26,7 +26,7 @@ button.active{background:var(--active);color:var(--accent);border-color:#376b65}
 .tabs button:hover{color:#fff}
 .tabs button.active{background:#30414c;color:#ecfffc;box-shadow:0 1px 4px #08142045}
 #people{margin-left:8px;background:var(--pane);border:1px solid var(--line)}
-#people button{padding:6px 13px}
+#people button{padding:6px 10px}
 #tryEvents{background:#18332f;border-color:#30584e;color:var(--accent)}
 #tryEvents.active{background:var(--accent);color:var(--page)}
 .layout{display:grid;grid-template-columns:236px minmax(0,1fr) 276px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--pane)}
@@ -56,23 +56,17 @@ aside{padding:20px 17px;scrollbar-width:thin;scrollbar-color:#435360 transparent
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #bones{cursor:grab}
 #bones:active{cursor:grabbing}
-.heading,.stageFoot,.floatTools{position:absolute;z-index:1}
+.heading,.stageFoot,.angleTools{position:absolute;z-index:1}
 .heading{left:22px;top:21px;pointer-events:none;max-width:calc(100% - 120px);text-shadow:0 1px 8px #14263180}
 .heading .mono{color:#a6c3d2;font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .heading h2{font-size:25px;letter-spacing:.055em;margin:4px 0}
 .heading small{display:block;color:#d7e1e8}
 .heading #phase{color:var(--accent);margin-top:5px}
-.floatTools{right:16px;top:18px;display:flex;flex-direction:column;gap:6px}
-.floatTools button,.stageFoot .tabs{background:#17212bc7;font-size:12px;border:1px solid #829aa538}
-.floatTools button,.stageFoot button{padding:6px 10px}
-.floatTools .active{background:#184b49;color:#95fae5;border-color:#5ecaaf}
-.floatTools button:hover{border-color:#90a6b6}
-.divider{height:1px;background:#c3d3dc36;margin:4px 5px}
 .stageFoot{bottom:9px;left:0;right:0;display:flex;justify-content:center;pointer-events:none}
 .stageFoot .tabs{pointer-events:auto}
 .stageFoot button{color:#c1d0d9}
 #pointInfo{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:2px 6px;padding:5px 15px;font-size:12px;background:#101a23;color:#dfedf6}
-.lkey{color:#48f5db}.rkey{color:#ffad64}
+
 #jointCoord{font-size:11px;letter-spacing:0}
 #origin{border-top:1px solid var(--line);font-size:12px;padding:9px 16px 0;color:var(--soft)}
 #origin>div{min-width:0}
@@ -136,7 +130,7 @@ dialog p{margin:12px 0}
   #list .external button span{white-space:nowrap}
   #trial #leave{display:none}
 }
-@media(max-width:1110px){main{padding:0 1.3vw}.layout{grid-template-columns:204px minmax(0,1fr) 243px}aside{padding:14px 12px}.heading{left:13px;top:12px}.heading h2{font-size:20px}.floatTools{right:10px;top:12px}.bar{gap:7px;padding:11px}.stageFoot button{padding:5px 8px}#list button{padding-left:5px}.brand{display:none}}
+@media(max-width:1110px){main{padding:0 1.3vw}.layout{grid-template-columns:204px minmax(0,1fr) 243px}aside{padding:14px 12px}.heading{left:13px;top:12px}.heading h2{font-size:20px}.bar{gap:7px;padding:11px}.stageFoot button{padding:5px 8px}#list button{padding-left:5px}.brand{display:none}}
 @media(max-height:879px){.option{padding:8px 0}#combo{padding:11px 0}#levels{margin-top:10px}#stats{padding:7px 11px}.actions{margin-top:10px;gap:6px}.actions button{padding:7px 6px}#list h3{margin:9px 0 4px}#list button{padding-top:4px;padding-bottom:4px}.left{gap:10px}.right{padding-top:16px}}
 @media(max-width:890px){.layout{grid-template-columns:minmax(0,1fr) 242px}.left{grid-column:1/-1;grid-row:2;border-top:1px solid var(--line)}#list{max-height:45svh;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#list h3{grid-column:1/-1}#list section{display:flex;gap:4px;flex-wrap:wrap;grid-column:1/-1}#list .external button{gap:8px}#list button,#list .combo button{background:#212b35;padding:7px 9px}#filters{grid-template-columns:1fr 1fr}.heading h2{font-size:17px}header{flex-wrap:wrap}#people button{padding:6px 8px}header .row{gap:5px}#people{margin-left:1px}}
 @media(max-width:675px){
@@ -144,8 +138,8 @@ dialog p{margin:12px 0}
   #viewport{height:56svh;min-height:369px;flex:none}header{padding:12px 3px}
   header h1{font-size:17px;gap:5px}.logo{width:29px;height:29px}
   .heading small{display:none}.heading .mono{font-size:10px}.heading h2{font-size:16px}
-  .stageFoot{bottom:7px}.stageFoot button,.floatTools button{padding:5px 7px;font-size:12px}
-  .floatTools{gap:4px}#pointInfo{font-size:11px;padding:5px 11px}
+  .stageFoot{bottom:7px}.stageFoot button{padding:5px 7px;font-size:12px}
+  #pointInfo{font-size:11px;padding:5px 11px}
   #list{max-height:34svh}#list .external button{flex:auto;max-width:100%}
   .trying #trial{padding:8px;gap:4px}#trial button{font-size:12px;padding:6px}
   #origin{flex-wrap:wrap;padding:9px 12px 0;gap:3px}.right{border-top:1px solid var(--line)}
@@ -158,20 +152,92 @@ dialog p{margin:12px 0}
   header{padding:10px 1px}
   .layout{height:clamp(510px,calc(100svh - 94px),1100px)}
 }
-@container (max-width:690px) {
-  .floatTools{position:static;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:4px;padding:7px;background:var(--well)}
-  .floatTools button{flex:1;padding:6px 2px;font-size:12px;white-space:nowrap}
-  .floatTools #reference{flex:1.28}
-  .floatTools .divider{width:1px;height:17px;margin:0 2px}
-  .heading{max-width:calc(100% - 26px)}
-  .heading h2{margin:1px 0}
+
+.viewRow,.layersRow,#studyFoot,#readout{display:flex;align-items:center;gap:7px;padding:9px 14px}
+.viewRow{border-bottom:1px solid var(--line)}
+.viewRow button,.layersRow button,#studyFoot button,.angleTools button{font-size:12px;padding:6px 11px;white-space:nowrap}
+.viewRow .tabs button{padding:5px 14px}
+.viewRow button[aria-pressed=true]{border-color:#568ba9;color:#bfdef9;background:#284559}
+#ink{margin-left:auto}
+.angleTools{right:15px;top:17px;gap:4px}
+.angleTools button,.stageFoot .tabs{background:#122130b5;color:#e2eaf3;border:1px solid #9caec241}
+.angleTools button{padding:6px 9px}
+.angleTools button:hover{border-color:#d4e8f1}
+.layersRow{justify-content:center;border-top:1px solid #41526355;padding-bottom:5px}
+.guide{display:flex;justify-content:center;align-items:center;gap:7px;background:#1c2935;color:#dae3eb;border-color:#344659}
+.guide::before{content:'';width:7px;height:7px;border-radius:100%;background:var(--key)}
+#skeleton::before{width:11px;height:3px;border-radius:4px;transform:rotate(-42deg)}
+#support::before{width:10px;height:7px;border-radius:2px}
+.guide[aria-pressed=true]{color:#fcfdff;box-shadow:inset 0 0 0 1px var(--key);border-color:var(--key);background:color-mix(in srgb,var(--key) 16%,#192838)}
+.blue{--key:#519aff}.red{--key:#ff6375}.green{--key:#38da8e}
+#studyFoot{justify-content:space-between;padding:9px 15px 13px}
+#playStudy{color:var(--accent);background:#1b3539;border-color:#325954}
+#readout{gap:3px 16px;flex-wrap:wrap;padding:5px 12px;font-size:12px;line-height:1.35;justify-content:center;font-variant-numeric:tabular-nums}
+#massInfo{color:#ffacb8}
+#contactInfo{color:#6fefab}
+#pointInfo{background:transparent;color:#b3d5ff;justify-content:center;gap:12px}
+#planBox{position:absolute;right:16px;bottom:17px;display:grid;place-items:center;width:122px;background:#102031cf;pointer-events:none;border:1px solid #88b1ce57;border-radius:9px}
+#planBox span{font-size:10px;letter-spacing:.15em;color:#cfdfec;margin-top:7px}
+#plan{position:static;height:auto;width:100%}
+.inspection #markers,.inspection #origin,.inspection .bar,.inspection #modeRow,.inspection #save,.inspection #all,.inspection #json,.inspection #combo,.inspection #keysClip,.calibration #save,.calibration #all,.calibration #modeRow,.calibration #json,.calibration #combo,.calibration .bar{display:none}
+.inspection #stats,.calibration #stats{margin-top:16px}
+.calibration #model{background:var(--accent);color:#102d2c;font-weight:600}
+#viewport{background:radial-gradient(ellipse at 49% 37%,#4c6072 0,#324354 42%,#192632 95%)}
+#viewport.paper{background:#fffefa}
+.paper .heading,.paper .heading .mono,.paper .heading small,.paper .heading #phase{color:#325178;text-shadow:none}
+.paper .angleTools button,.paper .stageFoot .tabs{background:#f6f8fbda;color:#274b71;border-color:#93aac7a1}
+.paper .stageFoot button{color:#47668b}
+.paper .stageFoot button.active{background:#233e64;color:#fff}
+#views .active{color:#b4eee6}
+@media(max-width:1170px){
+  .brand{display:none}
+  #people button{padding:6px 8px}
 }
-@container (max-width:399px) {
-  .floatTools{gap:3px;padding:5px}
-  .floatTools .divider{display:none}
-  .floatTools button{font-size:11px;padding:7px 1px}
+@media(max-width:890px){
+  header{gap:7px}
+  header>div:last-child{flex-wrap:wrap}
+  #people button{padding:6px 8px;font-size:12px}
+  #people{max-width:100%}
 }
-@container (min-width:691px) {
-  .calibration .floatTools{display:flex;align-items:center;flex-direction:row;gap:6px}
-  .calibration .floatTools .divider{width:1px;height:17px;margin:0 2px}
+@media(max-width:675px){
+  #people button{padding:6px 2px;font-size:clamp(10px,2.91vw,12px)}
+  #people{margin:0}
+  #viewport{height:clamp(350px,54svh,650px)}
+}
+@media(max-height:820px){
+  .viewRow,.layersRow{padding-top:6px;padding-bottom:6px}
+  #studyFoot{padding:5px 12px 10px}
+}
+@container (max-width:640px) {
+  .heading{top:13px;left:14px;max-width:55%}
+  .heading h2{font-size:17px}
+  .heading small{font-size:11px}
+  .heading .mono{font-size:10px}
+  .angleTools{top:12px;right:11px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .angleTools button{font-size:11px;padding:5px 8px}
+  .viewRow,.layersRow{gap:6px;padding:7px 10px}
+  .viewRow button,.layersRow button{font-size:12px;padding:6px 9px}
+  .viewRow .tabs button{padding:5px 10px}
+  #planBox{bottom:58px;right:10px;width:97px}
+}
+@container (max-width:480px) {
+  .layersRow button{flex:1;font-size:11px;gap:5px;padding:6px 3px}
+  .layersRow,.viewRow{padding:6px;gap:5px}
+  .viewRow .tabs button,.viewRow button{font-size:11px;padding:5px 9px}
+  .heading{max-width:35%;left:10px}
+  .heading small{display:none}
+  .heading h2{font-size:15px;letter-spacing:.01em}
+  .heading .mono{font-size:9px}
+  #planBox{width:72px;bottom:55px;right:7px}
+  #planBox span{font-size:9px;letter-spacing:0;margin-top:4px}
+  #studyFoot{justify-content:center;padding:3px 8px 10px}
+  #studyHint{display:none}
+  #readout{font-size:11px}
+  .angleTools button{padding:4px 6px}
+}
+@container (max-width:365px) {
+  .viewRow .tabs button,.viewRow button{padding:5px 6px}
+  .guide::before{width:5px;height:5px}
+  .angleTools{grid-template-columns:1fr}
+  #planBox{width:61px;bottom:82px}
 }

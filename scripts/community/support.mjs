@@ -23,14 +23,15 @@ function support(id,level) {
     return pose.root[1]-h;
   };
 }
-for(const person of ['studio','heng','xiu']) {
+for(const person of ['studio','heng','xiu','xian','che']) {
   const full=support(person,'full'),basic=support(person,'basic');
+  const mask=['xian','che'].includes(person)?support(person,{muscles:true,hands:true}):null;
   for(const entry of index.clips.filter(e=>e.tags.includes('floor'))) {
     const clip=clips[entry.id];
     entry.floorMm??={};
     entry.floorMm[person]=Array.from({length:(entry.frames-1)*2+1},(_,i)=>{
       const t=i/60;
-      const grounded=Math.max(full(clip,t),basic(clip,t));
+      const grounded=Math.max(full(clip,t),basic(clip,t),mask?mask(clip,t):-Infinity);
       return Math.ceil(grounded*1000);
     });
   }

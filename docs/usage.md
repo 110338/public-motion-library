@@ -1,13 +1,15 @@
 # 使用分层动作
 
-[工作台](../studio.html)默认显示「林」(`studio`)。另有「衡」(`heng`) 和长臂体「岫」(`xiu`)。为兼容已有项目，不带人物参数的 `createRig()` 仍返回衡的基础骨架。完整的 197 个动作编号、原名和时长见[速查表](actions.md)。
+[工作台](../studio.html)默认打开「弦」(`xian`) 的造型。切换至「澈」(`che`) 查看男体，也可选运动装「林」(`studio`)、短衫「衡」(`heng`) 和长臂体「岫」(`xiu`)。为兼容已有项目，不带人物参数的 `createRig()` 仍返回衡的基础骨架。完整的 197 个动作编号、原名和时长见[速查表](actions.md)。
 
 ## 检查模型与关节
 
-- 点「关节点」看每个关节的位置，点「荧光线」看父子方向。可独立开关。人物的左侧为青色，右侧为橙色。点选关节后显示 XYZ 世界坐标，单位为米。按空格暂停后可逐帧检查。
-- 全身与半身查看 23 个身体关节。开启双手层后，切换至左手或右手近景显示该手的 15 个指节。点「正面」「侧面」或「复位」回到全身。
-- 「T 姿势」用于查看绑定，返回时恢复原时间和视角。「纯模型 GLB」总是输出当前分层的 T 形绑定，不含动画。动作 GLB 沿用手臂下垂的内部绑定姿势，导入时按文件自身的逆绑定矩阵使用，不要把两个文件的逆绑定矩阵混用。
-- 「下载当前动作」保留选中的面部和右手替换。「下载内置」或「下载类别」使用原始搭配，保留当前人物与启用的层。关节点、荧光线、网格、坐标和镜头均不烘进模型。
+- 「弦」和「澈」提供「造型」「比例」「动作」三种视图。点击「蓝色线稿」切换纸面效果。素面保留头部方向线，打开面部神态层后显示五官。
+- 蓝色「关节点」和「骨骼线」分别开关。点选关节后显示 XYZ 世界坐标，单位为米。按空格暂停后可逐帧检查。
+- 红色「重心线」连接估算重心和地面投影。绿色「支撑区」显示当前接地范围，右下角显示地面俯视图。两个开关彼此独立，不计算压力。参见[素体、重心与支撑](figure.md)。
+- 全身与半身查看 23 个身体关节。开启双手层后，切换至左手或右手近景显示该手的 15 个指节。点「正面」「侧面」「背面」或「复位」回到全身。
+- 「T 姿势」用于查看绑定，返回时恢复原时间和视角。「T 姿势 GLB」总是输出当前分层的 T 形绑定，不含动画。动作 GLB 沿用手臂下垂的内部绑定姿势，导入时按文件自身的逆绑定矩阵使用，不要把两个文件的逆绑定矩阵混用。
+- 「下载当前动作」保留选中的面部和右手替换。「下载内置」或「下载类别」使用原始搭配，保留当前人物与启用的层。关节点、骨骼辅助线、重心线、接地阴影、网格、坐标和镜头均不烘进模型。
 
 ## 先选谁来控制前进
 
@@ -160,6 +162,8 @@ const roundTrip = joinMotion(splitMotion(plusFace));
 node --test tests/*.test.mjs
 node scripts/library.mjs catalog
 node scripts/studio.mjs
+node scripts/library.mjs figures tmp/figures
+node scripts/library.mjs bundle tmp/all xian mask in-place
 node scripts/library.mjs reference tmp/reference
 node scripts/library.mjs bundle tmp/all studio basic in-place
 node scripts/library.mjs bundle tmp/all studio full in-place
@@ -170,13 +174,14 @@ node scripts/library.mjs movement tmp/moves in-place basic
 node scripts/library.mjs movement tmp/detailed travel full
 ```
 
-- `reference` 生成三个人物的基础版、完整版 T 姿势 GLB，共六份，文件名以 `-T.glb` 结尾。
-- `bundle` 把 26 段内置和 171 段社区动作一起写入一个 GLB，并生成同名 JSON 目录。三个参数依次选人物（`studio`、`heng`、`xiu`）、分层（`basic`、`full`）、方式（`in-place`、`travel`）。使用 `list.mjs` 可另存中英文速查表。
-- `models` 为三个人物各生成基础和完整版本，命名如 `studio-basic.glb`、`studio-full.glb`。每个文件只包含 26 段内置动作。
+- `figures` 生成弦、澈各三种分层（`basic`、`mask`、`full`）与三个静态姿势（`T`、`measure`、`balance`）的组合，共 18 份。
+- `reference` 生成五个人物的基础版、完整版 T 姿势 GLB，共十份，文件名以 `-T.glb` 结尾。
+- `bundle` 把 26 段内置和 171 段社区动作一起写入一个 GLB，并生成同名 JSON 目录。三个参数依次选人物（`xian`、`che`、`studio`、`heng`、`xiu`）、分层（`basic`、`full`，两款素体还可选 `mask`）、方式（`in-place`、`travel`）。使用 `list.mjs` 可另存中英文速查表。
+- `models` 为五个人物各生成基础和完整版本，命名如 `studio-basic.glb`、`studio-full.glb`。每个文件只包含 26 段内置动作。
 
 导出脚本拒绝覆盖同名文件。要重复导出，请另选目录。工作台和命令行共用网格、动画和导出程序。GLB 使用线性蒙皮与稀疏形态键。以每秒 60 帧为基础，在落脚、蹬地和冲击附近加密关键帧，每段的最后一个关键帧给出准确时长。
 
-`movement` 命令在新的子目录中生成 `index.json` 以及三个人物各 8 个独立的基础移动 JSON。每条索引都包含文件名、人物、层级、时长、位移和阶段。`basic` 只含身体，`full` 可用 `splitMotion` 分离细节。
+`movement` 命令在新的子目录中生成 `index.json` 以及五个人物各 8 个独立的基础移动 JSON。每条索引都包含文件名、人物、层级、时长、位移和阶段。`basic` 只含身体，`full` 可用 `splitMotion` 分离细节。
 
 用 Blender 4.5 后台模式生成带相机、灯光和时间线标记的试片工程。输出目录必须是新目录。两种输入方式可任选。
 
@@ -185,10 +190,11 @@ blender -b --factory-startup --python-exit-code 1 -P scripts/blender.py -- tmp/v
 blender -b --factory-startup --python-exit-code 1 -P scripts/blender.py -- tmp/all/studio-full-in-place-197.glb tmp/collection
 ```
 
-第一条检查六个模型并为三个完整人物分别建立内置动作试片。第二条读取一份完整合集，按每秒 30 帧排好 197 段，用蒙皮后的人物范围为每段设置固定取景。打开工程后，按英文动作标记选择帧范围即可剪辑。时间轴用于选片，片段之间直接切换。连续表演仍需根据镜头连接和调整道具。
+第一条检查十个模型并为五个完整人物分别建立内置动作试片。第二条读取一份完整合集（也可指定 `xian-mask-in-place-197.glb`），按每秒 30 帧排好 197 段，用蒙皮后的人物范围为每段设置固定取景。打开工程后，按英文动作标记选择帧范围即可剪辑。时间轴用于选片，片段之间直接切换。连续表演仍需根据镜头连接和调整道具。
 
 ## 验证范围
 
 - `node --test tests/*.test.mjs` 包含[社区与人物检查](../tests/community.test.mjs)，覆盖来源文件校验、重定向、骨长、手掌支撑、动作切换、位移和 GLB 导出。[基础移动检查](../tests/export-motion.test.mjs)解码实际蒙皮、鞋底与帧间插值。可选浏览器测试 `node tests/studio.browser.cjs` 要求另装 Playwright 和 Chromium，也可用环境变量 `CHROME_PATH` 指定本机 Chrome。
-- 本次在 macOS 上用 [Khronos 校验器](https://github.com/KhronosGroup/glTF-Validator)检查了 4 个社区原骨架 GLB、6 个绑定 GLB、两套 197 段合集和三人的内置动作导出。用 Blender 4.5.18 导入两份合集与六个绑定模型，逐帧检查完整合集的镜头边界并抽取画面渲染。
-- 在 Unity 6000.7.1f1 和 [glTFast 6.12.1](https://docs.unity3d.com/Packages/com.unity.cloud.gltfast@6.12/manual/index.html) 中导入六个绑定模型与林的两套原地合集。通过 `Animator` 和 `AnimationClipPlayable` 关闭额外根位移，为每段选七个时间点检查手脚和头部坐标。未覆盖任意动画控制器的自动过渡、外部地形、其他骨架或 Windows 构建。
+- [素体专项测试](../tests/figure.test.mjs)覆盖头身比例、静态造型导出、手脚和膝部接触、重心偏移及时间轴回退。浏览器测试在禁用网络请求的情况下验证三色开关、读数、下载、查重和窄屏布局。
+- 本次在 macOS 上用 [Khronos 校验器](https://github.com/KhronosGroup/glTF-Validator)检查弦和澈的 18 个静态模型、6 套原地动作合集。Blender 4.5.18 导入两份素面合集，按每帧的蒙皮轮廓构图。重新打开后对每段抽查四帧的相机边界，另渲染行走、跳跃、俯卧撑。
+- 在 Unity 6000.7.1f1 和 [glTFast 6.12.1](https://docs.unity3d.com/Packages/com.unity.cloud.gltfast@6.12/manual/index.html) 中导入上述 24 份 GLB。在 Play 模式通过动画图播放六套合集，关闭额外根位移，为每段选七个时间点，比对位置和部分形态键。没有验证所有帧、任意控制器的自动过渡、外部地形、其他骨架或 Windows 构建。

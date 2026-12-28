@@ -1,14 +1,17 @@
 import { createRig,clamp } from '../src/performer/rig.js';
 import { buildModel } from '../src/performer/model.js';
+import { estimateBalance } from '../src/performer/balance.js';
+import { balanceTrail,drawPlan } from './guides.js';
 import { inspectPose } from '../src/performer/body.js';
 import { motionMarkers, travelAt } from '../src/performer/locomotion.js';
 import { CLIPS } from '../src/performer/clips.js';
 import { OPTIONAL,selectLayers } from '../src/library/layers.js';
 import { MOTIONS,sampleMotion } from '../src/library/compose.js';
 import { installCommunity, pathAt } from '../src/library/community.js';
+import { balanceStance, openStance } from '../src/performer/figure-pose.js';
 import { referencePose } from '../src/performer/reference.js';
 import { SLOT_BY_NAME } from '../src/core/humanoid.js';
-import { exportGlb, exportReferenceGlb } from '../src/library/gltf.js';
+import { exportGlb, exportFigureGlb, exportReferenceGlb } from '../src/library/gltf.js';
 import { enrichMotion } from '../src/library/enrich.js';
 import { readSource, classify } from '../src/library/intake.js';
 import { bakeMotion, splitMotion } from '../src/library/tracks.js';
@@ -18,7 +21,9 @@ import { stage } from './stage.js';
 const $=id=>document.getElementById(id);
 const community=installCommunity(communityIndex,communityBytes);
 const library={...MOTIONS,...community};
-let rig,mesh,person='studio',motion='run',time=0,playing=true,bones=false;
+let rig,mesh,person='xian',motion='walk',time=0,playing=false,bones=false;
+let study='',paper=false,gravity=false,support=false,customFace=false;
+const historyLine=balanceTrail();
 let cycles=0,markers=[];
 let player=null,trialTime=0,trail=[];
 let shot='full',yaw=-.24,pitch=.095,zoom=1,last=performance.now();
@@ -83,6 +88,33 @@ function visibleSource(spec) {
 function categoryClips() {
   return externalIds.filter(id=>community[id].group===library[motion].group);
 }
+function syncViews() {
+  const inspecting=!!study&&!reference;
+  document.body.classList.toggle('inspection',inspecting);
+  mark('views',reference||player?'':study||'motion');
+  for(const el of $('views').querySelectorAll('button'))el.hidden=el.dataset.id!=='motion'&&(!mesh.measure||!!player);
+  $('views').hidden=!!player;
+  $('studyFoot').hidden=!inspecting;
+  $('stanceSave').hidden=!inspecting;
+  $('studyHint').textContent=study==='measure'?'相邻刻度为一个头高 · 拖动转向':'拖动旋转人物 · 滚轮缩放';
+  $('playStudy').textContent='▶　播放'+library[motion].title;
+  $('faceHint').textContent=mesh.measure?'打开五官与表情，关闭显示素面':'视线、眉眼、嘴型与眨眼';
+  $('faceSource').disabled=inspecting||reference||!rig.layers.face;
+  $('handSource').disabled=inspecting||reference||!rig.layers.hands;
+  $('reference').textContent=reference?(study?'返回造型':'返回动作'):'T 姿势';
+  $('model').textContent='T 姿势 GLB';
+  $('stanceSave').textContent=study==='balance'?'下载当前造型 · GLB':'下载直立站姿 · GLB';
+  mark('list',player||inspecting||reference?'':motion);
+}
+
+function inspect(view) {
+  if(!mesh.measure||!['balance','measure'].includes(view))return;
+  if(player){player=null;markTrialMode(false);document.body.classList.remove('trying');}
+  setReference(false);
+  study=view;playing=false;frameBounds=null;
+  syncViews();camera('full');
+}
+
 function setReference(on) {
   reference=on;frameBounds=null;
   document.body.classList.toggle('calibration',on);
@@ -101,10 +133,11 @@ function setReference(on) {
     playing=false;camera('full');yaw=0;pitch=.02;
     $('slug').textContent='REFERENCE / T';
     $('title').textContent='绑定姿势';
-    $('subtitle').textContent='选择「纯模型 GLB」下载';
+    $('subtitle').textContent='选择「T 姿势 GLB」下载';
     $('phase').textContent='';
     $('origin').hidden=true;
   }
+  syncViews();
 }
 function jointLabel(name) {
   const body=SLOT_BY_NAME.get(name);
@@ -113,8 +146,48 @@ function jointLabel(name) {
   const fingers={Thumb:'拇指',Index:'食指',Middle:'中指',Ring:'无名指',Little:'小指'};
   return match?(match[1]==='left'?'左':'右')+fingers[match[2]]+' · '+match[3]:name;
 }
+const contactName={Hand:'手掌',Knee:'膝',Elbow:'肘部',Leg:'腿部',Shoulder:'肩部',trunk:'躯干',pelvis:'骨盆',head:'头部',
+  sole:'脚掌',heel:'脚跟',forefoot:'前掌',edge:'脚侧',instep:'脚背',Forearm:'前臂',Thigh:'大腿'};
+function contactLabel(p) {
+  const side=p.id.startsWith('left')?'左':p.id.startsWith('right')?'右':'';
+  return side+contactName[p.region==='contact'?p.id.replace(/^(left|right)/,''):p.region];
+}
 function overlay(pose,options) {
-  points=render(rig,mesh,pose,{...options,dark:true,landmarks,selected});
+  const spec=library[motion],still=reference||!!study;
+  const tags=spec.community&&!still&&!player?['community',...spec.tags]:[];
+  const balance=gravity?estimateBalance(rig,pose):null;
+  const mode=$('mode').value;
+  let history=[];
+  if(gravity&&!still){
+    if(player)history=historyLine.live(trialTime,balance.center);
+    else history=historyLine.clip(rig,motion,mode,time+cycles*spec.duration,balance.center);
+  }
+  let patches=[];
+  points=render(rig,mesh,pose,{...options,dark:!paper,ink:paper,landmarks,selected,
+    support,balance,history,tags,onContact:list=>{patches=list;}});
+  // One geometric test feeds both the green overlay and the permanent
+  // foot readout, even if the overlay itself is switched off.
+  const feet=patches.filter(p=>p.id.endsWith('Foot'));
+  const airborne=tags.includes('air')||!spec.community||spec.flight||!!player;
+  $('contact').textContent=tags.includes('water')?'水中':feet.length===2?'双脚':
+    feet.length?sideText[feet[0].id.slice(0,-4)]:airborne&&!patches.length?'腾空':'未触地';
+  $('readout').hidden=!gravity&&!support;
+  $('massInfo').hidden=!gravity;
+  $('contactInfo').hidden=!support;
+  if(gravity) {
+    $('massInfo').textContent='重心高 '+(balance.center[1]*100).toFixed(1)+' cm　距双踝中点 '+(balance.distance*100).toFixed(1)+' cm';
+    const [dx,dz]=balance.offset.map(v=>(v*100).toFixed(1));
+    $('massInfo').title='按身体分段质量估算。红点是重心，红圈是地面投影，白点是双踝中点。相对中点 X '+dx+' cm，Z '+dz+' cm';
+  }
+  if(support) {
+    const text=tags.includes('water')?'水中 · 不估算地面支撑':
+      patches.length?'接地 · '+[...new Set(patches.map(contactLabel))].join(' / '):
+      airborne?'腾空 · 无接地':'未检测到接地';
+    $('contactInfo').textContent=text+(tags.includes('seat')?' · 不含座椅':'');
+  }
+  $('planBox').hidden=!support;
+  if(support)drawPlan($('plan'),rig,pose,patches,balance,yaw);
+
   const current=points.find(p=>p.name===selected);
   const name=current?.name;
   $('jointName').textContent=current?jointLabel(name):'点选关节看位置';
@@ -145,7 +218,11 @@ function framing(spec,pose,width,height) {
   const advance=reference||$('mode').value!=='travel'?[0,0]:pathAt(spec.path,time/spec.duration,spec.loop);
   center[0]+=advance[0];center[2]+=advance[1];
   const span=sx*Math.abs(Math.cos(yaw))+sz*Math.abs(Math.sin(yaw));
-  const factor=Math.min(height/Math.max(2.08,sy*1.19),width/Math.max(1.5,span*1.08));
+  const floor=!reference&&spec.tags?.includes('floor');
+  const projected=sy*Math.abs(Math.cos(pitch))+
+    Math.abs(Math.sin(pitch))*(sz*Math.abs(Math.cos(yaw))+sx*Math.abs(Math.sin(yaw)));
+  const factor=floor?Math.min(height/Math.max(1.12,projected*1.1),width/Math.max(1.45,span*1.16)):
+    Math.min(height/Math.max(2.08,sy*1.19),width/Math.max(1.5,span*1.08));
   return {frameCenter:center,gridCenter:center,zoom:zoom*factor/Math.min(height/2.21,width/1.42)};
 }
 function mark(parent,id) {
@@ -159,12 +236,18 @@ function changeModel() {
   const options=Object.fromEntries(OPTIONAL.map(k=>[k,$(k).checked]));
   rig=createRig(person,options);
   mesh=buildModel(rig);frameBounds=null;
+  historyLine.clear();
+  if(study&&!mesh.measure) {
+    study='';
+    if(!reference){playing=true;camera('full');updateTitle(motion,library[motion]);}
+    else previousShot.playing=true;
+  }
+  syncViews();
   if(player) restart();
   mark('people',person);
   mark('levels',OPTIONAL.every(k=>options[k])?'full':OPTIONAL.some(k=>options[k])?'custom':'basic');
   $('count').textContent=rig.joints.length+' 骨';
-  $('faceSource').disabled=reference||!options.face;
-  $('handSource').disabled=reference||!options.hands;
+
   $('note').textContent=Object.keys(mesh.deltas).length+' 个修形 · '+(mesh.indices.length/3).toLocaleString()+' 个三角面';
 }
 function camera(next) {
@@ -174,6 +257,14 @@ function camera(next) {
   if (shot==='full'&&library[motion].community) yaw=-.60;
   if (reference&&shot==='full') yaw=0;
   pitch=shot==='full'?.095:.02;
+  if(shot==='full'&&!reference&&library[motion].tags?.includes('floor')) {
+    yaw=motion.startsWith('m-lie-')?1.3:motion.startsWith('m-sit-floor-')?-.25:-1.12;
+    pitch=.21;
+  }
+  if (study&&!reference) {
+    if(shot==='full')yaw=study==='balance'?-.29:0;
+    pitch=study==='measure'?0:.054;
+  }
   mark('camera',shot);
 }
 function overrides() {
@@ -185,12 +276,12 @@ function overrides() {
 const phaseText={contact:'着地',lift:'离地',load:'蓄力',takeoff:'起跳',apex:'最高点',land:'落地',absorb:'缓冲',settled:'转定'};
 const sideText={left:'左脚',right:'右脚'};
 function seekTo(at) {
-  playing=false;
+  playing=false;cycles=0;
   time=clamp(at,0,library[motion].duration);
   draw();
 }
 function select(id) {
-  player=null;document.body.classList.remove('trying');
+  study='';historyLine.clear();player=null;document.body.classList.remove('trying');
   markTrialMode(false);
   motion=id;time=0;cycles=0;last=performance.now();setReference(false);
   camera('full');
@@ -222,11 +313,11 @@ function markTrialMode(active) {
   $('tryEvents').textContent=active?'退出试走':'连续试走';
 }
 function restart() {
-  setReference(false);
+  study='';historyLine.clear();setReference(false);
   player=createPlayer(rig,CUES,.22,'travel');
   trialTime=0;trail=[[0,0,0]];last=performance.now();
   document.body.classList.add('trying');
-  markTrialMode(true);
+  markTrialMode(true);syncViews();
   mark('list','');
   camera('full');
   yaw=-.84;pitch=.20;
@@ -259,19 +350,36 @@ function trial(width,height) {
 function showContact(diag,clip=null) {
   $('limitLabel').textContent=clip?.community?'数据来源':'关节范围';
   if(clip?.community) {
-    $('contact').textContent=clip.tags.includes('water')?'水中':diag.support.length===2?'双脚':
-      diag.support.length?sideText[diag.support[0]]:'未触地';
     $('limits').textContent='社区适配';
     return;
   }
-  $('contact').textContent=diag.support.length===2?'双脚':diag.support.length?sideText[diag.support[0]]:'腾空';
   $('limits').textContent=diag.limits.length?'已限幅 '+diag.limits.length+' 项':'范围内';
 }
+function showFigure(width,height,ratio) {
+  const measured=study==='measure',metric=mesh.measure;
+  const pose=measured?openStance(rig):balanceStance(rig);
+  const heads=metric.height/metric.head;
+  $('slug').textContent=measured?'PROPORTIONS':person==='xian'?'FIGURE 01':'FIGURE 02';
+  $('title').textContent=measured?heads.toFixed(2)+' 头身':rig.character.name+(person==='xian'?' · 女体':' · 男体');
+  $('subtitle').textContent=measured?'直立 · 每格一个头高':'造型参考';
+  $('phase').textContent=measured?'':heads.toFixed(2)+' 头身';
+  $('metric').textContent='直立身高';$('bend').textContent=(metric.height*100).toFixed(1)+' cm';
+  $('limitLabel').textContent='头顶至下颌';$('limits').textContent=(metric.head*100).toFixed(1)+' cm';
+  const margin=shot==='full'?Math.max(0,54*ratio-height*.04):0;
+  const available=height-margin;
+  const scale=Math.min(available/(metric.height*1.115),width/(measured?1.23:1.16));
+  const factor=shot==='full'?scale/Math.min(available/2.21,width/1.42):1;
+  overlay(pose,{width,height,yaw,pitch:measured?0:pitch,shot,zoom:zoom*factor,bones,
+    frameCenter:[measured?0:-.027,metric.height/2,0],bottomMargin:margin,
+    ruler:measured&&shot==='full'?metric:null});
+}
+
 function draw() {
   $('pointInfo').hidden=!(bones||landmarks);
   const ruler=$('viewport'),ratio=Math.min(2,window.devicePixelRatio||1);
   const width=Math.round(ruler.clientWidth*ratio),height=Math.round(ruler.clientHeight*ratio);
   if(player) return trial(width,height);
+  if(study&&!reference)return showFigure(width,height,ratio);
   const bottomMargin=shot==='full'?Math.max(0,60*ratio-height*.08):0;
   const spec=library[motion], mode=spec.community&&!spec.path?'in-place':$('mode').value;
   if(reference){
@@ -279,7 +387,7 @@ function draw() {
     overlay(pose,{width,height,yaw,pitch,shot,zoom,bones,bottomMargin,...framing(spec,pose,width,height-bottomMargin)});
     $('toggle').textContent='▶';$('time').textContent='—';
     $('metric').textContent='髋部高度';$('bend').textContent=rig.bindHeight.toFixed(3)+' m';
-    $('contact').textContent='双脚';$('limitLabel').textContent='姿势';$('limits').textContent='静态';
+    $('limitLabel').textContent='姿势';$('limits').textContent='静态';
     return;
   }
   const pose=sampleMotion(rig,motion,time,overrides(),mode);
@@ -359,8 +467,33 @@ for(const [id,sources] of [['faceSource',['smile','glance','shake','startle','no
   for(const source of sources) $(id).add(new Option(CLIPS[source].title,source));
   $(id).onchange=draw;
 }
-click('people',id=>{person=id;changeModel();});
-click('levels',id=>{for(const key of OPTIONAL) $(key).checked=selectLayers(id)[key];changeModel();});
+click('people',id=>{
+  person=id;
+  if(!customFace)$('face').checked=!['xian','che'].includes(id);
+  changeModel();
+});
+click('views',view=>{
+  if(view==='motion') {
+    if(reference)$('reference').click();
+    if(study)$('playStudy').click();
+    return;
+  }
+  inspect(view);
+});
+$('playStudy').onclick=()=>{
+  study='';setReference(false);updateTitle(motion,library[motion]);
+  camera('full');playing=true;last=performance.now();draw();
+};
+$('stanceSave').onclick=()=>saveBlob(exportFigureGlb(rig,mesh,study),[person,study,...OPTIONAL.filter(k=>rig.layers[k])].join('-')+'.glb','glb');
+for(const key of ['ink','gravity','support'])$(key).onclick=()=>{
+  const on=$(key).getAttribute('aria-pressed')!=='true';
+  $(key).setAttribute('aria-pressed',on);
+  if(key==='ink'){paper=on;$('viewport').classList.toggle('paper',paper);}
+  if(key==='gravity'){gravity=on;historyLine.clear();}
+  if(key==='support')support=on;
+  draw();
+};
+click('levels',id=>{customFace=true;for(const key of OPTIONAL) $(key).checked=selectLayers(id)[key];changeModel();});
 click('camera',camera);
 click('trial',event=>player.trigger(event,trialTime));
 $('tryEvents').onclick=()=>{
@@ -371,7 +504,7 @@ $('tryEvents').onclick=()=>{
 $('restart').onclick=()=>{restart();draw();};
 $('leave').onclick=()=>$('tryEvents').click();
 click('list',id=>{select(id);playing=true;});
-for (const key of OPTIONAL) $(key).onchange=()=>{changeModel();draw();};
+for (const key of OPTIONAL) $(key).onchange=()=>{if(key==='face')customFace=true;changeModel();draw();};
 $('toggle').onclick=()=>{
   if(time>=library[motion].duration){time=0;cycles=0;}
   last=performance.now();playing=!playing;draw();
@@ -382,12 +515,13 @@ $('next').onclick=()=>seekTo(time+1/60);
 $('mode').onchange=()=>{time=0;cycles=0;last=performance.now();playing=true;draw();};
 $('front').onclick=()=>{camera('full');yaw=0;draw();};
 $('profile').onclick=()=>{camera('full');yaw=-Math.PI/2;pitch=.04;draw();};
+$('backView').onclick=()=>{camera('full');yaw=Math.PI;draw();};
 $('reference').onclick=()=>{
   if(reference){
     setReference(false);
     ({playing,shot,yaw,pitch,zoom}=previousShot);
     mark('camera',shot);
-    updateTitle(motion,library[motion]);
+    if(!study)updateTitle(motion,library[motion]);
     last=performance.now();
   } else setReference(true);
   draw();
@@ -409,6 +543,10 @@ document.addEventListener('keydown',e=>{
     if(event&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey) {
       e.preventDefault();player.trigger(event,trialTime);draw();
     }
+    return;
+  }
+  if(study&&!reference){
+    if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('playStudy').click();}
     return;
   }
   const button={Space:'toggle',ArrowLeft:'prev',ArrowRight:'next'}[e.code];
@@ -501,4 +639,13 @@ $('all').onclick=()=>{
 };
 $('json').onclick=()=>download('json');
 window.addEventListener('resize',draw);
-changeModel();select(motion);time=.29;draw();last=performance.now();requestAnimationFrame(frame);
+changeModel();
+select(motion);
+if(location.hash==='#support') {
+  // Optional presentation link. Plain file opens stay on the clean study.
+  bones=gravity=support=playing=true;
+  for(const key of ['skeleton','gravity','support'])$(key).setAttribute('aria-pressed','true');
+  $('skeleton').classList.add('active');
+  time=.04;
+} else inspect('balance');
+draw();last=performance.now();requestAnimationFrame(frame);
